@@ -1,0 +1,118 @@
+<?php
+/**
+ * Ortak alt bölüm. $page_scripts = ['floorplan.js', ...] ile sayfaya özel betikler eklenir.
+ */
+$page_scripts = $page_scripts ?? [];
+$foot_user    = current_user();
+?>
+</main>
+<footer class="site-footer">
+  <div class="wrap site-footer__in">
+    <div>
+      <p class="site-footer__brand">Atelier Roast &amp; Lounge</p>
+      <p>Salı ve cuma kavuruyoruz, her gün demliyoruz.</p>
+    </div>
+    <dl class="site-footer__facts">
+      <div><dt>Açık</dt><dd>Her gün 08:00 – 23:00</dd></div>
+      <div><dt>Masa ayırtma</dt><dd>En fazla 30 dk önceden</dd></div>
+      <div><dt>Damga kartı</dt><dd>6 ziyarette 1 kahve bizden</dd></div>
+    </dl>
+    <nav aria-label="Alt gezinme">
+      <a href="<?= e(base_url('masa_sec.php')) ?>">Masadan Sipariş</a>
+      <a href="<?= e(base_url('kroki.php')) ?>">Masa Ayırt</a>
+      <a href="<?= e(base_url('menu.php')) ?>">Kahve Seçkisi</a>
+      <a href="<?= e(base_url('musteri_paneli.php')) ?>#mesajlar">Bize Sorun</a>
+    </nav>
+  </div>
+</footer>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+window.ATELIER = <?= js_json([
+    'base'   => base_url(),
+    'csrf'   => csrf_token(),
+    'stamps' => $foot_user ? (int) $foot_user['stamps'] : 0,
+    'role'   => $foot_user['role'] ?? null,
+]) ?>;
+(function ($) {
+  'use strict';
+
+  var A = window.ATELIER;
+
+  A.esc = function (v) {
+    return String(v === null || v === undefined ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+
+  A.money = function (n) {
+    return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+  };
+
+  A.toast = function (message, type) {
+    var $t = $('<div class="toast"></div>').addClass('toast--' + (type || 'success')).text(message).appendTo('#toasts');
+    setTimeout(function () { $t.addClass('is-leaving'); }, 5200);
+    setTimeout(function () { $t.remove(); }, 5600);
+  };
+
+  /* Sayfa yenilenince gösterilecek bildirim */
+  A.flash = function (message, type) {
+    try { sessionStorage.setItem('atelier.flash', JSON.stringify([message, type || 'success'])); } catch (err) { /* özel mod */ }
+  };
+
+  /* Tepsi sayfalar arasında korunur: menüden masaya ya da ayırtma sayfasına taşınır. { urunId: adet } */
+  var memory = {};
+  A.tray = {
+    get: function () {
+      try { return JSON.parse(sessionStorage.getItem('atelier.tray')) || {}; } catch (err) { return memory; }
+    },
+    set: function (items) {
+      memory = items;
+      try { sessionStorage.setItem('atelier.tray', JSON.stringify(items)); } catch (err) { /* özel mod */ }
+    },
+    clear: function () { A.tray.set({}); }
+  };
+
+  /* Tüm AJAX çağrıları buradan geçer: JSON, CSRF ve Türkçe hata iletisi */
+  A.api = function (method, path, data) {
+    return $.ajax({
+      url: A.base + 'api/' + path,
+      method: method,
+      data: data || {},
+      dataType: 'json',
+      headers: { 'X-CSRF-Token': A.csrf }
+    }).then(null, function (xhr, status) {
+      var body = xhr.responseJSON || {};
+      return $.Deferred().reject({
+        status: xhr.status,
+        aborted: status === 'abort',
+        body: body,
+        message: body.message || 'Sunucuya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin.'
+      });
+    });
+  };
+
+  $(function () {
+    var raw = null;
+    try { raw = sessionStorage.getItem('atelier.flash'); sessionStorage.removeItem('atelier.flash'); } catch (err) { /* özel mod */ }
+    if (raw) {
+      var f = JSON.parse(raw);
+      A.toast(f[0], f[1]);
+    }
+    $('.nav-toggle').on('click', function () {
+      var open = $(this).attr('aria-expanded') !== 'true';
+      $(this).attr({ 'aria-expanded': open, 'aria-label': open ? 'Menüyü kapat' : 'Menüyü aç' });
+      $('#siteNav').toggleClass('is-open', open);
+    });
+    $('#siteNav a').on('click', function () {
+      $('#siteNav').removeClass('is-open');
+      $('.nav-toggle').attr('aria-expanded', false);
+    });
+  });
+})(jQuery);
+</script>
+<?php foreach ($page_scripts as $script): ?>
+<script src="<?= e(asset('assets/js/' . $script)) ?>"></script>
+<?php endforeach; ?>
+</body>
+</html>

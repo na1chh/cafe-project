@@ -1,0 +1,12 @@
+# İşletim sistemi ve editör dosyaları
+Thumbs.db
+desktop.ini
+.DS_Store
+.vs/
+.vscode/
+.idea/
+
+# Günlükler ve veritabanı yedekleri (database.sql depoda kalır)
+*.log
+*.bak
+veritabani-*.sql
