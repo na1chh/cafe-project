@@ -167,7 +167,7 @@ Rezervasyon sürelerini değiştirirseniz sayfalardaki "30 dakika" yazan metinle
    - Yönetici şifresini değiştirin. Sitede şifre değiştirme ekranı yoktur. Aşağıdaki komutun verdiği metni phpMyAdmin'de `users` tablosundaki yönetici satırının `password_hash` alanına yapıştırın:
 
      ```bash
-     C:/xampp/php/php.exe -r "echo password_hash('yeni-sifreniz', PASSWORD_DEFAULT);"
+     C:/xampp/php/php.exe -n -r "echo password_hash('yeni-sifreniz', PASSWORD_DEFAULT);"
      ```
 
    - Demo müşterileri (Zeynep ve Kaan) `users` tablosundan silin.
