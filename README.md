@@ -1,0 +1,188 @@
+# Atelier Roast & Lounge ☕
+
+Bir kahve dükkânı için hazırlanmış web sitesi. Misafirler oturdukları masadan sipariş verir ya da yola çıkmadan canlı krokiden masa ayırtır. İşletme ise siparişleri, masaları, menüyü ve müşteri mesajlarını tek panelden yönetir.
+
+**Kullanılan teknolojiler:** PHP 8 (framework yok), MySQL / MariaDB, PDO, jQuery 3.7.1, HTML, CSS ve SVG. Composer ya da npm kurulumu gerekmez.
+
+## İçindekiler
+
+- [Neler yapılabilir?](#neler-yapılabilir)
+- [Kurulum](#kurulum)
+- [Demo hesaplar](#demo-hesaplar)
+- [Müşteri olarak kullanım](#müşteri-olarak-kullanım)
+- [Yönetici olarak kullanım](#yönetici-olarak-kullanım)
+- [Masa ayırtma kuralları](#masa-ayırtma-kuralları)
+- [Klasör yapısı](#klasör-yapısı)
+- [Ayarları değiştirme](#ayarları-değiştirme)
+- [Siteyi yayına alma](#siteyi-yayına-alma)
+- [Sık karşılaşılan sorunlar](#sık-karşılaşılan-sorunlar)
+
+## Neler yapılabilir?
+
+| Müşteri | Yönetici |
+|---|---|
+| Oturduğu masayı seçip sipariş verir | Gelen siparişleri sırayla hazırlar ve kapatır |
+| Siparişinin durumunu canlı izler | Masaların durumunu krokiden değiştirir |
+| Krokiden 15, 20 ya da 30 dakikalığına masa ayırtır | Rezervasyonları görür ve yönetir |
+| Masadaki QR kodu okutup geldiğini bildirir | Masa ekler, QR kodlarını yazdırır |
+| Üç soruda kendine uygun kahveyi bulur | Menüye ürün ekler, fiyat ve stok günceller |
+| Damga toplar, 6 damgada ücretsiz kahve alır | Müşteri mesajlarını yanıtlar |
+
+## Kurulum
+
+Windows ve [XAMPP](https://www.apachefriends.org/tr/index.html) (PHP 8 ya da üstü) için anlatılmıştır.
+
+1. **Projeyi indirin.** GitHub'da **Code > Download ZIP** deyin, zip'i açın ve klasörün adını `cafe-projesi` yapın. Git kullanıyorsanız bu komut 2. adımı da yapar:
+
+   ```bash
+   git clone https://github.com/na1chh/cafe-project.git C:/xampp/htdocs/cafe-projesi
+   ```
+
+2. **Klasörü yerine koyun.** Klasör `C:\xampp\htdocs\cafe-projesi` konumunda olmalı. `index.php` doğrudan bu klasörün içinde durmalı.
+3. **Sunucuyu başlatın.** XAMPP Control Panel'de **Apache** ve **MySQL** için **Start** düğmesine basın.
+4. **Veritabanını yükleyin.** http://localhost/phpmyadmin adresini açın, **İçe Aktar** sekmesinden `database.sql` dosyasını seçip işlemi başlatın. `atelier_cafe_db` veritabanı kendiliğinden oluşur.
+5. **Siteyi açın:** http://localhost/cafe-projesi/
+
+XAMPP'ın varsayılan MySQL ayarlarında (kullanıcı `root`, şifre boş) başka bir ayar gerekmez.
+
+> ⚠️ `database.sql` yeniden içe aktarılırsa tüm tablolar silinir ve örnek verilere döner.
+
+## Demo hesaplar
+
+Giriş sayfasındaki demo düğmeleri bilgileri sizin yerinize doldurur. Hepsinin şifresi `123456`.
+
+| Hesap | E-posta | Denemek için |
+|---|---|---|
+| Yönetici | `admin@ateliercafe.com` | İşletme paneli |
+| Zeynep (müşteri) | `zeynep@ornek.com` | 6 damgası var, ücretsiz kahve kullanabilir |
+| Kaan (müşteri) | `kaan@ornek.com` | Ayırtılmış bir masası var; veritabanı yüklendikten 25 dakika sonra süresi dolar |
+
+## Müşteri olarak kullanım
+
+### Masadan sipariş verme
+
+Üyelik gerekmez.
+
+1. Ana sayfada **Oturduğum masayı seç** düğmesine basın.
+2. Krokiden ya da listeden masanızı seçin, ardından **Bu Masadan Sipariş Ver** deyin.
+3. Menüden **Tepsiye ekle** ile ürünleri seçin.
+4. Adınızı yazıp **Siparişi Baristaya İlet** düğmesine basın.
+5. Açılan sayfada siparişin durumunu izleyin: alındı, hazırlanıyor, servis edildi.
+
+Ne içeceğinize karar veremediyseniz menünün üstündeki **Sana Özel Kahve Tavsiyesi** bölümünde üç soruyu yanıtlayın.
+
+### Masa ayırtma
+
+Müşteri hesabı gerekir. **Giriş Yap > Üye olun** yolundan hesap açabilirsiniz.
+
+1. Menüden **Masa Ayırt** sayfasını açın.
+2. Fareyi bir masanın üzerine getirin. Masanın bölgesi, kapasitesi, prizi ve durumu görünür. Telefonda masaya dokunun.
+3. Yeşil bir masada **Bu Masayı Ayırt** düğmesine basın.
+4. Kaç dakika içinde geleceğinizi seçin. İsterseniz not ve ön sipariş ekleyin.
+5. Onayladıktan sonra kalan süreyi **Panelim** sayfasından izleyin. İptal de buradan yapılır.
+
+| Krokideki renk | Anlamı |
+|---|---|
+| 🟢 Yeşil | Müsait |
+| 🟡 Sarı | Rezerve, misafir yolda |
+| 🔴 Kırmızı | Müşteri oturuyor |
+
+Krokideki durumlar 10 saniyede bir yenilenir.
+
+### Masaya gelince
+
+Masadaki QR kodu okutup **Masaya Geldim, Oturdum (Check-in)** düğmesine basın. Aynı işlemi **Panelim > Masaya geldim** ile de yapabilirsiniz. Oturduktan sonra süre sınırı yoktur.
+
+### Damga kartı ve mesajlar
+
+- Giriş yapıp masadan sipariş verirseniz hesabınız kapatıldığında bir damga kazanırsınız. 6 damga ile tepsinizdeki bir kahve ücretsiz olur.
+- **Panelim** sayfasındaki **İşletme Sahibine Soru Sor** bölümünden mesaj yazabilir ya da hazır sorulardan birini seçebilirsiniz.
+
+## Yönetici olarak kullanım
+
+Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
+
+| Sekme | Yapılabilecekler |
+|---|---|
+| **Masa siparişleri** | Siparişi **Hazırlamaya başla** ve **Servis edildi** ile ilerletin. **Hesabı kapat, masayı boşalt** deyince masa yeniden müsait olur ve üyelere damga işlenir. |
+| **Canlı salon** | Krokiden bir masa seçip **Oturuyor Yap** ya da **Masayı Boşalt** deyin. Masanın QR kodu da burada görünür. Yeni masa ekleyebilirsiniz. |
+| **Rezervasyonlar** | Yoldaki, bugünkü ve geçmiş kayıtları görün. Geleni **Geldi, oturdu** ile işaretleyin ya da rezervasyonu iptal edin. |
+| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. Stok durumunu ve Barista Tavsiyesi işaretini açıp kapatın. |
+| **Müşteri mesajları** | Mesajları okuyun, kendiniz yazarak ya da hazır yanıtlarla cevaplayın. |
+
+**QR kodlarını yazdırmak için:** **Canlı salon** sekmesinde **Tüm masaların QR kodlarını yazdır** bağlantısını açın ve **Yazdır** düğmesine basın. Kodlar, sayfayı hangi adresten açtıysanız o adrese yönlendirir. `localhost` ile üretilen kodlar telefonda açılmaz.
+
+## Masa ayırtma kuralları
+
+- Masa en fazla **30 dakika** önceden ayırtılır. Seçenekler 15, 20 ve 30 dakikadır.
+- Süre dolunca masa kendiliğinden yeniden müsait olur.
+- Bir kişinin aynı anda yalnızca **bir** aktif rezervasyonu olabilir.
+- Ayırttıktan **10 dakika** geçtikten sonra yapılan iptal, gelmeme sayılır.
+- **2 saat** içinde **2 kez** gelmeyen kişi bir süre masa ayırtamaz. Ne kadar beklemesi gerektiği ekranda yazar.
+
+## Klasör yapısı
+
+```text
+cafe-projesi/
+├── index.php              Ana sayfa
+├── masa_sec.php           Oturulan masayı seçme
+├── menu.php               Menü, kahve tavsiyesi ve sipariş tepsisi
+├── siparis_durum.php      Canlı sipariş takibi
+├── kroki.php              Canlı kroki
+├── rezervasyon.php        Masa ayırtma onayı ve ön sipariş
+├── checkin.php            QR kodun açtığı sayfa
+├── musteri_paneli.php     Müşteri paneli
+├── login.php, register.php, logout.php
+├── database.sql           Tablolar ve örnek veriler
+├── admin/                 İşletme paneli ve QR yazdırma sayfası
+├── api/                   Sayfaların arka planda çağırdığı işlemler (JSON)
+├── assets/
+│   ├── css/               Stil dosyası
+│   ├── js/                jQuery ve sayfa betikleri
+│   └── images/cafe/       Kafe fotoğrafları için ayrılan klasör
+├── config/db.php          Veritabanı bağlantısı
+└── includes/              Ortak fonksiyonlar, üst ve alt bölüm, kroki çizimi
+```
+
+## Ayarları değiştirme
+
+| Değiştirmek istediğiniz | Nereden? |
+|---|---|
+| Ürünler, fiyatlar, stok | İşletme paneli > **Kahve menüsü** |
+| Yeni masa | İşletme paneli > **Canlı salon** |
+| Rezervasyon süreleri, gelmeme sınırı, damga sayısı | `includes/auth.php` dosyasının başındaki sabitler |
+| Renkler ve görünüm | `assets/css/style.css` |
+| Hazır yönetici yanıtları | `assets/js/admin.js` içindeki `QUICK` listesi |
+| Veritabanı bilgileri | `config/db.php` |
+
+Rezervasyon sürelerini değiştirirseniz sayfalardaki "30 dakika" yazan metinleri de elle güncelleyin.
+
+## Siteyi yayına alma
+
+1. Hosting panelinizden boş bir veritabanı ve kullanıcı oluşturun.
+2. `database.sql` içindeki `CREATE DATABASE` ve `USE` satırlarının başına `-- ` koyun. Ardından dosyayı phpMyAdmin'den bu veritabanına yükleyin.
+3. Dosyaları hosting'in web klasörüne (genellikle `public_html`) yükleyin. `.git` klasörünü ve `database.sql` dosyasını yüklemeyin.
+4. Sunucudaki `config/db.php` dosyasında `DB_CANLI` bölümünü kendi bilgilerinizle doldurun.
+5. Demo hesapları güvene alın:
+   - Yönetici şifresini değiştirin. Sitede şifre değiştirme ekranı yoktur. Aşağıdaki komutun verdiği metni phpMyAdmin'de `users` tablosundaki yönetici satırının `password_hash` alanına yapıştırın:
+
+     ```bash
+     C:/xampp/php/php.exe -r "echo password_hash('yeni-sifreniz', PASSWORD_DEFAULT);"
+     ```
+
+   - Demo müşterileri (Zeynep ve Kaan) `users` tablosundan silin.
+   - `login.php` içindeki demo düğmelerini kaldırın.
+6. QR kodlarını kendi alan adınızdan yeniden yazdırın.
+
+> 🔒 Gerçek veritabanı şifresini GitHub'a göndermeyin. Depo herkese açıktır.
+
+## Sık karşılaşılan sorunlar
+
+| Sorun | Çözüm |
+|---|---|
+| "Kahve hazır, veritabanı değil." yazıyor | MySQL'in çalıştığını ve `database.sql` dosyasının yüklendiğini kontrol edin. MySQL şifreniz varsa `config/db.php` içindeki `DB_YEREL` bölümüne yazın. |
+| Sayfa bulunamadı (404) | Klasörün `C:\xampp\htdocs\cafe-projesi` konumunda olduğunu kontrol edin. |
+| Sayfada PHP kodları görünüyor | Dosyayı çift tıklayarak açmayın, `http://localhost/cafe-projesi/` adresini kullanın. |
+| Apache başlamıyor | 80 numaralı bağlantı noktasını başka bir program kullanıyor olabilir. O programı kapatıp yeniden deneyin. |
+| QR kod telefonda açılmıyor | Bilgisayar ve telefon aynı ağdayken QR sayfasını bilgisayarın yerel IP adresiyle açın (ör. `http://192.168.1.20/cafe-projesi/admin/qr.php`) ve o sayfadaki kodu okutun. |
+| Bir masa ya da ürün silinmiyor | Sipariş veya rezervasyon kaydı olan masa ile siparişlerde yer alan ürün silinemez. Ürünü "stokta yok" yapabilirsiniz. |
