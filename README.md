@@ -1,17 +1,20 @@
-# Atelier Roast & Lounge ☕
+# Pinhân
 
-Bir kahve dükkânı için hazırlanmış web sitesi. Misafirler oturdukları masadan sipariş verir ya da yola çıkmadan canlı krokiden masa ayırtır. İşletme ise siparişleri, masaları, menüyü ve müşteri mesajlarını tek panelden yönetir.
+Saklı bir kahve evi için hazırlanmış web sitesi. Misafirler oturdukları masadan sipariş verir ya da yola çıkmadan canlı krokiden masa ayırtır. İşletme ise siparişleri, masaları, menüyü ve müşteri mesajlarını tek panelden yönetir.
 
 **Kullanılan teknolojiler:** PHP 8 (framework yok), MySQL / MariaDB, PDO, jQuery 3.7.1, HTML, CSS ve SVG. Composer ya da npm kurulumu gerekmez.
 
 ## İçindekiler
 
 - [Neler yapılabilir?](#neler-yapılabilir)
+- [Menü](#menü)
 - [Kurulum](#kurulum)
+- [Eski kurulumu güncelleme](#eski-kurulumu-güncelleme)
 - [Demo hesaplar](#demo-hesaplar)
 - [Müşteri olarak kullanım](#müşteri-olarak-kullanım)
 - [Yönetici olarak kullanım](#yönetici-olarak-kullanım)
 - [Masa ayırtma kuralları](#masa-ayırtma-kuralları)
+- [Görseller ve animasyonlar](#görseller-ve-animasyonlar)
 - [Klasör yapısı](#klasör-yapısı)
 - [Ayarları değiştirme](#ayarları-değiştirme)
 - [Siteyi yayına alma](#siteyi-yayına-alma)
@@ -25,8 +28,19 @@ Bir kahve dükkânı için hazırlanmış web sitesi. Misafirler oturdukları ma
 | Siparişinin durumunu canlı izler | Masaların durumunu krokiden değiştirir |
 | Krokiden 15, 20 ya da 30 dakikalığına masa ayırtır | Rezervasyonları görür ve yönetir |
 | Masadaki QR kodu okutup geldiğini bildirir | Masa ekler, QR kodlarını yazdırır |
-| Üç soruda kendine uygun kahveyi bulur | Menüye ürün ekler, fiyat ve stok günceller |
-| Damga toplar, 6 damgada ücretsiz kahve alır | Müşteri mesajlarını yanıtlar |
+| Üç soruda kendine uygun içeceği bulur | Menüye ürün ve çeşit ekler, fiyat ve stok günceller |
+| Damga toplar, 6 damgada ücretsiz içecek alır | Müşteri mesajlarını yanıtlar |
+
+## Menü
+
+Menüde dört bölümde 18 ürün bulunur:
+
+- İmza & Klasik Kahveler
+- Demleme & Soğuk Kahve
+- Sıcak & Bitkisel Seçkiler
+- Fırından Tatlılar & Eşlikçiler
+
+Her ürün, gifli büyük bir kartla gösterilir. Bitki çayı ve mevsim tartında çeşit düğmelerle seçilir; seçilen çeşit sepette, sipariş takibinde ve yönetim panelinde de görünür.
 
 ## Kurulum
 
@@ -43,9 +57,18 @@ Windows ve [XAMPP](https://www.apachefriends.org/tr/index.html) (PHP 8 ya da üs
 4. **Veritabanını yükleyin.** http://localhost/phpmyadmin adresini açın, **İçe Aktar** sekmesinden `database.sql` dosyasını seçip işlemi başlatın. `atelier_cafe_db` veritabanı kendiliğinden oluşur.
 5. **Siteyi açın:** http://localhost/cafe-projesi/
 
-XAMPP'ın varsayılan MySQL ayarlarında (kullanıcı `root`, şifre boş) başka bir ayar gerekmez.
+XAMPP'ın varsayılan MySQL ayarlarında (kullanıcı `root`, şifre boş) başka bir ayar gerekmez. Gif dosyaları yüzünden proje yaklaşık 50 MB'tır; indirme biraz sürebilir.
 
-> ⚠️ `database.sql` yeniden içe aktarılırsa tüm tablolar silinir ve örnek verilere döner.
+> **Dikkat:** `database.sql` yeniden içe aktarılırsa tüm tablolar silinir ve örnek verilere döner.
+
+## Eski kurulumu güncelleme
+
+Veritabanınızdaki kayıtları silmeden yeni sürüme geçmek için önce bir yedek alın (phpMyAdmin > **Dışa Aktar**). Ardından şu dosyaları sırayla, veritabanınızı seçip **İçe Aktar** sekmesinden çalıştırın:
+
+1. `update_menu.sql`: yeni menüyü ve çeşit alanlarını ekler.
+2. `update_v5.sql`: masaların krokideki konumlarını ve bazı metinleri günceller.
+
+Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu iki dosyaya gerek yoktur.
 
 ## Demo hesaplar
 
@@ -53,9 +76,9 @@ Giriş sayfasındaki demo düğmeleri bilgileri sizin yerinize doldurur. Hepsini
 
 | Hesap | E-posta | Denemek için |
 |---|---|---|
-| Yönetici | `admin@ateliercafe.com` | İşletme paneli |
-| Zeynep (müşteri) | `zeynep@ornek.com` | 6 damgası var, ücretsiz kahve kullanabilir |
-| Kaan (müşteri) | `kaan@ornek.com` | Ayırtılmış bir masası var; veritabanı yüklendikten 25 dakika sonra süresi dolar |
+| Yönetici | `admin@pinhankahve.com` | İşletme paneli |
+| Zeynep (müşteri) | `zeynep@pinhankahve.com` | 6 damgası var, ücretsiz içecek kullanabilir |
+| Kaan (müşteri) | `kaan@pinhankahve.com` | Ayırtılmış bir masası var; veritabanı yüklendikten 25 dakika sonra süresi dolar |
 
 ## Müşteri olarak kullanım
 
@@ -63,9 +86,9 @@ Giriş sayfasındaki demo düğmeleri bilgileri sizin yerinize doldurur. Hepsini
 
 Üyelik gerekmez.
 
-1. Ana sayfada **Oturduğum masayı seç** düğmesine basın.
+1. Ana sayfada **Masadasın • Sipariş Ver** düğmesine basın.
 2. Krokiden ya da listeden masanızı seçin, ardından **Bu Masadan Sipariş Ver** deyin.
-3. Menüden **Tepsiye ekle** ile ürünleri seçin.
+3. Menüde **+ Ekle** ile ürünleri seçin. Çeşidi olan üründe önce çeşidi işaretleyin.
 4. Adınızı yazıp **Siparişi Baristaya İlet** düğmesine basın.
 5. Açılan sayfada siparişin durumunu izleyin: alındı, hazırlanıyor, servis edildi.
 
@@ -73,19 +96,19 @@ Ne içeceğinize karar veremediyseniz menünün üstündeki **Sana Özel Kahve T
 
 ### Masa ayırtma
 
-Müşteri hesabı gerekir. **Giriş Yap > Üye olun** yolundan hesap açabilirsiniz.
+Müşteri hesabı gerekir. Giriş sayfasındaki üye olma bağlantısından hesap açabilirsiniz.
 
-1. Menüden **Masa Ayırt** sayfasını açın.
-2. Fareyi bir masanın üzerine getirin. Masanın bölgesi, kapasitesi, prizi ve durumu görünür. Telefonda masaya dokunun.
-3. Yeşil bir masada **Bu Masayı Ayırt** düğmesine basın.
+1. **Masa Ayırt** düğmesiyle krokiyi açın. İsterseniz priz ya da sessiz köşe süzgeçlerini kullanın.
+2. Fareyi bir masanın üzerine getirin. Masanın bilgileri ve durumu görünür. Telefonda masaya dokunun.
+3. Müsait bir masada ayırtma düğmesine basın.
 4. Kaç dakika içinde geleceğinizi seçin. İsterseniz not ve ön sipariş ekleyin.
 5. Onayladıktan sonra kalan süreyi **Panelim** sayfasından izleyin. İptal de buradan yapılır.
 
 | Krokideki renk | Anlamı |
 |---|---|
-| 🟢 Yeşil | Müsait |
-| 🟡 Sarı | Rezerve, misafir yolda |
-| 🔴 Kırmızı | Müşteri oturuyor |
+| Orman yeşili | Müsait |
+| Kehribar | Rezerve, misafir yolda |
+| Kiremit kırmızısı | Müşteri oturuyor |
 
 Krokideki durumlar 10 saniyede bir yenilenir.
 
@@ -104,13 +127,13 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 
 | Sekme | Yapılabilecekler |
 |---|---|
-| **Masa siparişleri** | Siparişi **Hazırlamaya başla** ve **Servis edildi** ile ilerletin. **Hesabı kapat, masayı boşalt** deyince masa yeniden müsait olur ve üyelere damga işlenir. |
-| **Canlı salon** | Krokiden bir masa seçip **Oturuyor Yap** ya da **Masayı Boşalt** deyin. Masanın QR kodu da burada görünür. Yeni masa ekleyebilirsiniz. |
-| **Rezervasyonlar** | Yoldaki, bugünkü ve geçmiş kayıtları görün. Geleni **Geldi, oturdu** ile işaretleyin ya da rezervasyonu iptal edin. |
-| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. Stok durumunu ve Barista Tavsiyesi işaretini açıp kapatın. |
+| **Masa siparişleri** | Siparişi hazırlanıyor ve servis edildi aşamalarına ilerletin. Hesap kapatılınca masa yeniden müsait olur ve üyelere damga işlenir. |
+| **Canlı salon** | Krokiden bir masa seçip durumunu değiştirin. Masanın QR kodu da burada görünür. Yeni masa ekleyebilirsiniz. |
+| **Rezervasyonlar** | Yoldaki, bugünkü ve geçmiş kayıtları görün, geleni işaretleyin ya da iptal edin. |
+| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Barista Tavsiyesi işaretini açıp kapatın. |
 | **Müşteri mesajları** | Mesajları okuyun, kendiniz yazarak ya da hazır yanıtlarla cevaplayın. |
 
-**QR kodlarını yazdırmak için:** **Canlı salon** sekmesinde **Tüm masaların QR kodlarını yazdır** bağlantısını açın ve **Yazdır** düğmesine basın. Kodlar, sayfayı hangi adresten açtıysanız o adrese yönlendirir. `localhost` ile üretilen kodlar telefonda açılmaz.
+**QR kodlarını yazdırmak için:** **Canlı salon** sekmesinde tüm masaların QR kodlarını yazdırma bağlantısını açın ve **Yazdır** düğmesine basın. Kodlar, sayfayı hangi adresten açtıysanız o adrese yönlendirir. `localhost` ile üretilen kodlar telefonda açılmaz.
 
 ## Masa ayırtma kuralları
 
@@ -120,13 +143,21 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 - Ayırttıktan **10 dakika** geçtikten sonra yapılan iptal, gelmeme sayılır.
 - **2 saat** içinde **2 kez** gelmeyen kişi bir süre masa ayırtamaz. Ne kadar beklemesi gerektiği ekranda yazar.
 
+## Görseller ve animasyonlar
+
+- Ürün gifleri `assets/images/cafe/fareninevi/`, durağan ilk kareleri `stills/` klasöründedir.
+- Gif yalnızca ekrandayken oynar. Üst menüdeki **Animasyon: Açık / Kapalı** düğmesi kapalıyken ya da cihazda hareket azaltma açıkken durağan kare gösterilir.
+- Gif ürün adındaki anahtar sözcüğe göre seçilir (`includes/menu_illustrations.php`, `product_gif()`). Eşleşmesi olmayan ürün el çizimi görselle gösterilir.
+- Diğer kafe görselleri `assets/images/cafe/` klasöründedir; dosya adları oradaki `README.txt` içinde yazar.
+- Tasarım kuralları (renkler, yazı tipleri, çizgi dili) `CLAUDE.md` dosyasındadır.
+
 ## Klasör yapısı
 
 ```text
 cafe-projesi/
 ├── index.php              Ana sayfa
 ├── masa_sec.php           Oturulan masayı seçme
-├── menu.php               Menü, kahve tavsiyesi ve sipariş tepsisi
+├── menu.php               Menü, tavsiye sihirbazı ve sipariş tepsisi
 ├── siparis_durum.php      Canlı sipariş takibi
 ├── kroki.php              Canlı kroki
 ├── rezervasyon.php        Masa ayırtma onayı ve ön sipariş
@@ -134,21 +165,24 @@ cafe-projesi/
 ├── musteri_paneli.php     Müşteri paneli
 ├── login.php, register.php, logout.php
 ├── database.sql           Tablolar ve örnek veriler
+├── update_menu.sql        Eski veritabanını yeni menüye taşır
+├── update_v5.sql          Masa konumları ve metin güncellemesi
+├── CLAUDE.md              Tasarım kuralları
 ├── admin/                 İşletme paneli ve QR yazdırma sayfası
 ├── api/                   Sayfaların arka planda çağırdığı işlemler (JSON)
 ├── assets/
 │   ├── css/               Stil dosyası
 │   ├── js/                jQuery ve sayfa betikleri
-│   └── images/cafe/       Kafe fotoğrafları için ayrılan klasör
+│   └── images/cafe/       Kafe görselleri ve ürün gifleri
 ├── config/db.php          Veritabanı bağlantısı
-└── includes/              Ortak fonksiyonlar, üst ve alt bölüm, kroki çizimi
+└── includes/              Ortak fonksiyonlar, üst ve alt bölüm, kroki ve menü çizimleri
 ```
 
 ## Ayarları değiştirme
 
 | Değiştirmek istediğiniz | Nereden? |
 |---|---|
-| Ürünler, fiyatlar, stok | İşletme paneli > **Kahve menüsü** |
+| Ürünler, çeşitler, fiyatlar, stok | İşletme paneli > **Kahve menüsü** |
 | Yeni masa | İşletme paneli > **Canlı salon** |
 | Rezervasyon süreleri, gelmeme sınırı, damga sayısı | `includes/auth.php` dosyasının başındaki sabitler |
 | Renkler ve görünüm | `assets/css/style.css` |
@@ -161,7 +195,7 @@ Rezervasyon sürelerini değiştirirseniz sayfalardaki "30 dakika" yazan metinle
 
 1. Hosting panelinizden boş bir veritabanı ve kullanıcı oluşturun.
 2. `database.sql` içindeki `CREATE DATABASE` ve `USE` satırlarının başına `-- ` koyun. Ardından dosyayı phpMyAdmin'den bu veritabanına yükleyin.
-3. Dosyaları hosting'in web klasörüne (genellikle `public_html`) yükleyin. `.git` klasörünü ve `database.sql` dosyasını yüklemeyin.
+3. Dosyaları hosting'in web klasörüne (genellikle `public_html`) yükleyin. `.git` klasörünü ve `.sql` dosyalarını yüklemeyin.
 4. Sunucudaki `config/db.php` dosyasında `DB_CANLI` bölümünü kendi bilgilerinizle doldurun.
 5. Demo hesapları güvene alın:
    - Yönetici şifresini değiştirin. Sitede şifre değiştirme ekranı yoktur. Aşağıdaki komutun verdiği metni phpMyAdmin'de `users` tablosundaki yönetici satırının `password_hash` alanına yapıştırın:
@@ -174,7 +208,7 @@ Rezervasyon sürelerini değiştirirseniz sayfalardaki "30 dakika" yazan metinle
    - `login.php` içindeki demo düğmelerini kaldırın.
 6. QR kodlarını kendi alan adınızdan yeniden yazdırın.
 
-> 🔒 Gerçek veritabanı şifresini GitHub'a göndermeyin. Depo herkese açıktır.
+> **Güvenlik:** Gerçek veritabanı şifresini GitHub'a göndermeyin. Depo herkese açıktır.
 
 ## Sık karşılaşılan sorunlar
 
