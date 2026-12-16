@@ -38,7 +38,17 @@ switch (post_text('action')) {
             'temp_type'       => post_text('temp_type'),
             'is_barista_pick' => post_text('is_barista_pick') === '1' ? 1 : 0,
             'is_available'    => post_text('is_available') === '1' ? 1 : 0,
+            // Formda virgülle yazılır, veritabanında "|" ile saklanır.
+            'options'         => implode('|', item_options(str_replace(',', '|', post_text('options')))) ?: null,
         ];
+        foreach (item_options($d['options']) as $option) {
+            if (mb_strlen($option) > 60 || str_contains($option, ':')) {
+                json_error('Her çeşit adı en fazla 60 karakter olmalı ve iki nokta içermemeli.');
+            }
+        }
+        if (mb_strlen((string) $d['options']) > 255) {
+            json_error('Çeşit listesi en fazla 255 karakter olabilir.');
+        }
         if (!in_array($d['category'], MENU_CATEGORIES, true)) {
             json_error('Lütfen listeden bir kategori seçin.');
         }

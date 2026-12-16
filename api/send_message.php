@@ -43,7 +43,7 @@ switch (post_text('action')) {
             // Yanıt, müşterinin son konusunu taşır.
             $st = $pdo->prepare('SELECT subject FROM messages WHERE user_id = :u ORDER BY id DESC LIMIT 1');
             $st->execute(['u' => $owner]);
-            $subject = (string) ($st->fetchColumn() ?: 'Atelier');
+            $subject = (string) ($st->fetchColumn() ?: 'Pinhân');
         } elseif ($subject === '' || mb_strlen($subject) > 120) {
             json_error('Mesajınıza kısa bir konu yazın.');
         }

@@ -95,7 +95,7 @@ Masadaki QR kodu okutup **Masaya Geldim, Oturdum (Check-in)** düğmesine basın
 
 ### Damga kartı ve mesajlar
 
-- Giriş yapıp masadan sipariş verirseniz hesabınız kapatıldığında bir damga kazanırsınız. 6 damga ile tepsinizdeki bir kahve ücretsiz olur.
+- Giriş yapıp masadan sipariş verirseniz hesabınız kapatıldığında bir damga kazanırsınız. 6 damga ile tepsinizdeki bir içecek ücretsiz olur.
 - **Panelim** sayfasındaki **İşletme Sahibine Soru Sor** bölümünden mesaj yazabilir ya da hazır sorulardan birini seçebilirsiniz.
 
 ## Yönetici olarak kullanım

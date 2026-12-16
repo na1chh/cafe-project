@@ -6,7 +6,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/floorplan_svg.php';
 
 require_admin();
-$page_title   = 'Masa QR kodları | Atelier Roast & Lounge';
+$page_title   = 'Masa QR kodları | Pinhân';
 $active_page  = 'admin';
 $page_scripts = ['qr.js'];
 $tables       = all_tables();

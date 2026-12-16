@@ -38,7 +38,7 @@ CREATE TABLE `users` (
   `created_at`    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
--- 2) Masalar (pos_x / pos_y: 1200x750 kroki düzlemi) -------------------
+-- 2) Masalar (pos_x / pos_y: 1200x750 düzlemi; yüzde = pos_x/12 ve pos_y/7.5, floorplan-2d görselinin üzerindeki left/top konumudur) --
 --    status: available = müsait, reserved = rezerve (geliyor), occupied = oturuyor
 CREATE TABLE `cafe_tables` (
   `id`              INT AUTO_INCREMENT PRIMARY KEY,
@@ -58,7 +58,7 @@ CREATE TABLE `cafe_tables` (
 -- 3) Menü --------------------------------------------------------------
 CREATE TABLE `menu_items` (
   `id`              INT AUTO_INCREMENT PRIMARY KEY,
-  `category`        ENUM('İmza Kahveler','Demleme & Filtre','Soğuk Seçkiler','Artizan Tatlılar & Eşlikçiler') NOT NULL,
+  `category`        ENUM('İmza & Klasik Kahveler','Demleme & Soğuk Kahve','Sıcak & Bitkisel Seçkiler','Fırından Tatlılar & Eşlikçiler') NOT NULL,
   `name`            VARCHAR(100) NOT NULL,
   `origin_or_tag`   VARCHAR(100) NOT NULL,
   `tasting_notes`   VARCHAR(150) NOT NULL,
@@ -68,7 +68,8 @@ CREATE TABLE `menu_items` (
   `roast_intensity` ENUM('soft','balanced','strong','none') DEFAULT 'balanced',
   `temp_type`       ENUM('hot','cold','none') DEFAULT 'hot',
   `is_barista_pick` TINYINT(1) DEFAULT 0,
-  `is_available`    TINYINT(1) DEFAULT 1
+  `is_available`    TINYINT(1) DEFAULT 1,
+  `options`         VARCHAR(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
 -- 4) Masadan verilen canlı siparişler ----------------------------------
@@ -93,6 +94,7 @@ CREATE TABLE `table_order_items` (
   `menu_item_id`   INT NOT NULL,
   `quantity`       INT NOT NULL DEFAULT 1,
   `unit_price`     DECIMAL(10,2) NOT NULL,
+  `variant`        VARCHAR(60) DEFAULT NULL,
   CONSTRAINT `fk_toi_order` FOREIGN KEY (`table_order_id`) REFERENCES `table_orders` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_toi_item`  FOREIGN KEY (`menu_item_id`)   REFERENCES `menu_items` (`id`)   ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
@@ -128,6 +130,7 @@ CREATE TABLE `reservation_orders` (
   `menu_item_id`   INT NOT NULL,
   `quantity`       INT NOT NULL DEFAULT 1,
   `unit_price`     DECIMAL(10,2) NOT NULL,
+  `variant`        VARCHAR(60) DEFAULT NULL,
   CONSTRAINT `fk_ro_res`  FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_ro_item` FOREIGN KEY (`menu_item_id`)   REFERENCES `menu_items` (`id`)   ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
@@ -151,47 +154,54 @@ CREATE TABLE `messages` (
 
 -- Tüm demo hesapların şifresi: 123456
 INSERT INTO `users` (`id`,`full_name`,`email`,`phone`,`password_hash`,`role`,`stamps`) VALUES
-(1,'Atelier Yönetim','admin@ateliercafe.com','0500 000 00 01','$2y$10$DtcVq63IbcB2p5l0yoisGuPG8Pty5ICSe8QDfeIY9NKn.S5G/20xy','admin',0),
-(2,'Zeynep Aksoy','zeynep@ornek.com','0500 000 00 02','$2y$10$trYG4FpSndVC17rgbFq//OAMwI3pdi1V3ExsSc7/BbtKXnmKjiTS6','customer',6),
-(3,'Kaan Demir','kaan@ornek.com','0500 000 00 03','$2y$10$zvMYFK00Qrmy4a36zcxEOeQLv0VKfWIeqHkh6sdFydXG5DzDInySm','customer',2);
+(1,'Pinhân Yönetim','admin@pinhankahve.com','0500 000 00 01','$2y$10$DtcVq63IbcB2p5l0yoisGuPG8Pty5ICSe8QDfeIY9NKn.S5G/20xy','admin',0),
+(2,'Zeynep Aksoy','zeynep@pinhankahve.com','0500 000 00 02','$2y$10$trYG4FpSndVC17rgbFq//OAMwI3pdi1V3ExsSc7/BbtKXnmKjiTS6','customer',6),
+(3,'Kaan Demir','kaan@pinhankahve.com','0500 000 00 03','$2y$10$zvMYFK00Qrmy4a36zcxEOeQLv0VKfWIeqHkh6sdFydXG5DzDInySm','customer',2);
 
 INSERT INTO `cafe_tables`
 (`id`,`table_code`,`table_name`,`zone`,`capacity`,`has_outlet`,`is_quiet`,`status`,`pos_x`,`pos_y`,`shape`,`description`) VALUES
-(1,'P1','Sabah Işığı','Pencere Önü Bar',1,1,1,'available',64,118,'bar','Barın en başındaki tek tabure. Güneş sokağın karşı çatısını aştığında ilk buraya düşer. Bir filtre kahve ve yarım kalmış bir kitap için ölçülü.'),
-(2,'P2','Köşe Defteri','Pencere Önü Bar',1,1,1,'available',64,206,'bar','Dizüstü bilgisayarınızı açıp dünyayı camın arkasında bırakabileceğiniz tek kişilik yer. Priz tezgâhın hemen altında.'),
-(3,'P3','Sokak Manzarası','Pencere Önü Bar',2,1,0,'reserved',64,312,'bar','Yan yana oturup konuşmadan da anlaşabilenler için. Önünüzde ıhlamur ağacı, arkanızda değirmenin sesi.'),
-(4,'P4','Ihlamur Altı','Pencere Önü Bar',2,0,0,'available',64,438,'bar','Barın sakin ucu. İkindiden sonra ışık yumuşar, kaldırımdan geçenler yavaşlar.'),
-(5,'S1','Meşe Yuvarlak','Ana Salon',4,1,0,'available',238,296,'round','Tek parça meşeden, kenarı elde yuvarlatılmış masa. Kavurma kokusunun en güzel ulaştığı nokta burası.'),
-(6,'S2','Barista Karşısı','Ana Salon',2,0,0,'available',414,290,'round','Tezgâha üç adım. Suyun çekirdekle buluştuğu o ilk otuz saniyeyi buradan izleyebilirsiniz.'),
-(7,'S3','Çalışma Masası','Ana Salon',4,1,1,'occupied',590,296,'square','Geniş kare yüzey, altında iki priz. Küçük ekiplerin ve uzun metinlerin masası.'),
-(8,'S4','Kavurma Köşesi','Ana Salon',2,0,0,'available',778,300,'round','Tamburlu kavurma makinesinin yanı başında ikili masa. Salı ve cuma sabahları çekirdeğin çatlama sesi eşlik eder.'),
-(9,'S5','Plak Rafı','Ana Salon',4,0,0,'available',316,470,'round','Pikabın ve kırk yıllık caz plaklarının yanındaki yuvarlak masa. Sıradaki plağı seçmek isterseniz söylemeniz yeter.'),
-(10,'S6','Uzun Sofra','Ana Salon',6,1,0,'available',598,474,'square','Altı kişilik ortak sofra. Kalabalık gelinir, tabaklar ortaya söylenir, kahveler tazelenir.'),
-(11,'L1','Zümrüt Loca','Kadife Localar',4,1,0,'available',150,650,'booth','Zümrüt yeşili kadife, yüksek sırt ve alçak bir lamba. Akşam sohbetlerinin çoğu burada uzar.'),
-(12,'L2','Fısıltı Locası','Kadife Localar',4,0,1,'available',346,650,'booth','İki yanındaki kadife paneller sesi yutar. Önemli bir konuşma ya da sessiz bir okuma için.'),
-(13,'L3','Lamba Altı','Kadife Localar',4,1,0,'available',542,650,'booth','Pirinç sarkıt lambanın tam altında. Işık masada kalır, salon arkada yavaşça erir.'),
-(14,'L4','Büyük Loca','Kadife Localar',6,1,0,'available',752,650,'booth','Altı kişilik en geniş loca. Doğum günleri ve uzun zamandır ertelenen buluşmalar için.'),
-(15,'B1','Zeytin Gölgesi','Kış Bahçesi & Teras',2,0,1,'available',968,312,'round','Saksıdaki yaşlı zeytinin altında ikili masa. Cam tavan sayesinde kışın da bahçede sayılırsınız.'),
-(16,'B2','Taş Avlu','Kış Bahçesi & Teras',4,0,0,'occupied',1076,420,'square','Eski Marmara taşı zeminin ortasında dört kişilik masa. Gün batımı tam karşınıza düşer.'),
-(17,'B3','Limonluk','Kış Bahçesi & Teras',4,1,0,'available',964,528,'round','Limon fidanlarının arasında, hafif narenciye kokulu köşe. Geç kahvaltılar buraya yakışır.'),
-(18,'B4','Sarmaşık Duvarı','Kış Bahçesi & Teras',4,0,1,'available',1082,628,'round','Sarmaşığın kapladığı duvarın dibinde, terasın en kuytu masası. Yağmurlu günlerde cam tavanın sesi için gelinir.');
+(1,'P1','Sabah Işığı','Pencere Önü Bar',1,1,1,'available',210,218,'bar','Barın en başındaki tek tabure. Güneş sokağın karşı çatısını aştığında ilk buraya düşer. Bir filtre kahve ve yarım kalmış bir kitap için ölçülü.'),
+(2,'P2','Köşe Defteri','Pencere Önü Bar',1,1,1,'available',210,323,'bar','Dizüstü bilgisayarınızı açıp dünyayı camın arkasında bırakabileceğiniz tek kişilik yer. Priz tezgâhın hemen altında.'),
+(3,'P3','Sokak Manzarası','Pencere Önü Bar',2,1,0,'reserved',210,431,'bar','Yan yana oturup konuşmadan da anlaşabilenler için. Önünüzde ıhlamur ağacı, arkanızda değirmenin sesi.'),
+(4,'P4','Ihlamur Altı','Pencere Önü Bar',2,0,0,'available',786,653,'bar','Barın sakin ucu. İkindiden sonra ışık yumuşar, kaldırımdan geçenler yavaşlar.'),
+(5,'S1','Meşe Yuvarlak','Ana Salon',4,1,0,'available',444,401,'round','Tek parça meşeden, kenarı elde yuvarlatılmış masa. Kavurma kokusunun en güzel ulaştığı nokta burası.'),
+(6,'S2','Barista Karşısı','Ana Salon',2,0,0,'available',598,401,'round','Tezgâha üç adım. Suyun çekirdekle buluştuğu o ilk otuz saniyeyi buradan izleyebilirsiniz.'),
+(7,'S3','Çalışma Masası','Ana Salon',4,1,1,'occupied',598,506,'square','Geniş kare yüzey, altında iki priz. Küçük ekiplerin ve uzun metinlerin masası.'),
+(8,'S4','Kavurma Köşesi','Ana Salon',2,0,0,'available',750,409,'round','Tamburlu kavurma makinesinin yanı başında ikili masa. Salı ve cuma sabahları çekirdeğin çatlama sesi eşlik eder.'),
+(9,'S5','Plak Rafı','Ana Salon',4,0,0,'available',750,514,'round','Pikabın ve kırk yıllık caz plaklarının yanındaki yuvarlak masa. Sıradaki plağı seçmek isterseniz söylemeniz yeter.'),
+(10,'S6','Uzun Sofra','Ana Salon',6,1,0,'available',654,304,'square','Altı kişilik ortak sofra. Kalabalık gelinir, tabaklar ortaya söylenir, kahveler tazelenir.'),
+(11,'L1','Zümrüt Loca','Kadife Localar',4,1,0,'available',966,233,'booth','Zümrüt yeşili kadife, yüksek sırt ve alçak bir lamba. Akşam sohbetlerinin çoğu burada uzar.'),
+(12,'L2','Fısıltı Locası','Kadife Localar',4,0,1,'available',966,356,'booth','İki yanındaki kadife paneller sesi yutar. Önemli bir konuşma ya da sessiz bir okuma için.'),
+(13,'L3','Lamba Altı','Kadife Localar',4,1,0,'available',966,488,'booth','Pirinç sarkıt lambanın tam altında. Işık masada kalır, salon arkada yavaşça erir.'),
+(14,'L4','Büyük Loca','Kadife Localar',6,1,0,'available',966,615,'booth','Altı kişilik en geniş loca. Doğum günleri ve uzun zamandır ertelenen buluşmalar için.'),
+(15,'B1','Zeytin Gölgesi','Kış Bahçesi & Teras',2,0,1,'available',210,559,'round','Saksıdaki yaşlı zeytinin altında ikili masa. Cam tavan sayesinde kışın da bahçede sayılırsınız.'),
+(16,'B2','Taş Avlu','Kış Bahçesi & Teras',4,0,0,'occupied',402,559,'square','Eski Marmara taşı zeminin ortasında dört kişilik masa. Gün batımı tam karşınıza düşer.'),
+(17,'B3','Limonluk','Kış Bahçesi & Teras',4,1,0,'available',210,638,'round','Limon fidanlarının arasında, hafif narenciye kokulu köşe. Geç kahvaltılar buraya yakışır.'),
+(18,'B4','Sarmaşık Duvarı','Kış Bahçesi & Teras',4,0,1,'available',402,638,'round','Sarmaşığın kapladığı duvarın dibinde, terasın en kuytu masası. Yağmurlu günlerde cam tavanın sesi için gelinir.');
 
 INSERT INTO `menu_items`
 (`id`,`category`,`name`,`origin_or_tag`,`tasting_notes`,`description`,`pairing_tip`,`price`,`roast_intensity`,`temp_type`,`is_barista_pick`,`is_available`) VALUES
-(1,'İmza Kahveler','Atelier Flat White','Brezilya Cerrado & Etiyopya Sidamo harmanı','Kavrulmuş fındık, sütlü çikolata, kırmızı elma','Kapıyı açtığımız ilk gün tahtaya yazdığımız kahve. Çift ristretto, ince dokulu süt ve ağızda yavaşça açılan fındık tadı. Sütü 58 derecede bırakıyoruz; şekeri kendiliğinden ortaya çıkıyor.','Antep Fıstıklı Kruvasan ile: tereyağı, fındık notasını uzatır.',155.00,'balanced','hot',1,1),
-(2,'İmza Kahveler','Tonka Latte','Brezilya Cerrado, tonka çekirdekli ev şurubu','Vanilya, badem, sıcak karamel','Tonka çekirdeğini rendeleyip şeker kamışıyla iki saat kısık ateşte demliyoruz. Ortaya vanilyayı andıran ama ondan daha derin bir koku çıkıyor. Yumuşak içimi sevenlerin kahvesi.','Deniz Tuzlu Kurabiye ile: tuz, şurubun tatlılığını dengeler.',170.00,'soft','hot',0,1),
-(3,'İmza Kahveler','Kakuleli Cortado','Guatemala Huehuetenango','Bitter kakao, kakule, yanık şeker','Eşit ölçüde espresso ve ılık süt, üzerine havanda o an dövülmüş kakule. Güneydoğu''nun mırra sofralarından aklımızda kalan bir koku, küçük bir bardağa sığdı.','Espresso Tiramisu ile: kakao kakaoyu tanır.',145.00,'strong','hot',1,1),
-(4,'İmza Kahveler','Kumda Türk Kahvesi','Minas Gerais, taş değirmende çekim','Kakao, kavrulmuş badem, tarçın','Bakır cezvede, sıcak kumun üzerinde, acele etmeden. Köpüğü iki kez alıp fincana paylaştırıyoruz. Yanında bir bardak su ve mevsimine göre küçük bir lokum gelir.','Sade için; yanına lokum yeter.',120.00,'strong','hot',0,1),
-(5,'Demleme & Filtre','V60 Etiyopya Yirgacheffe','Etiyopya Yirgacheffe, 2.050 m, yıkanmış','Yasemin, bergamot, beyaz şeftali','Çiçek kokusunu fincana taşıyan bir çekirdek. 15 gram kahve, 250 gram su ve 2 dakika 45 saniye. Soğudukça şeftali öne çıkar; bu yüzden son yudumu saklayın.','San Sebastian Cheesecake ile: ferah asit, kremayı hafifletir.',175.00,'soft','hot',1,1),
-(6,'Demleme & Filtre','Chemex Kolombiya Huila','Kolombiya Huila, 1.750 m, bal işlem','Karamel, kayısı, sütlü çikolata','Kalın filtresi sayesinde berrak, gövdesi sayesinde doyurucu. İki kişilik geliyor: demlik masada kalıyor, konuşma uzadıkça fincan tazeleniyor.','Antep Fıstıklı Kruvasan ile: paylaşmalık bir kahvaltı.',240.00,'balanced','hot',0,1),
-(7,'Demleme & Filtre','AeroPress Sumatra Mandheling','Endonezya Sumatra, ıslak soyma','Sedir, siyah çikolata, baharat','Toprağı, yağmuru ve ormanı andıran, düşük asitli bir kahve. Kısa sürede basınçla demliyoruz; gövdesi neredeyse espresso kadar yoğun, bitişi uzun ve sakin.','Deniz Tuzlu Kurabiye ile: bitter çikolata, sedir notasını çağırır.',180.00,'strong','hot',0,1),
-(8,'Soğuk Seçkiler','18 Saat Cold Brew','Brezilya & Sumatra harmanı, soğuk demleme','Kakao, pekmez, ceviz','Akşam kapanışta demlenmeye bırakıyor, ertesi öğlen süzüyoruz. Isı görmediği için acılaşmıyor; geriye koyu, yuvarlak ve neredeyse şeker eklenmiş gibi bir tat kalıyor.','Espresso Tiramisu ile: aynı kakaonun iki hâli.',165.00,'strong','cold',1,1),
-(9,'Soğuk Seçkiler','Portakallı Espresso Tonik','Etiyopya Sidamo, doğal işlem','Portakal kabuğu, greyfurt, bal','Tonik bardağa önce girer, espresso üzerine yavaşça iner. İlk yudum keskin ve kabarcıklı, sonu bal gibi. Kahvenin serinletici olabileceğine inanmayanlara ikram ediyoruz.','San Sebastian Cheesecake ile: kabarcıklar damağı tazeler.',180.00,'balanced','cold',0,1),
-(10,'Soğuk Seçkiler','Buzda Kenya Filtre','Kenya Nyeri, 1.800 m, çift yıkanmış','Frenk üzümü, limon, kızılcık','Japon usulü: sıcak su, doğrudan buzun üzerine demlenir. Aroma uçmaya vakit bulamadan bardakta kilitlenir. Buzlu çay gibi hafif, meyve suyu gibi canlı.','Deniz Tuzlu Kurabiye ile: tereyağı, meyvenin asidini yumuşatır.',170.00,'soft','cold',0,1),
-(11,'Artizan Tatlılar & Eşlikçiler','San Sebastian Cheesecake','Her sabah fırından, günlük','Yanık karamel, krema, vanilya','Üstü bilerek yanık, ortası bilerek akışkan. 240 derecede 26 dakika, sonra dört saat sabır. Öğleden sonraya çoğu zaman kalmıyor.','V60 Etiyopya Yirgacheffe ile: çiçeksi asit, kremayı dengeler.',220.00,'none','none',1,1),
-(12,'Artizan Tatlılar & Eşlikçiler','Antep Fıstıklı Kruvasan','72 saat dinlenen hamur','Antep fıstığı, tereyağı, deniz tuzu','Üç gün dinlenen hamur, yirmi yedi kat. İçine şekerini kısık tuttuğumuz fıstık kreması sıkıyoruz. Kırıntısı bol; çatal istemek ayıp değil.','Atelier Flat White ile: fındık ve fıstık aynı dili konuşur.',205.00,'none','none',0,1),
-(13,'Artizan Tatlılar & Eşlikçiler','Espresso Tiramisu','Doppio ile ıslatılmış kedidili','Mascarpone, ham kakao, espresso','Likör kullanmıyoruz; bütün işi taze çekilmiş doppio görüyor. Kakaoyu servisten hemen önce eliyoruz ki nemlenmesin.','Kakuleli Cortado ile: baharat, mascarponeyi uyandırır.',215.00,'none','none',1,1),
-(14,'Artizan Tatlılar & Eşlikçiler','Deniz Tuzlu Kurabiye','%70 bitter çikolata, Ayvalık tuzu','Bitter çikolata, yanık tereyağı, deniz tuzu','Tereyağını fındık kokusu çıkana kadar yakıyor, hamuru bir gece dinlendiriyoruz. Kenarı çıtır, ortası yumuşak, üstü belli belirsiz tuzlu.','AeroPress Sumatra Mandheling ile: gövdeli kahve ister.',95.00,'none','none',0,1);
+(1,'İmza & Klasik Kahveler','Farenin Evi Flat White','Brezilya Cerrado & Etiyopya Sidamo harmanı','Kavrulmuş fındık, sütlü çikolata, kırmızı elma','Kapıyı açtığımız ilk gün tahtaya yazdığımız kahve. Çift ristretto, ince dokulu süt ve ağızda yavaşça açılan fındık tadı. Sütü 58 derecede bırakıyoruz; şekeri kendiliğinden ortaya çıkıyor.','Antep Fıstıklı Kruvasan ile: tereyağı, fındık notasını uzatır.',155.00,'balanced','hot',1,1),
+(2,'İmza & Klasik Kahveler','Tonka Latte','Brezilya Cerrado, tonka çekirdekli ev şurubu','Vanilya, badem, sıcak karamel','Tonka çekirdeğini rendeleyip şeker kamışıyla iki saat kısık ateşte demliyoruz. Ortaya vanilyayı andıran ama ondan daha derin bir koku çıkıyor. Yumuşak içimi sevenlerin kahvesi.','Deniz Tuzlu Kurabiye ile: tuz, şurubun tatlılığını dengeler.',170.00,'soft','hot',0,1),
+(3,'İmza & Klasik Kahveler','Kakuleli Cortado','Guatemala Huehuetenango','Bitter kakao, kakule, yanık şeker','Eşit ölçüde espresso ve ılık süt, üzerine havanda o an dövülmüş kakule. Güneydoğu''nun mırra sofralarından aklımızda kalan bir koku, küçük bir bardağa sığdı.','Espresso Tiramisu ile: kakao kakaoyu tanır.',145.00,'strong','hot',1,1),
+(4,'İmza & Klasik Kahveler','Pencere Önü Americano','Brezilya & Kolombiya harmanı · Sıcak veya Buzlu','Kavrulmuş badem, bitter çikolata, temiz bitiş','Çift shot taze espresso ve yumuşak içimli su. Acele etmeden pencere kenarında yudumlamak için dengeli, berrak ve her saate yakışan bir klasik.','Farenin Tarçınlı & Cevizli Kurabiyesi ile: tarçın, kavrum notasını tamamlar.',130.00,'balanced','hot',0,1),
+(5,'Demleme & Soğuk Kahve','V60 Etiyopya Yirgacheffe','Etiyopya Yirgacheffe, 2.050 m, yıkanmış','Yasemin, bergamot, beyaz şeftali','Çiçek kokusunu fincana taşıyan bir çekirdek. 15 gram kahve, 250 gram su ve 2 dakika 45 saniye. Soğudukça şeftali öne çıkar; bu yüzden son yudumu saklayın.','San Sebastian Cheesecake ile: ferah asit, kremayı hafifletir.',175.00,'soft','hot',1,1),
+(6,'Demleme & Soğuk Kahve','AeroPress Sumatra Mandheling','Endonezya Sumatra, ıslak soyma','Sedir, siyah çikolata, baharat','Toprağı, yağmuru ve ormanı andıran, düşük asitli bir kahve. Kısa sürede basınçla demliyoruz; gövdesi neredeyse espresso kadar yoğun, bitişi uzun ve sakin.','Deniz Tuzlu Kurabiye ile: bitter çikolata, sedir notasını çağırır.',180.00,'strong','hot',0,1),
+(7,'Demleme & Soğuk Kahve','18 Saat Cold Brew','Brezilya & Sumatra harmanı, soğuk demleme','Kakao, pekmez, ceviz','Akşam kapanışta demlenmeye bırakıyor, ertesi öğlen süzüyoruz. Isı görmediği için acılaşmıyor; geriye koyu, yuvarlak ve neredeyse şeker eklenmiş gibi bir tat kalıyor.','Espresso Tiramisu ile: aynı kakaonun iki hâli.',165.00,'strong','cold',1,1),
+(8,'Sıcak & Bitkisel Seçkiler','Seremoni Matcha Latte','Japonya Uji, seremoni sınıfı · Sıcak veya Buzlu','Taze yeşil yaprak, kremamsı süt, hafif tatlılık','Bambu çırpıcıyla sıcak suda açılan parlak yeşil matcha, ipeksi sütle buluşuyor. Kahveye sakin bir mola vermek isteyenlerin gözdesi.','Bahçe Çilekli Pasta ile: çilek ve matcha dengesi çok ferah.',175.00,'none','hot',1,1),
+(9,'Sıcak & Bitkisel Seçkiler','Kadife Belçika Sıcak Çikolata','%70 Belçika bitter çikolata, sıcak süt','Yoğun kakao, sıcak vanilya, ince tarçın','Toz karışım değil, gerçek kuvertür çikolatayı sıcak sütle ağır ağır eritiyoruz. Yağmurlu günlerde elleri ısıtan yoğun ve kadifemsi bir kupa.','Bal & Meyveli Bulut Pankek ile: tatlı bir kış molası.',160.00,'none','hot',0,1),
+(10,'Sıcak & Bitkisel Seçkiler','Bahçeden Bitki Çayı','Seçenekler: Papatya & Melisa · Ihlamur & Tarçın · Adaçayı & Kuru Limon · Hibiskus & Kuşburnu','Çiçeksi, dingindirici, doğal aroma','Mevsiminde kurutulmuş bütün yaprak ve çiçeklerden, cam demlikte taze demlenir. Sipariş verirken dilediğiniz karışımı seçebilirsiniz.','Fırından Mevsim Tartı ile: hafif ve huzurlu bir eşlikçi.',115.00,'none','hot',0,1),
+(11,'Fırından Tatlılar & Eşlikçiler','San Sebastian Cheesecake','Her sabah fırından, günlük','Yanık karamel, krema, vanilya','Üstü bilerek yanık, ortası bilerek akışkan. 240 derecede 26 dakika, sonra dört saat sabır. Öğleden sonraya çoğu zaman kalmıyor.','V60 Etiyopya Yirgacheffe ile: çiçeksi asit, kremayı dengeler.',220.00,'none','none',1,1),
+(12,'Fırından Tatlılar & Eşlikçiler','Antep Fıstıklı Kruvasan','72 saat dinlenen hamur','Antep fıstığı, tereyağı, deniz tuzu','Üç gün dinlenen hamur, yirmi yedi kat. İçine şekerini kısık tuttuğumuz fıstık kreması sıkıyoruz. Kırıntısı bol; çatal istemek ayıp değil.','Farenin Evi Flat White ile: fındık ve fıstık aynı dili konuşur.',205.00,'none','none',0,1),
+(13,'Fırından Tatlılar & Eşlikçiler','Espresso Tiramisu','Doppio ile ıslatılmış kedidili','Mascarpone, ham kakao, espresso','Likör kullanmıyoruz; bütün işi taze çekilmiş doppio görüyor. Kakaoyu servisten hemen önce eliyoruz ki nemlenmesin.','Kakuleli Cortado ile: baharat, mascarponeyi uyandırır.',215.00,'none','none',1,1),
+(14,'Fırından Tatlılar & Eşlikçiler','Bahçe Çilekli Pasta','Günlük pandispanya, taze mevsim çileği','Taze çilek, hafif vanilya kreması, yumuşak kek','Şekerini hafif tuttuğumuz bulut gibi pandispanya katları arasında taze çilek dilimleri ve ev yapımı pastacı kreması.','Seremoni Matcha Latte ile: taze meyve notalarını öne çıkarır.',210.00,'none','none',1,1),
+(15,'Fırından Tatlılar & Eşlikçiler','Fırından Mevsim Tartı','Seçenekler: Ekşi Vişneli · Taze Çilekli · Tarçınlı Elmalı','Tereyağlı kıtır hamur, mevsim meyvesi','İncecik tereyağlı tart tabanı ve fırında karamelize olmuş meyve dolgusu. Sipariş verirken vişneli, çilekli veya tarçınlı elmalı seçeneklerinden birini seçebilirsiniz.','Bahçeden Bitki Çayı ile: meyve ve bitki uyumu.',195.00,'none','none',0,1),
+(16,'Fırından Tatlılar & Eşlikçiler','Bal & Meyveli Bulut Pankek','Siparişe özel taze döküm · 3 katlı','Çiçek balı, tereyağı, taze çilek ve yaban mersini','Sipariş geldiği an tavada pişen üç katlı puf pankekler; üzerinde eriyen tereyağı, doğal çiçek balı ve taze meyvelerle gelir.','Farenin Evi Flat White ile: keyifli bir hafta sonu klasiği.',225.00,'none','none',0,1),
+(17,'Fırından Tatlılar & Eşlikçiler','Deniz Tuzlu Kurabiye','%70 bitter çikolata, Ayvalık tuzu','Bitter çikolata, yanık tereyağı, deniz tuzu','Tereyağını fındık kokusu çıkana kadar yakıyor, hamuru bir gece dinlendiriyoruz. Kenarı çıtır, ortası yumuşak, üstü belli belirsiz tuzlu.','AeroPress Sumatra Mandheling ile: gövdeli kahve ister.',95.00,'none','none',0,1),
+(18,'Fırından Tatlılar & Eşlikçiler','Farenin Tarçınlı & Cevizli Kurabiyesi','Kavrulmuş ceviz, Seylan tarçını','Esmer şeker, tarçın, çıtır ceviz','Fırından çıktığı an bütün kafeyi saran o sıcak tarçın kokusunun sebebi. İçi yumuşak, cevizleri iri doğranmış ev yapımı kurabiye.','Pencere Önü Americano ile: sade kahveye sıcak baharat eşliği.',90.00,'none','none',0,1);
+
+UPDATE `menu_items` SET `options` = 'Papatya & Melisa|Ihlamur & Tarçın|Adaçayı & Kuru Limon|Hibiskus & Kuşburnu' WHERE id = 10;
+UPDATE `menu_items` SET `options` = 'Ekşi Vişneli|Taze Çilekli|Tarçınlı Elmalı' WHERE id = 15;
 
 -- Canlı siparişler: biri yeni gelmiş, biri hazırlanıyor. Üçüncüsü Zeynep'in geçmiş ziyareti.
 INSERT INTO `table_orders` (`id`,`table_id`,`user_id`,`customer_name`,`order_note`,`total_amount`,`status`,`created_at`) VALUES
@@ -207,6 +217,23 @@ INSERT INTO `table_order_items` (`table_order_id`,`menu_item_id`,`quantity`,`uni
 (3,1,1,155.00),
 (3,12,1,205.00);
 
+-- Canlı sayaçlar ve "Haftanın Gözdesi" ilk açılışta dolu görünsün diye bugüne ve son 3 güne ait kapanmış siparişler
+INSERT INTO `table_orders` (`id`,`table_id`,`user_id`,`customer_name`,`order_note`,`total_amount`,`status`,`created_at`) VALUES
+(4,5,NULL,'Mert',NULL,530.00,'closed',DATE_SUB(NOW(), INTERVAL 28 MINUTE)),
+(5,12,NULL,'Selin',NULL,395.00,'closed',DATE_SUB(NOW(), INTERVAL 21 MINUTE)),
+(6,9,2,'Zeynep Aksoy',NULL,415.00,'closed',DATE_SUB(NOW(), INTERVAL 14 MINUTE)),
+(7,1,NULL,'Can',NULL,505.00,'closed',DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(8,15,NULL,'Deniz',NULL,905.00,'closed',DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(9,10,NULL,'Ayşe',NULL,535.00,'closed',DATE_SUB(NOW(), INTERVAL 3 DAY));
+
+INSERT INTO `table_order_items` (`table_order_id`,`menu_item_id`,`quantity`,`unit_price`) VALUES
+(4,1,2,155.00),(4,11,1,220.00),
+(5,5,1,175.00),(5,11,1,220.00),
+(6,1,1,155.00),(6,7,1,165.00),(6,17,1,95.00),
+(7,3,2,145.00),(7,13,1,215.00),
+(8,1,3,155.00),(8,11,2,220.00),
+(9,7,2,165.00),(9,12,1,205.00);
+
 -- Kaan 5 dakika önce P3'ü ayırttı (25 dakikası var). Zeynep S3'te oturuyor. Diğerleri geçmiş kayıtlar.
 INSERT INTO `reservations`
 (`id`,`user_id`,`table_id`,`guest_count`,`hold_minutes`,`expires_at`,`seated_at`,`status`,`note`,`created_at`) VALUES
@@ -217,8 +244,8 @@ INSERT INTO `reservations`
 
 INSERT INTO `reservation_orders` (`reservation_id`,`menu_item_id`,`quantity`,`unit_price`) VALUES
 (1,5,1,175.00),
-(4,8,1,165.00),
-(4,14,2,95.00);
+(4,7,1,165.00),
+(4,17,2,95.00);
 
 INSERT INTO `messages` (`user_id`,`sender_role`,`subject`,`message_text`,`is_read`,`created_at`) VALUES
 (2,'customer','Yulaf sütü','Merhaba, flat white''ı yulaf sütüyle hazırlıyor musunuz? Bir de evde demlemek için çekirdek satın alabiliyor muyum?',1,DATE_SUB(NOW(), INTERVAL 26 HOUR)),

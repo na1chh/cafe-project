@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/floorplan_svg.php';
 
-$page_title   = 'Oturduğunuz masayı seçin | Atelier Roast & Lounge';
+$page_title   = 'Oturduğunuz masayı seçin | Pinhân';
 $active_page  = 'dine';
 $page_scripts = ['floorplan.js'];
 

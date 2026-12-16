@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/floorplan_svg.php';
 
 $admin        = require_admin();
-$page_title   = 'İşletme paneli | Atelier Roast & Lounge';
+$page_title   = 'İşletme paneli | Pinhân';
 $active_page  = 'admin';
 $page_scripts = ['floorplan.js', 'qr.js', 'admin.js'];
 $tables       = all_tables();
@@ -105,6 +105,7 @@ require __DIR__ . '/../includes/header.php';
       <label class="field full"><span>Tadım notları (virgülle ayırın)</span><input name="tasting_notes" maxlength="150" placeholder="Frenk üzümü, limon, kızılcık" required></label>
       <label class="field full"><span>Hikâyesi</span><textarea name="description" rows="4" maxlength="1500" required></textarea></label>
       <label class="field full"><span>Eşlikçi tavsiyesi</span><input name="pairing_tip" maxlength="150" required></label>
+      <label class="field full"><span>Çeşitler (isteğe bağlı, virgülle ayırın)</span><input name="options" maxlength="255" placeholder="Ekşi Vişneli, Taze Çilekli"></label>
       <label class="field"><span>Kavrum</span><select name="roast_intensity"><option value="soft">Açık</option><option value="balanced">Orta</option><option value="strong">Koyu</option><option value="none">Yok (tatlı, eşlikçi)</option></select></label>
       <label class="field"><span>Servis</span><select name="temp_type"><option value="hot">Sıcak</option><option value="cold">Soğuk</option><option value="none">Yok (tatlı, eşlikçi)</option></select></label>
       <label class="check"><input type="checkbox" name="is_barista_pick" value="1">Barista Tavsiyesi</label>

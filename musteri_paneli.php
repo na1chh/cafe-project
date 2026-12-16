@@ -33,7 +33,7 @@ $stamps   = (int) $user['stamps'];
 $onCard   = min($stamps, STAMPS_FOR_FREE);
 $first    = explode(' ', $user['full_name'])[0];
 
-$page_title   = 'Panelim | Atelier Roast & Lounge';
+$page_title   = 'Panelim | Pinhân';
 $active_page  = 'panel';
 $page_scripts = ['panel.js'];
 require __DIR__ . '/includes/header.php';
@@ -119,16 +119,16 @@ require __DIR__ . '/includes/header.php';
 
   <aside class="panel-grid__side">
     <section class="loyalty" id="damga" aria-label="Damga kartı">
-      <p class="loyalty__brand">Atelier damga kartı</p>
+      <p class="loyalty__brand">Pinhân damga kartı</p>
       <p class="loyalty__name"><?= e($user['full_name']) ?></p>
       <div class="stamps" role="img" aria-label="<?= STAMPS_FOR_FREE ?> damgadan <?= $onCard ?> tanesi dolu">
         <?php for ($i = 1; $i <= STAMPS_FOR_FREE; $i++): ?><span class="stamp<?= $i <= $onCard ? ' is-on' : '' ?>"><?= icon('cup') ?></span><?php endfor; ?>
       </div>
       <?php if ($stamps >= STAMPS_FOR_FREE): ?>
-        <p class="loyalty__text"><b>Bir kahveniz bizden.</b> Masadan sipariş verirken tepside "Hediye kahvemi kullan" seçeneğini işaretleyin.<?= $stamps > STAMPS_FOR_FREE ? ' Kartınızda toplam ' . $stamps . ' damga var.' : '' ?></p>
+        <p class="loyalty__text"><b>Bir içeceğiniz bizden.</b> Masadan sipariş verirken tepside "Hediye içeceğimi kullan" seçeneğini işaretleyin.<?= $stamps > STAMPS_FOR_FREE ? ' Kartınızda toplam ' . $stamps . ' damga var.' : '' ?></p>
         <a class="btn btn--amber" href="masa_sec.php">Masadan sipariş ver</a>
       <?php else: ?>
-        <p class="loyalty__text">Hediye kahveye <b><?= STAMPS_FOR_FREE - $stamps ?> damga</b> kaldı. Masadan sipariş verdiğiniz her ziyaret, hesabınız kapandığında bir damga kazandırır.</p>
+        <p class="loyalty__text">Hediye içeceğe <b><?= STAMPS_FOR_FREE - $stamps ?> damga</b> kaldı. Masadan sipariş verdiğiniz her ziyaret, hesabınız kapandığında bir damga kazandırır.</p>
       <?php endif; ?>
     </section>
 

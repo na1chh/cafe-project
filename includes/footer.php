@@ -7,20 +7,23 @@ $foot_user    = current_user();
 ?>
 </main>
 <footer class="site-footer">
+  <?= wave('wave--green', 5) ?>
   <div class="wrap site-footer__in">
     <div>
-      <p class="site-footer__brand">Atelier Roast &amp; Lounge</p>
-      <p>Salı ve cuma kavuruyoruz, her gün demliyoruz.</p>
+      <p class="site-footer__brand">Pinhân</p>
+      <p class="site-footer__tag">Saklı Kahve, Sakinlik &amp; Sıcak Köşeler</p>
+      <p>Salı ve cuma sabahları kavuruyoruz, her gün yavaş yavaş demliyoruz.</p>
     </div>
     <dl class="site-footer__facts">
-      <div><dt>Açık</dt><dd>Her gün 08:00 – 23:00</dd></div>
+      <div><dt>Kapı açık</dt><dd>Her gün 08:00 – 23:00</dd></div>
       <div><dt>Masa ayırtma</dt><dd>En fazla 30 dk önceden</dd></div>
-      <div><dt>Damga kartı</dt><dd>6 ziyarette 1 kahve bizden</dd></div>
+      <div><dt>Damga kartı</dt><dd>6 ziyarette 1 içecek bizden</dd></div>
+      <div><dt>Yazın bize</dt><dd>merhaba@pinhankahve.com</dd></div>
     </dl>
     <nav aria-label="Alt gezinme">
       <a href="<?= e(base_url('masa_sec.php')) ?>">Masadan Sipariş</a>
-      <a href="<?= e(base_url('kroki.php')) ?>">Masa Ayırt</a>
-      <a href="<?= e(base_url('menu.php')) ?>">Kahve Seçkisi</a>
+      <a href="<?= e(base_url('kroki.php')) ?>">Randevu</a>
+      <a href="<?= e(base_url('menu.php')) ?>">Menü</a>
       <a href="<?= e(base_url('musteri_paneli.php')) ?>#mesajlar">Bize Sorun</a>
     </nav>
   </div>
@@ -108,6 +111,19 @@ window.ATELIER = <?= js_json([
       $('#siteNav').removeClass('is-open');
       $('.nav-toggle').attr('aria-expanded', false);
     });
+
+    /* Animasyon düğmesi: body.motion-off tüm CSS/SVG hareketlerini durdurur, tercih saklanır */
+    var $motion = $('#motionToggle');
+    function paintMotion() {
+      var on = !$('body').hasClass('motion-off');
+      $motion.attr('aria-pressed', String(on)).text('Animasyon: ' + (on ? 'Açık' : 'Kapalı'));
+    }
+    $motion.on('click', function () {
+      var off = $('body').toggleClass('motion-off').hasClass('motion-off');
+      try { localStorage.setItem('pinhan.motion', off ? 'off' : 'on'); } catch (err) { /* özel mod */ }
+      paintMotion();
+    });
+    paintMotion();
   });
 })(jQuery);
 </script>

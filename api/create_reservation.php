@@ -71,9 +71,9 @@ $st = $pdo->prepare(
 $st->execute(['u' => $user['id'], 't' => $table['id'], 'g' => $guests, 'm' => $minutes, 'n' => $note === '' ? null : $note]);
 $resId = (int) $pdo->lastInsertId();
 
-$st = $pdo->prepare('INSERT INTO reservation_orders (reservation_id, menu_item_id, quantity, unit_price) VALUES (:r, :m, :q, :p)');
+$st = $pdo->prepare('INSERT INTO reservation_orders (reservation_id, menu_item_id, quantity, unit_price, variant) VALUES (:r, :m, :q, :p, :v)');
 foreach ($items as $i) {
-    $st->execute(['r' => $resId, 'm' => $i['id'], 'q' => $i['quantity'], 'p' => $i['price']]);
+    $st->execute(['r' => $resId, 'm' => $i['id'], 'q' => $i['quantity'], 'p' => $i['price'], 'v' => $i['variant']]);
 }
 set_table_status((int) $table['id'], 'reserved');
 $pdo->commit();

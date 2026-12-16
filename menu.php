@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/includes/menu_illustrations.php';
 
 $mode  = ($_GET['mode'] ?? '') === 'dine_in' ? 'dine_in' : 'browse';
 $table = null;
@@ -17,10 +18,12 @@ if ($mode === 'dine_in') {
     $mode  = $table ? 'dine_in' : 'browse';
 }
 
-$page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Kahve seçkisi') . ' | Atelier Roast & Lounge';
+$page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Menü') . ' | Pinhân';
 $active_page  = 'menu';
 $page_scripts = ['menu.js'];
 
+$stats  = menu_stats();
+$note   = counter_note_html($stats);
 $items  = db()->query('SELECT * FROM menu_items ORDER BY category, is_barista_pick DESC, id')->fetchAll();
 $user   = current_user();
 $byCat  = [];
@@ -30,9 +33,10 @@ foreach ($items as $m) {
     if ((int) $m['is_available'] === 1) {
         $js[] = [
             'id'       => (int) $m['id'],
+            'options'  => item_options($m['options']),
             'name'     => $m['name'],
             'price'    => (float) $m['price'],
-            'coffee'   => in_array($m['category'], COFFEE_CATEGORIES, true),
+            'drink'    => in_array($m['category'], DRINK_CATEGORIES, true),
             'roast'    => $m['roast_intensity'],
             'temp'     => $m['temp_type'],
             'flavors'  => array_values(array_filter(explode(' ', flavor_families($m['tasting_notes'])))),
@@ -58,9 +62,11 @@ require __DIR__ . '/includes/header.php';
 <div class="wrap menu-page" id="menuPage">
   <div class="menu-page__main">
     <div class="page-head">
-      <h1>Kahve seçkisi</h1>
-      <p>Her kahvenin nereden geldiğini, nasıl kavrulduğunu ve yanına ne yakıştığını yazdık. Kararsızsanız üç soruda biz önerelim.</p>
+      <h1>Bugünün <span class="accent">menü kâğıdı</span></h1>
+      <p>Her kahvenin nereden geldiğini, nasıl kavrulduğunu ve yanına ne yakıştığını tek tek yazdık. Kararsızsanız üç soruda biz önerelim.</p>
     </div>
+
+    <p class="counter-note" id="counterNote"<?= $note === '' ? ' hidden' : '' ?>><?= icon('cup') ?><span id="counterNoteText"><?= $note ?></span></p>
 
     <section class="wizard" id="sihirbaz" aria-labelledby="wizTitle">
       <div class="wizard__q">
@@ -104,29 +110,32 @@ require __DIR__ . '/includes/header.php';
     </nav>
 
     <?php foreach (MENU_CATEGORIES as $cat): if (empty($byCat[$cat])) { continue; } ?>
-      <section class="menu-section" data-cat="<?= e($cat) ?>">
-        <h2><?= e($cat) ?></h2>
-        <div class="menu-grid">
+      <section class="menu-section bistro" data-cat="<?= e($cat) ?>">
+        <header class="bistro__head">
+          <h2><?= e($cat) ?></h2>
+          <?= spot_art($cat === 'Fırından Tatlılar & Eşlikçiler' ? 'pastry' : 'coffee') ?>
+        </header>
+        <div class="bistro__list">
           <?php foreach ($byCat[$cat] as $m): $out = (int) $m['is_available'] === 0; ?>
-            <article class="menu-card<?= $out ? ' is-out' : '' ?>" id="urun-<?= (int) $m['id'] ?>" data-id="<?= (int) $m['id'] ?>" data-pick="<?= (int) $m['is_barista_pick'] ?>">
-              <div class="menu-card__art">
-                <?= menu_art($m) ?>
-                <?php if ((int) $m['is_barista_pick'] === 1): ?><span class="pick"><?= icon('star') ?>Barista Tavsiyesi</span><?php endif; ?>
-              </div>
+            <?php
+              $kahve   = in_array($m['category'], DRINK_CATEGORIES, true);
+              $todayN  = $stats['today'][(int) $m['id']] ?? 0;
+              $isStar  = in_array((int) $m['id'], $stats['star'], true);
+            ?>
+            <article class="menu-card<?= $out ? ' is-out' : '' ?>" id="urun-<?= (int) $m['id'] ?>" data-id="<?= (int) $m['id'] ?>" data-pick="<?= (int) $m['is_barista_pick'] ?>" data-kind="<?= $kahve ? 'coffee' : 'sweet' ?>">
+              <?= menu_mini($m) ?>
               <div class="menu-card__body">
-                <h3><?= e($m['name']) ?></h3>
-                <p class="menu-card__origin"><?= e($m['origin_or_tag']) ?></p>
-                <p class="menu-card__notes"><?= e($m['tasting_notes']) ?></p>
-                <p class="menu-card__story"><?= e($m['description']) ?></p>
-                <?php if (isset(ROAST_LABELS[$m['roast_intensity']])): ?>
-                  <p class="roast roast--<?= e($m['roast_intensity']) ?>"><span aria-hidden="true"><i></i><i></i><i></i></span><?= e(ROAST_LABELS[$m['roast_intensity']]) ?></p>
-                <?php endif; ?>
-                <p class="menu-card__pair"><?= e($m['pairing_tip']) ?></p>
-                <div class="menu-card__buy">
-                  <span class="price"><?= e(tr_money($m['price'])) ?></span>
+                <div class="menu-card__row">
+                  <h3 class="menu-card__name"><?= e($m['name']) ?></h3>
+                  <?php if ((int) $m['is_barista_pick'] === 1): ?><span class="menu-card__stamp">Barista Tavsiyesi</span><?php endif; ?>
+                  <span class="menu-card__stamp menu-card__stamp--star" data-star="<?= (int) $m['id'] ?>"<?= $isStar ? '' : ' hidden' ?>>Haftanın Gözdesi</span>
+                  <span class="menu-card__dots" aria-hidden="true"></span>
+                  <span class="menu-card__price price"><?= e(tr_money($m['price'])) ?></span>
                   <?php if ($out): ?><span class="soldout">Bugün tükendi</span>
-                  <?php else: ?><button type="button" class="btn btn--small btn--ghost" data-add="<?= (int) $m['id'] ?>">Tepsiye ekle</button><?php endif; ?>
+                  <?php else: ?><button type="button" class="btn btn--small btn--ghost menu-card__add" data-add="<?= (int) $m['id'] ?>">+ Ekle</button><?php endif; ?>
                 </div>
+                <p class="menu-card__meta"><span class="menu-card__notes"><?= e($m['tasting_notes']) ?></span><em class="menu-card__live" data-live="<?= (int) $m['id'] ?>" data-kind="<?= $kahve ? 'coffee' : 'sweet' ?>"<?= $todayN ? '' : ' hidden' ?>><?= $todayN ? ' &middot; ' . ($kahve ? 'Bugün ' . $todayN . ' fincan demlendi' : 'Bugün ' . $todayN . ' kişi tercih etti') : '' ?></em></p>
+                <?php if (!$out) { echo variant_picker($m); } ?>
               </div>
             </article>
           <?php endforeach; ?>
@@ -138,7 +147,8 @@ require __DIR__ . '/includes/header.php';
   <aside class="tray" id="tray" aria-label="Sipariş tepsisi">
     <form id="trayForm" novalidate>
       <header class="tray__head">
-        <h2><?= $table ? 'Masa ' . e($table['table_code']) . ' tepsisi' : 'Tepsiniz' ?></h2>
+        <span class="receipt-stamp"><?= $table ? 'Masa ' . e($table['table_code']) : 'Tepsi' ?></span>
+        <h2><?= $table ? 'Adisyon fişi' : 'Siparişiniz' ?></h2>
         <button type="button" class="icon-btn tray__close" aria-label="Tepsiyi kapat">×</button>
       </header>
       <ul class="tray__lines" id="trayLines"></ul>
@@ -146,7 +156,7 @@ require __DIR__ . '/includes/header.php';
       <div class="tray__rest" id="trayRest" hidden>
         <?php if ($table): ?>
           <?php if ($user && $user['role'] === 'customer' && (int) $user['stamps'] >= STAMPS_FOR_FREE): ?>
-            <label class="gift"><input type="checkbox" id="freeCoffee"><span><b>Hediye kahvemi kullan</b><small>Damga kartınız doldu. Tepsinizdeki en yüksek fiyatlı kahve bizden.</small></span></label>
+            <label class="gift"><input type="checkbox" id="freeCoffee"><span><b>Hediye içeceğimi kullan</b><small>Damga kartınız doldu. Tepsinizdeki en yüksek fiyatlı içecek bizden.</small></span></label>
           <?php endif; ?>
           <label class="field"><span>Sipariş notu (isteğe bağlı)</span><textarea id="orderNote" rows="2" maxlength="255" placeholder="Yulaf sütü ile, şekersiz…"></textarea></label>
           <?php if ($user): ?>

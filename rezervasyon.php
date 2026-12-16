@@ -10,7 +10,7 @@ if ($table === null) {
 }
 $user = require_login('rezervasyon.php?' . http_build_query(['table_id' => (int) $table['id'], 'guests' => $guests]));
 
-$page_title   = 'Masanızı ayırtın | Atelier Roast & Lounge';
+$page_title   = 'Masanızı ayırtın | Pinhân';
 $active_page  = 'booking';
 $page_scripts = ['menu.js'];
 
@@ -91,7 +91,7 @@ require __DIR__ . '/includes/header.php';
       <ul class="pre-list">
         <?php foreach ($byCat[$cat] as $m): ?>
           <li data-id="<?= (int) $m['id'] ?>">
-            <div><b><?= e($m['name']) ?></b><small><?= e($m['tasting_notes']) ?></small></div>
+            <div class="pre-name"><?= menu_mini($m) ?><div><b><?= e($m['name']) ?></b><small><?= e($m['tasting_notes']) ?></small><?= variant_picker($m) ?></div></div>
             <span class="price"><?= e(tr_money($m['price'])) ?></span>
             <div class="stepper"><button type="button" data-step="-1" aria-label="<?= e($m['name']) ?> azalt">−</button><output>0</output><button type="button" data-step="1" aria-label="<?= e($m['name']) ?> artır">+</button></div>
           </li>
@@ -101,7 +101,7 @@ require __DIR__ . '/includes/header.php';
   </section>
 </form>
 <script>
-window.ATELIER_MENU = <?= js_json(['maxQty' => MAX_QTY, 'items' => array_map(static fn($m) => ['id' => (int) $m['id'], 'name' => $m['name'], 'price' => (float) $m['price']], $items)]) ?>;
+window.ATELIER_MENU = <?= js_json(['maxQty' => MAX_QTY, 'items' => array_map(static fn($m) => ['id' => (int) $m['id'], 'name' => $m['name'], 'price' => (float) $m['price'], 'options' => item_options($m['options'])], $items)]) ?>;
 window.ATELIER_RES = <?= js_json(['table_id' => (int) $table['id']]) ?>;
 </script>
 <?php endif; ?>

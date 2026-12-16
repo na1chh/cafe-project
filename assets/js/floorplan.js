@@ -187,6 +187,11 @@ window.AtelierPlan = (function ($) {
       setLight: function (mode) { $(svg).removeClass('light-morning light-afternoon light-evening').addClass('light-' + mode); },
       /* Ekran koordinatını 1200x750 düzlemine çevirir */
       toPlan: function (x, y) {
+        if (!svg.createSVGPoint) {
+          /* 2D kroki görseli: yüzdelik zemin 1200x750 düzlemine çevrilir */
+          var r = svg.getBoundingClientRect();
+          return { x: (x - r.left) / r.width * 1200, y: (y - r.top) / r.height * 750 };
+        }
         var pt = svg.createSVGPoint();
         pt.x = x;
         pt.y = y;

@@ -1,6 +1,6 @@
 <?php
 /**
- * POST: table_id, customer_name, order_note, items = {"urunId": adet}, use_free_coffee
+ * POST: table_id, customer_name, order_note, items = {"urunId": adet, "urunId:çeşit": adet}, use_free_coffee
  * Masadan verilen siparişi kaydeder ve masayı "oturuyor" yapar. Giriş zorunlu değildir.
  * Misafirin o masadaki rezervasyonu seated olur; başkasına ayrılmış masadan sipariş verilemez.
  */
@@ -46,30 +46,30 @@ if ($fresh >= MAX_OPEN_ORDERS) {
     json_error('Barista bekleyen siparişlerinize yetişsin; biri hazırlanmaya başlayınca yeniden sipariş verebilirsiniz.', 429);
 }
 
-$lines = array_map(static fn($i) => ['id' => (int) $i['id'], 'price' => (float) $i['price'], 'qty' => $i['quantity'], 'category' => $i['category']], $items);
+$lines = array_map(static fn($i) => ['id' => (int) $i['id'], 'price' => (float) $i['price'], 'qty' => $i['quantity'], 'category' => $i['category'], 'variant' => $i['variant']], $items);
 
-// Hediye: 6 damga karşılığında tepsideki en yüksek fiyatlı kahvenin bir adedi ücretsiz.
+// Hediye: 6 damga karşılığında tepsideki en yüksek fiyatlı içeceğin bir adedi ücretsiz.
 $gift = false;
 if ($useFree) {
     if ($user === null || $user['role'] !== 'customer') {
-        json_error('Hediye kahve için müşteri hesabınızla giriş yapın.', 403);
+        json_error('Hediye içecek için müşteri hesabınızla giriş yapın.', 403);
     }
     $best = null;
     foreach ($lines as $k => $l) {
-        if (in_array($l['category'], COFFEE_CATEGORIES, true) && ($best === null || $l['price'] > $lines[$best]['price'])) {
+        if (in_array($l['category'], DRINK_CATEGORIES, true) && ($best === null || $l['price'] > $lines[$best]['price'])) {
             $best = $k;
         }
     }
     if ($best === null) {
-        json_error('Hediye hakkınızı kullanmak için tepsinize en az bir kahve ekleyin.');
+        json_error('Hediye hakkınızı kullanmak için tepsinize en az bir içecek ekleyin.');
     }
     $st = $pdo->prepare('UPDATE users SET stamps = stamps - :n WHERE id = :id AND stamps >= :min');
     $st->execute(['n' => STAMPS_FOR_FREE, 'id' => $user['id'], 'min' => STAMPS_FOR_FREE]);
     if ($st->rowCount() === 0) {
-        json_error('Hediye kahve için ' . STAMPS_FOR_FREE . ' damga gerekiyor.');
+        json_error('Hediye içecek için ' . STAMPS_FOR_FREE . ' damga gerekiyor.');
     }
     $lines[$best]['qty']--;
-    $lines[] = ['id' => $lines[$best]['id'], 'price' => 0.0, 'qty' => 1, 'category' => ''];
+    $lines[] = ['id' => $lines[$best]['id'], 'price' => 0.0, 'qty' => 1, 'category' => '', 'variant' => $lines[$best]['variant']];
     $lines   = array_values(array_filter($lines, static fn($l) => $l['qty'] > 0));
     $gift    = true;
 }
@@ -89,9 +89,9 @@ $st->execute([
 ]);
 $orderId = (int) $pdo->lastInsertId();
 
-$st = $pdo->prepare('INSERT INTO table_order_items (table_order_id, menu_item_id, quantity, unit_price) VALUES (:o, :m, :q, :p)');
+$st = $pdo->prepare('INSERT INTO table_order_items (table_order_id, menu_item_id, quantity, unit_price, variant) VALUES (:o, :m, :q, :p, :v)');
 foreach ($lines as $l) {
-    $st->execute(['o' => $orderId, 'm' => $l['id'], 'q' => $l['qty'], 'p' => number_format($l['price'], 2, '.', '')]);
+    $st->execute(['o' => $orderId, 'm' => $l['id'], 'q' => $l['qty'], 'p' => number_format($l['price'], 2, '.', ''), 'v' => $l['variant']]);
 }
 $pdo->commit();
 

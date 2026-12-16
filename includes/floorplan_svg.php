@@ -1,6 +1,6 @@
 <?php
 /**
- * Atelier salon krokisi: 1200 x 750 birimlik SVG plan.
+ * Pinhân salon krokisi: 1200 x 750 birimlik SVG plan.
  *
  * KENDİ KROKİNİZİ KULLANMAK İÇİN
  *  1) floorplan_background() fonksiyonunun içini kendi çiziminizle değiştirin.
@@ -269,8 +269,8 @@ function floorplan_table(array $t): string
     }
 
     $small = $t['shape'] === 'bar' || $w < 32;
-    $label = 'Masa ' . $t['table_code'] . ', ' . $t['table_name'] . ', ' . $t['zone'] . ', ' . (int) $t['capacity'] . ' kişilik';
-    return '<g class="tbl" data-id="' . (int) $t['id'] . '" data-label="' . e($label) . '" tabindex="0" role="button" aria-label="' . e($label) . '" transform="translate(' . (int) $t['pos_x'] . ' ' . (int) $t['pos_y'] . ')">'
+    $label = floorplan_label($t);
+    return '<g class="tbl"data-id="' . (int) $t['id'] . '" data-label="' . e($label) . '" tabindex="0" role="button" aria-label="' . e($label) . '" transform="translate(' . (int) $t['pos_x'] . ' ' . (int) $t['pos_y'] . ')">'
         . '<g class="tbl__body">' . floorplan_seats($t, $w, $h)
         . $top('tbl__glow', 6)
         . $top('fp-chair-shadow', 1, ' transform="translate(3 5)"')
@@ -281,21 +281,56 @@ function floorplan_table(array $t): string
         . $badgeSvg . '</g></g>';
 }
 
+/** Masanın erişilebilir adı; SVG ve rozet kroki aynı metni kullanır. */
+function floorplan_label(array $t): string
+{
+    return 'Masa ' . $t['table_code'] . ', ' . $t['table_name'] . ', ' . $t['zone'] . ', ' . (int) $t['capacity'] . ' kişilik';
+}
+
 /**
- * Krokinin tamamı.
+ * 2D kroki görseli varken masanın üzerine konan canlı rozet. Konum 1200x750 düzleminin yüzdesidir;
+ * durum sınıfını ve etiketi sayfadaki JavaScript SVG kroki ile aynı şekilde günceller.
+ */
+function floorplan_badge(array $t): string
+{
+    $label = floorplan_label($t);
+    return '<button type="button" class="tbl tbl--badge" data-id="' . (int) $t['id'] . '" data-label="' . e($label) . '" aria-label="' . e($label) . '"'
+        . ' style="--x:' . round((int) $t['pos_x'] / 1200 * 100, 3) . '%;--y:' . round((int) $t['pos_y'] / 750 * 100, 3) . '%">'
+        . '<span class="tbl__code">' . e($t['table_code']) . '</span><span class="tbl__state"></span></button>';
+}
+
+/**
+ * Krokinin tamamı. assets/images/cafe/floorplan-2d.(jpg|png|webp) varsa o görsel zemin olur ve masalar
+ * üzerine rozet olarak yerleşir; yoksa mevcut SVG kroki çizilir, kırık görsel oluşmaz.
  * @param array  $tables cafe_tables satırları
  * @param string $light  morning | afternoon | evening
  */
 function render_floorplan(array $tables, string $light = 'afternoon', string $label = 'Kafe krokisi'): string
 {
-    return '<div class="plan-frame" id="planFrame"><div class="plan-scroll">'
-        . '<svg class="plan light-' . e($light) . '" id="plan" viewBox="0 0 1200 750" role="group" aria-label="' . e($label) . '">'
-        . floorplan_defs()
-        . '<g class="fp-arch" aria-hidden="true">' . floorplan_background() . '</g>'
-        . '<g class="fp-over" aria-hidden="true">' . floorplan_lights($tables) . floorplan_labels() . '</g>'
-        . '<g class="fp-tables">' . implode('', array_map('floorplan_table', $tables)) . '</g>'
-        . '</svg></div>'
-        . '<div class="plan-zoom" role="group" aria-label="Yakınlaştırma"><button type="button" data-z="1" aria-label="Yakınlaştır">+</button><button type="button" data-z="-1" aria-label="Uzaklaştır">−</button><button type="button" data-z="0" aria-label="Sığdır">⤢</button></div></div>';
+    $img = cafe_image('floorplan-2d', ['jpg', 'jpeg', 'png', 'webp']);
+    if ($img) {
+        $zones = [['Pencere Önü', 17.5, 22.5], ['Ana Salon', 43.5, 47.5], ['Espresso Bar', 49, 33], ['Kitaplık & Localar', 80.5, 21.5], ['Açık Bahçe', 25.5, 69.5]];
+        $zoneHtml = '';
+        foreach ($zones as [$zn, $zx, $zy]) {
+            $zoneHtml .= '<span class="plan-zone" aria-hidden="true" style="--x:' . $zx . '%;--y:' . $zy . '%">' . e($zn) . '</span>';
+        }
+        $plan = '<div class="plan plan--photo light-' . e($light) . '" id="plan" role="group" aria-label="' . e($label) . '">'
+            . '<img src="' . e($img) . '" alt="" width="2496" height="1664">' . $zoneHtml
+            . implode('', array_map('floorplan_badge', $tables)) . '</div>';
+    } else {
+        $plan = '<svg class="plan light-' . e($light) . '" id="plan" viewBox="0 0 1200 750" role="group" aria-label="' . e($label) . '">'
+            . floorplan_defs()
+            . '<g class="fp-arch" aria-hidden="true">' . floorplan_background() . '</g>'
+            . '<g class="fp-over" aria-hidden="true">' . floorplan_lights($tables) . floorplan_labels() . '</g>'
+            . '<g class="fp-tables">' . implode('', array_map('floorplan_table', $tables)) . '</g>'
+            . '</svg>';
+    }
+    return '<div class="plan-frame" id="planFrame"><div class="plan-scroll">' . $plan . '</div>'
+        . '<div class="plan-zoom" role="group" aria-label="Yakınlaştırma">'
+        . '<button type="button" data-z="1" aria-label="Yakınlaştır">' . icon('plus') . '</button>'
+        . '<button type="button" data-z="-1" aria-label="Uzaklaştır">' . icon('minus') . '</button>'
+        . '<button type="button" data-z="0" aria-label="Sığdır">' . icon('expand') . '</button></div>'
+        . '</div>';
 }
 
 /** Kroki sayfalarının kullandığı masa listesi. */

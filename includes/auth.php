@@ -15,8 +15,8 @@ const MAX_QTY           = 10;
 const MAX_OPEN_ORDERS   = 5;             // Aynı ziyaretçinin baristada bekleyebilecek sipariş sayısı
 const STAMPS_FOR_FREE   = 6;
 
-const COFFEE_CATEGORIES = ['İmza Kahveler', 'Demleme & Filtre', 'Soğuk Seçkiler'];
-const MENU_CATEGORIES   = ['İmza Kahveler', 'Demleme & Filtre', 'Soğuk Seçkiler', 'Artizan Tatlılar & Eşlikçiler'];
+const DRINK_CATEGORIES  = ['İmza & Klasik Kahveler', 'Demleme & Soğuk Kahve', 'Sıcak & Bitkisel Seçkiler'];
+const MENU_CATEGORIES   = ['İmza & Klasik Kahveler', 'Demleme & Soğuk Kahve', 'Sıcak & Bitkisel Seçkiler', 'Fırından Tatlılar & Eşlikçiler'];
 const TABLE_ZONES       = ['Pencere Önü Bar', 'Ana Salon', 'Kadife Localar', 'Kış Bahçesi & Teras'];
 const TABLE_SHAPES      = ['round' => 'Yuvarlak', 'square' => 'Kare', 'booth' => 'Loca', 'bar' => 'Bar'];
 const RES_STATUS        = ['reserved' => 'Rezerve, geliyor', 'seated' => 'Masada oturuyor', 'completed' => 'Tamamlandı', 'cancelled' => 'İptal edildi', 'expired' => 'Gelinmedi'];
@@ -64,6 +64,21 @@ function asset(string $path): string
     return base_url($path) . '?v=' . (is_file($file) ? filemtime($file) : '1');
 }
 
+/**
+ * assets/images/cafe/ altındaki bir görseli arar (ör. 'hero-illustration' + ['png','webp']).
+ * Bulursa sürüm parametreli adresi, bulamazsa null döndürür; sayfalar null'da SVG yedeğini çizer.
+ */
+function cafe_image(string $name, array $exts = ['png', 'webp', 'jpg', 'jpeg', 'gif']): ?string
+{
+    foreach ($exts as $ext) {
+        $rel = 'assets/images/cafe/' . $name . '.' . $ext;
+        if (is_file(__DIR__ . '/../' . $rel)) {
+            return asset($rel);
+        }
+    }
+    return null;
+}
+
 function redirect_to(string $path): void
 {
     header('Location: ' . base_url($path));
@@ -104,7 +119,7 @@ function api_boot(): void
 {
     ini_set('display_errors', '0');
     set_exception_handler(function (Throwable $ex): void {
-        error_log('Atelier API: ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
+        error_log('Pinhan API: ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
         json_error('Beklenmeyen bir sorun oluştu. Lütfen birazdan yeniden deneyin.', 500);
     });
 }
@@ -319,14 +334,14 @@ function orders_payload(array $ids): array
         ];
     }
     $st = db()->prepare(
-        "SELECT i.table_order_id, i.quantity, i.unit_price, m.name
+        "SELECT i.table_order_id, i.quantity, i.unit_price, i.variant, m.name
            FROM table_order_items i JOIN menu_items m ON m.id = i.menu_item_id
           WHERE i.table_order_id IN ($marks) ORDER BY i.id"
     );
     $st->execute(array_values($ids));
     foreach ($st->fetchAll() as $r) {
         $orders[(int) $r['table_order_id']]['items'][] = [
-            'name'       => $r['name'],
+            'name'       => line_name($r),
             'quantity'   => (int) $r['quantity'],
             'unit_price' => (float) $r['unit_price'],
         ];
@@ -563,7 +578,7 @@ function preorders_for(array $reservationIds): array
     }
     $marks = implode(',', array_fill(0, count($reservationIds), '?'));
     $st = db()->prepare(
-        "SELECT o.reservation_id, o.quantity, o.unit_price, m.name
+        "SELECT o.reservation_id, o.quantity, o.unit_price, o.variant, m.name
            FROM reservation_orders o JOIN menu_items m ON m.id = o.menu_item_id
           WHERE o.reservation_id IN ($marks) ORDER BY o.id"
     );
@@ -571,7 +586,7 @@ function preorders_for(array $reservationIds): array
     $out = [];
     foreach ($st->fetchAll() as $r) {
         $out[(int) $r['reservation_id']][] = [
-            'name'       => $r['name'],
+            'name'       => line_name($r),
             'quantity'   => (int) $r['quantity'],
             'unit_price' => (float) $r['unit_price'],
         ];
@@ -583,9 +598,22 @@ function preorders_for(array $reservationIds): array
  * Sipariş kalemleri ve masa durumu
  * ------------------------------------------------------------------- */
 
+/** "A|B|C" biçimindeki çeşit listesini diziye çevirir. */
+function item_options(?string $options): array
+{
+    return array_values(array_filter(array_map('trim', explode('|', (string) $options)), 'strlen'));
+}
+
+/** Sipariş kalemi adı; seçilen çeşit varsa yanına yazılır. */
+function line_name(array $row): string
+{
+    return $row['name'] . (($row['variant'] ?? '') !== '' ? ' · ' . $row['variant'] : '');
+}
+
 /**
- * {"urunId": adet} JSON'unu doğrular; ad ve fiyatı her zaman veritabanından alır.
- * Dönen satırlar: id, name, category, price, quantity
+ * {"urunId": adet} ya da {"urunId:çeşit": adet} JSON'unu doğrular; ad ve fiyatı her zaman veritabanından alır.
+ * MAX_QTY ürün başınadır (çeşitler birlikte sayılır).
+ * Dönen satırlar: id, name, category, price, quantity, variant
  */
 function read_order_items(string $json): array
 {
@@ -594,24 +622,40 @@ function read_order_items(string $json): array
         json_error('Sipariş bilgisi okunamadı. Sayfayı yenileyip tekrar deneyin.');
     }
     $wanted = [];
-    foreach ($raw as $id => $qty) {
-        if (!is_int($qty) || $qty < 1 || $qty > MAX_QTY || (int) $id < 1) {
+    $perItem = [];
+    foreach ($raw as $key => $qty) {
+        [$id, $variant] = array_pad(explode(':', (string) $key, 2), 2, null);
+        $id = (int) $id;
+        if (is_int($qty) && $id > 0) {
+            $perItem[$id] = ($perItem[$id] ?? 0) + $qty;
+        }
+        if (!is_int($qty) || $qty < 1 || $id < 1 || $perItem[$id] > MAX_QTY) {
             json_error('Bir üründen en fazla ' . MAX_QTY . ' adet ekleyebilirsiniz.');
         }
-        $wanted[(int) $id] = $qty;
+        $wanted[] = [$id, $variant, $qty];
     }
     if (!$wanted) {
         return [];
     }
-    $marks = implode(',', array_fill(0, count($wanted), '?'));
-    $st = db()->prepare("SELECT id, name, category, price FROM menu_items WHERE is_available = 1 AND id IN ($marks)");
-    $st->execute(array_keys($wanted));
-    $items = [];
+    $marks = implode(',', array_fill(0, count($perItem), '?'));
+    $st = db()->prepare("SELECT id, name, category, price, options FROM menu_items WHERE is_available = 1 AND id IN ($marks)");
+    $st->execute(array_keys($perItem));
+    $menu = [];
     foreach ($st->fetchAll() as $m) {
-        $items[] = $m + ['quantity' => $wanted[(int) $m['id']]];
+        $menu[(int) $m['id']] = $m;
     }
-    if (count($items) !== count($wanted)) {
+    if (count($menu) !== count($perItem)) {
         json_error('Tepsinizdeki bir ürün az önce tükendi. Sayfayı yenileyip tekrar deneyin.', 409);
+    }
+    $items = [];
+    foreach ($wanted as [$id, $variant, $qty]) {
+        $m = $menu[$id];
+        $options = item_options($m['options']);
+        if ($options ? !in_array($variant, $options, true) : $variant !== null) {
+            json_error($m['name'] . ' için çeşit seçimi güncel değil. Sayfayı yenileyip yeniden ekleyin.', 409);
+        }
+        unset($m['options']);
+        $items[] = $m + ['quantity' => $qty, 'variant' => $variant];
     }
     return $items;
 }

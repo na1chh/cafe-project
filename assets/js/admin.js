@@ -82,7 +82,7 @@ jQuery(function ($) {
       });
       badge('siparis', n.received);
       badge('mesaj', res.unread);
-      document.title = (n.received ? '(' + n.received + ') ' : '') + 'İşletme paneli | Atelier Roast & Lounge';
+      document.title = (n.received ? '(' + n.received + ') ' : '') + 'İşletme paneli | Pinhân';
       $('#counts').html('<li><b>' + (n.received + n.preparing) + '</b> bekleyen sipariş</li><li><b>' + res.closed_today + '</b> kapanan sipariş</li><li><b>' + A.money(res.sales_today) + '</b> bugün</li>');
     }).fail(fail);
   }
@@ -177,8 +177,12 @@ jQuery(function ($) {
     var x = Math.round(Math.min(1150, Math.max(50, p.x))), y = Math.round(Math.min(700, Math.max(50, p.y)));
     $('#tableForm [name=pos_x]').val(x);
     $('#tableForm [name=pos_y]').val(y);
-    $(plan.svg).find('.fp-ghost').remove();
-    $(document.createElementNS('http://www.w3.org/2000/svg', 'circle')).attr({ 'class': 'fp-ghost', cx: x, cy: y, r: 32 }).appendTo(plan.svg);
+    $(plan.svg).find('.fp-ghost, .fp-ghost-dot').remove();
+    if (plan.svg.createSVGPoint) {
+      $(document.createElementNS('http://www.w3.org/2000/svg', 'circle')).attr({ 'class': 'fp-ghost', cx: x, cy: y, r: 32 }).appendTo(plan.svg);
+    } else {
+      $('<span class="fp-ghost-dot"></span>').css({ '--x': (x / 12) + '%', '--y': (y / 7.5) + '%' }).appendTo(plan.svg);
+    }
     setPlacing(false);
     $('#placeBtn').text('Yeri seçildi, değiştir');
   });
@@ -245,6 +249,7 @@ jQuery(function ($) {
     m = m || { is_available: 1 };
     $(form).find('[name]').each(function () {
       if (this.type === 'checkbox') { this.checked = !!m[this.name]; }
+      else if (this.name === 'options') { this.value = (m.options || '').split('|').join(', '); }
       else if (m[this.name] !== undefined) { this.value = this.name === 'price' ? String(m.price).replace('.', ',') : m[this.name]; }
     });
     itemDialog.showModal();
