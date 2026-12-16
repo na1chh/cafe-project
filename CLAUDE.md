@@ -1,10 +1,10 @@
-# Pinhân: tasarım anayasası
+# Farenin Evi: tasarım anayasası
 
 Bu dosya projedeki tüm arayüz kodunun uyacağı kalıcı kuralları içerir. Yeni sayfa, bileşen ya da CSS yazarken önce burayı okuyun.
 
 ## Proje
 
-Pinhân, "saklı kahve evi" tonunda bir kafe sitesidir. Saf PHP 8+, PDO (hazır sorgular), jQuery ve satır içi SVG kullanılır. Laravel, Symfony ve Composer kullanılmaz. Çıktılar `e()` (htmlspecialchars) ile kaçışlanır. İş mantığı (30 dk masa tutma, 2 saatte en fazla 2 gelmeme, üç durumlu canlı doluluk, QR check-in, masadan sipariş, mesajlaşma) tasarım değişikliklerinde değiştirilmez.
+Farenin Evi, "saklı kahve evi" tonunda bir kafe sitesidir. Saf PHP 8+, PDO (hazır sorgular), jQuery ve satır içi SVG kullanılır. Laravel, Symfony ve Composer kullanılmaz. Çıktılar `e()` (htmlspecialchars) ile kaçışlanır. İş mantığı (30 dk masa tutma, 2 saatte en fazla 2 gelmeme, üç durumlu canlı doluluk, QR check-in, masadan sipariş, mesajlaşma) tasarım değişikliklerinde değiştirilmez.
 
 ## Yasaklar
 
@@ -27,7 +27,7 @@ Canlı durum renkleri her yerde aynıdır: Müsait `#234B3A`, Rezerve `#C98A3C`,
 
 ## Tipografi
 
-- Başlıklar, marka adı ve menü fiyatları: `'Fraunces', serif` (`Pinhân` içindeki `â` ve Türkçe karakterler Google Fonts `latin-ext` ile doğru görünür).
+- Başlıklar, marka adı ve menü fiyatları: `'Fraunces', serif` (Türkçe karakterler Google Fonts `latin-ext` ile doğru görünür).
 - Gövde, düğme ve etiketler: `'DM Sans', sans-serif`.
 
 ## Matbaa ve mürekkep çizgi dili
@@ -52,6 +52,8 @@ Kafe görselleri `assets/images/cafe/` klasörüne konur; dosya adları `README.
 
 ## Dil ve ton
 
-Metinler Türkçe, samimi, editoryal ve sakin bir kitap-kahve evi tonundadır. Marka adı her yerde `Pinhân` (şapkalı â) yazılır.
+Metinler Türkçe, samimi, editoryal ve sakin bir kitap-kahve evi tonundadır. Marka adı her yerde `Farenin Evi` yazılır. Alt slogan: `MOKAPOT KAFE · SAKLI KAHVE EVİ`.
+
+Ana sayfa (`index.php`) tek ekranlık giriş sahnesidir (`entrance.js`, `fareninevi/*.mp4`); yalnızca bu sayfada üst menü yarı saydam ve bulanıktır, alt bilgi yoktur.
 
 Ürün görselleri `assets/images/cafe/fareninevi/` içindeki giflerdir (durağan ilk kareleri `stills/` altında). Gif yalnızca ekrandayken ve animasyon açıkken oynar; `.motion-off` ve azaltılmış hareket tercihinde durağan kare gösterilir.

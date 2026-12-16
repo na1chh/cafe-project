@@ -119,7 +119,7 @@ function api_boot(): void
 {
     ini_set('display_errors', '0');
     set_exception_handler(function (Throwable $ex): void {
-        error_log('Pinhan API: ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
+        error_log('Farenin Evi API: ' . $ex->getMessage() . ' @ ' . $ex->getFile() . ':' . $ex->getLine());
         json_error('Beklenmeyen bir sorun oluştu. Lütfen birazdan yeniden deneyin.', 500);
     });
 }

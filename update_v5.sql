@@ -1,4 +1,4 @@
--- Pinhân v5: mevcut veritabanını silmeden güncelleme (önce update_menu.sql çalıştırılmalı)
+-- Farenin Evi v5: mevcut veritabanını silmeden güncelleme (önce update_menu.sql çalıştırılmalı)
 
 -- 1) 18 masanın konumu: pos_x = left% x 12, pos_y = top% x 7.5 (floorplan-2d üzerindeki masa merkezleri)
 UPDATE cafe_tables SET pos_x = 210, pos_y = 218 WHERE table_code = 'P1';
@@ -21,7 +21,7 @@ UPDATE cafe_tables SET pos_x = 210, pos_y = 638 WHERE table_code = 'B3';
 UPDATE cafe_tables SET pos_x = 402, pos_y = 638 WHERE table_code = 'B4';
 
 -- 2) Eski marka adı kalmışsa
-UPDATE users SET full_name = 'Pinhân Yönetim' WHERE full_name LIKE 'Atelier%';
+UPDATE users SET full_name = 'Farenin Evi Yönetim' WHERE full_name LIKE 'Atelier%';
 
 -- 3) Canlı sayaçlar ve "Haftanın Gözdesi" için örnek kapanmış siparişler (bugün ve son 3 gün)
 INSERT INTO table_orders (table_id, user_id, customer_name, order_note, total_amount, status, created_at)

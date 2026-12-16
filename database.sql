@@ -1,5 +1,5 @@
 -- =====================================================================
---  ATELIER ROAST & LOUNGE  |  Veritabanı şeması ve örnek veriler
+--  FARENIN EVI  |  Veritabanı şeması ve örnek veriler
 --  MySQL 5.7+ / MariaDB 10.3+   •   utf8mb4_turkish_ci
 -- ---------------------------------------------------------------------
 --  XAMPP        : phpMyAdmin > İçe Aktar > bu dosyayı seçin > Git
@@ -154,9 +154,9 @@ CREATE TABLE `messages` (
 
 -- Tüm demo hesapların şifresi: 123456
 INSERT INTO `users` (`id`,`full_name`,`email`,`phone`,`password_hash`,`role`,`stamps`) VALUES
-(1,'Pinhân Yönetim','admin@pinhankahve.com','0500 000 00 01','$2y$10$DtcVq63IbcB2p5l0yoisGuPG8Pty5ICSe8QDfeIY9NKn.S5G/20xy','admin',0),
-(2,'Zeynep Aksoy','zeynep@pinhankahve.com','0500 000 00 02','$2y$10$trYG4FpSndVC17rgbFq//OAMwI3pdi1V3ExsSc7/BbtKXnmKjiTS6','customer',6),
-(3,'Kaan Demir','kaan@pinhankahve.com','0500 000 00 03','$2y$10$zvMYFK00Qrmy4a36zcxEOeQLv0VKfWIeqHkh6sdFydXG5DzDInySm','customer',2);
+(1,'Farenin Evi Yönetim','admin@fareninevi.com','0500 000 00 01','$2y$10$DtcVq63IbcB2p5l0yoisGuPG8Pty5ICSe8QDfeIY9NKn.S5G/20xy','admin',0),
+(2,'Zeynep Aksoy','zeynep@fareninevi.com','0500 000 00 02','$2y$10$trYG4FpSndVC17rgbFq//OAMwI3pdi1V3ExsSc7/BbtKXnmKjiTS6','customer',6),
+(3,'Kaan Demir','kaan@fareninevi.com','0500 000 00 03','$2y$10$zvMYFK00Qrmy4a36zcxEOeQLv0VKfWIeqHkh6sdFydXG5DzDInySm','customer',2);
 
 INSERT INTO `cafe_tables`
 (`id`,`table_code`,`table_name`,`zone`,`capacity`,`has_outlet`,`is_quiet`,`status`,`pos_x`,`pos_y`,`shape`,`description`) VALUES

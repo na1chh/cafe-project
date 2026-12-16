@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$page_title  = 'Giriş yap | Pinhân';
+$page_title  = 'Giriş yap | Farenin Evi';
 $active_page = 'login';
 require __DIR__ . '/includes/header.php';
 ?>
@@ -51,9 +51,9 @@ require __DIR__ . '/includes/header.php';
     <div class="demo">
       <p>Demo hesapla deneyin; bilgiler tek tıkla dolar.</p>
       <div>
-        <button type="button" class="btn btn--ghost btn--small" data-demo="zeynep@pinhankahve.com">Zeynep (müşteri)</button>
-        <button type="button" class="btn btn--ghost btn--small" data-demo="kaan@pinhankahve.com">Kaan (müşteri)</button>
-        <button type="button" class="btn btn--ghost btn--small" data-demo="admin@pinhankahve.com">Yönetici</button>
+        <button type="button" class="btn btn--ghost btn--small" data-demo="zeynep@fareninevi.com">Zeynep (müşteri)</button>
+        <button type="button" class="btn btn--ghost btn--small" data-demo="kaan@fareninevi.com">Kaan (müşteri)</button>
+        <button type="button" class="btn btn--ghost btn--small" data-demo="admin@fareninevi.com">Yönetici</button>
       </div>
     </div>
   </div>

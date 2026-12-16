@@ -1,6 +1,6 @@
 <?php
 /**
- * Pinhân salon krokisi: 1200 x 750 birimlik SVG plan.
+ * Farenin Evi salon krokisi: 1200 x 750 birimlik SVG plan.
  *
  * KENDİ KROKİNİZİ KULLANMAK İÇİN
  *  1) floorplan_background() fonksiyonunun içini kendi çiziminizle değiştirin.

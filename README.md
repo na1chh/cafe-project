@@ -1,4 +1,4 @@
-# Pinhân
+# Farenin Evi
 
 Saklı bir kahve evi için hazırlanmış web sitesi. Misafirler oturdukları masadan sipariş verir ya da yola çıkmadan canlı krokiden masa ayırtır. İşletme ise siparişleri, masaları, menüyü ve müşteri mesajlarını tek panelden yönetir.
 
@@ -57,7 +57,7 @@ Windows ve [XAMPP](https://www.apachefriends.org/tr/index.html) (PHP 8 ya da üs
 4. **Veritabanını yükleyin.** http://localhost/phpmyadmin adresini açın, **İçe Aktar** sekmesinden `database.sql` dosyasını seçip işlemi başlatın. `atelier_cafe_db` veritabanı kendiliğinden oluşur.
 5. **Siteyi açın:** http://localhost/cafe-projesi/
 
-XAMPP'ın varsayılan MySQL ayarlarında (kullanıcı `root`, şifre boş) başka bir ayar gerekmez. Gif dosyaları yüzünden proje yaklaşık 50 MB'tır; indirme biraz sürebilir.
+XAMPP'ın varsayılan MySQL ayarlarında (kullanıcı `root`, şifre boş) başka bir ayar gerekmez. Gif dosyaları yüzünden proje yaklaşık 75 MB'tır; indirme biraz sürebilir.
 
 > **Dikkat:** `database.sql` yeniden içe aktarılırsa tüm tablolar silinir ve örnek verilere döner.
 
@@ -67,8 +67,9 @@ Veritabanınızdaki kayıtları silmeden yeni sürüme geçmek için önce bir y
 
 1. `update_menu.sql`: yeni menüyü ve çeşit alanlarını ekler.
 2. `update_v5.sql`: masaların krokideki konumlarını ve bazı metinleri günceller.
+3. `update_v6.sql`: marka adını ve demo e-postalarını Farenin Evi olarak günceller.
 
-Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu iki dosyaya gerek yoktur.
+Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu dosyalara gerek yoktur.
 
 ## Demo hesaplar
 
@@ -76,9 +77,9 @@ Giriş sayfasındaki demo düğmeleri bilgileri sizin yerinize doldurur. Hepsini
 
 | Hesap | E-posta | Denemek için |
 |---|---|---|
-| Yönetici | `admin@pinhankahve.com` | İşletme paneli |
-| Zeynep (müşteri) | `zeynep@pinhankahve.com` | 6 damgası var, ücretsiz içecek kullanabilir |
-| Kaan (müşteri) | `kaan@pinhankahve.com` | Ayırtılmış bir masası var; veritabanı yüklendikten 25 dakika sonra süresi dolar |
+| Yönetici | `admin@fareninevi.com` | İşletme paneli |
+| Zeynep (müşteri) | `zeynep@fareninevi.com` | 6 damgası var, ücretsiz içecek kullanabilir |
+| Kaan (müşteri) | `kaan@fareninevi.com` | Ayırtılmış bir masası var; veritabanı yüklendikten 25 dakika sonra süresi dolar |
 
 ## Müşteri olarak kullanım
 
@@ -86,7 +87,7 @@ Giriş sayfasındaki demo düğmeleri bilgileri sizin yerinize doldurur. Hepsini
 
 Üyelik gerekmez.
 
-1. Ana sayfada **Masadasın • Sipariş Ver** düğmesine basın.
+1. Üst menüden **Masadan Sipariş** bağlantısına basın.
 2. Krokiden ya da listeden masanızı seçin, ardından **Bu Masadan Sipariş Ver** deyin.
 3. Menüde **+ Ekle** ile ürünleri seçin. Çeşidi olan üründe önce çeşidi işaretleyin.
 4. Adınızı yazıp **Siparişi Baristaya İlet** düğmesine basın.
@@ -144,6 +145,8 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 - **2 saat** içinde **2 kez** gelmeyen kişi bir süre masa ayırtamaz. Ne kadar beklemesi gerektiği ekranda yazar.
 
 ## Görseller ve animasyonlar
+
+- Ana sayfa tek ekranlık giriş sahnesidir. `fareninevi/giriskismi.mp4` döngüde oynar; kapıya ya da düğmelere tıklanınca `kapiaciliyor.mp4` dosyasının 11-15. saniyeleri oynar ve hedef sayfa açılır. Süreler `assets/js/entrance.js` başındaki sabitlerdedir.
 
 - Ürün gifleri `assets/images/cafe/fareninevi/`, durağan ilk kareleri `stills/` klasöründedir.
 - Gif yalnızca ekrandayken oynar. Üst menüdeki **Animasyon: Açık / Kapalı** düğmesi kapalıyken ya da cihazda hareket azaltma açıkken durağan kare gösterilir.

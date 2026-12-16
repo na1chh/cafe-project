@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/floorplan_svg.php';
 
-$page_title   = 'Canlı kroki ve masa ayırtma | Pinhân';
+$page_title   = 'Canlı kroki ve masa ayırtma | Farenin Evi';
 $active_page  = 'booking';
 $page_scripts = ['floorplan.js'];
 

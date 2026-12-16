@@ -6,19 +6,20 @@ $page_scripts = $page_scripts ?? [];
 $foot_user    = current_user();
 ?>
 </main>
+<?php if (($active_page ?? '') !== 'home'): /* giriş sahnesi tek ekrandır */ ?>
 <footer class="site-footer">
   <?= wave('wave--green', 5) ?>
   <div class="wrap site-footer__in">
     <div>
-      <p class="site-footer__brand">Pinhân</p>
-      <p class="site-footer__tag">Saklı Kahve, Sakinlik &amp; Sıcak Köşeler</p>
+      <p class="site-footer__brand">Farenin Evi</p>
+      <p class="site-footer__tag">MOKAPOT KAFE · SAKLI KAHVE EVİ</p>
       <p>Salı ve cuma sabahları kavuruyoruz, her gün yavaş yavaş demliyoruz.</p>
     </div>
     <dl class="site-footer__facts">
       <div><dt>Kapı açık</dt><dd>Her gün 08:00 – 23:00</dd></div>
       <div><dt>Masa ayırtma</dt><dd>En fazla 30 dk önceden</dd></div>
       <div><dt>Damga kartı</dt><dd>6 ziyarette 1 içecek bizden</dd></div>
-      <div><dt>Yazın bize</dt><dd>merhaba@pinhankahve.com</dd></div>
+      <div><dt>Yazın bize</dt><dd>merhaba@fareninevi.com</dd></div>
     </dl>
     <nav aria-label="Alt gezinme">
       <a href="<?= e(base_url('masa_sec.php')) ?>">Masadan Sipariş</a>
@@ -28,6 +29,7 @@ $foot_user    = current_user();
     </nav>
   </div>
 </footer>
+<?php endif; ?>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
 <script>

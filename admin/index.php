@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../includes/floorplan_svg.php';
 
 $admin        = require_admin();
-$page_title   = 'İşletme paneli | Pinhân';
+$page_title   = 'İşletme paneli | Farenin Evi';
 $active_page  = 'admin';
 $page_scripts = ['floorplan.js', 'qr.js', 'admin.js'];
 $tables       = all_tables();

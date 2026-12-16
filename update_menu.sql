@@ -1,4 +1,4 @@
--- Pinhân yeni menü: mevcut veritabanını silmeden güncelleme (phpMyAdmin > SQL sekmesi).
+-- Farenin Evi yeni menü: mevcut veritabanını silmeden güncelleme (phpMyAdmin > SQL sekmesi).
 -- Kullanıcılar, masalar, rezervasyonlar ve mesajlar korunur. İkinci kez çalıştırılabilir.
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

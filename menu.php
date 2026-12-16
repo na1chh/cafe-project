@@ -18,7 +18,7 @@ if ($mode === 'dine_in') {
     $mode  = $table ? 'dine_in' : 'browse';
 }
 
-$page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Menü') . ' | Pinhân';
+$page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Menü') . ' | Farenin Evi';
 $active_page  = 'menu';
 $page_scripts = ['menu.js'];
 

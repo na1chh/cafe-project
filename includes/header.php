@@ -161,7 +161,7 @@ function menu_art(array $item): string
 }
 
 
-$page_title   = $page_title ?? 'Pinhân';
+$page_title   = $page_title ?? 'Farenin Evi';
 $active_page  = $active_page ?? '';
 $nav_user     = current_user();
 $nav_unread   = $nav_user ? unread_count($nav_user) : 0;
@@ -176,7 +176,7 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($page_title) ?></title>
-<meta name="description" content="Pinhân: saklı bir kahve evi. Masanızdan sipariş verin ya da salon krokisinden köşenizi ayırtın.">
+<meta name="description" content="Farenin Evi, mokapot kafe ve saklı kahve evi. Masanızdan sipariş verin ya da salon krokisinden köşenizi ayırtın.">
 <meta name="theme-color" content="#F6F1E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%23F6F1E7' stroke='%231F1C18' stroke-width='2'/%3E%3Cpath d='M8 13h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM21 14h1.500a2.500 2.500 0 0 1 0 5H20' fill='none' stroke='%23B84A39' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 9c-1.500-1.500 1.500-2.500 0-4.500M16 9c-1.500-1.500 1.500-2.500 0-4.500' fill='none' stroke='%23234B3A' stroke-width='1.600' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -191,9 +191,9 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
 <header class="site-header">
   <div class="wrap site-header__in">
-    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Pinhân, ana sayfa">
+    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Farenin Evi, ana sayfa">
       <?= logo_stamp() ?>
-      <span class="brand__name">Pinhân</span>
+      <span class="brand__name">Farenin Evi</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menüyü aç"><?= icon('menu') ?></button>
     <nav class="site-nav" id="siteNav" aria-label="Ana gezinme">

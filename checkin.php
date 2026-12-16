@@ -22,7 +22,7 @@ $other   = $user ? active_reservation((int) $user['id']) : null;
 $other   = $other && (int) $other['table_id'] !== $id ? $other : null;
 $left    = $held ? minutes_left($held['seconds_left']) : 0;
 
-$page_title  = 'Masa ' . $table['table_code'] . ' | Pinhân';
+$page_title  = 'Masa ' . $table['table_code'] . ' | Farenin Evi';
 $active_page = 'dine';
 require __DIR__ . '/includes/header.php';
 ?>

@@ -63,7 +63,7 @@ function db(): PDO
         $pdo->exec('SET NAMES utf8mb4 COLLATE utf8mb4_turkish_ci');
         $pdo->exec("SET time_zone = '+03:00'");
     } catch (PDOException $ex) {
-        error_log('Pinhan DB baglanti hatasi: ' . $ex->getMessage());
+        error_log('Farenin Evi DB baglanti hatasi: ' . $ex->getMessage());
         http_response_code(500);
         $mesaj = 'Veritabanına bağlanılamadı. MySQL servisinin çalıştığını, database.sql dosyasının içe aktarıldığını ve config/db.php bilgilerini kontrol edin.';
         if (strpos($_SERVER['SCRIPT_NAME'] ?? '', '/api/') !== false) {

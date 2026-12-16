@@ -1,4 +1,4 @@
-PINHÂN - KAFE GÖRSELLERİ
+FARENİN EVİ - KAFE GÖRSELLERİ
 ========================
 
 Aşağıdaki dosyaları bu klasöre bırakmanız yeterli. Dosya yoksa site el çizimi

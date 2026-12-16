@@ -33,7 +33,7 @@ $stamps   = (int) $user['stamps'];
 $onCard   = min($stamps, STAMPS_FOR_FREE);
 $first    = explode(' ', $user['full_name'])[0];
 
-$page_title   = 'Panelim | Pinhân';
+$page_title   = 'Panelim | Farenin Evi';
 $active_page  = 'panel';
 $page_scripts = ['panel.js'];
 require __DIR__ . '/includes/header.php';
@@ -119,7 +119,7 @@ require __DIR__ . '/includes/header.php';
 
   <aside class="panel-grid__side">
     <section class="loyalty" id="damga" aria-label="Damga kartı">
-      <p class="loyalty__brand">Pinhân damga kartı</p>
+      <p class="loyalty__brand">Farenin Evi damga kartı</p>
       <p class="loyalty__name"><?= e($user['full_name']) ?></p>
       <div class="stamps" role="img" aria-label="<?= STAMPS_FOR_FREE ?> damgadan <?= $onCard ?> tanesi dolu">
         <?php for ($i = 1; $i <= STAMPS_FOR_FREE; $i++): ?><span class="stamp<?= $i <= $onCard ? ' is-on' : '' ?>"><?= icon('cup') ?></span><?php endfor; ?>

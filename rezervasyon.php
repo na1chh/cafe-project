@@ -10,7 +10,7 @@ if ($table === null) {
 }
 $user = require_login('rezervasyon.php?' . http_build_query(['table_id' => (int) $table['id'], 'guests' => $guests]));
 
-$page_title   = 'Masanızı ayırtın | Pinhân';
+$page_title   = 'Masanızı ayırtın | Farenin Evi';
 $active_page  = 'booking';
 $page_scripts = ['menu.js'];
 
