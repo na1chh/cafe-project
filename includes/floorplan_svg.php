@@ -300,22 +300,20 @@ function floorplan_badge(array $t): string
 }
 
 /**
- * Krokinin tamamı. assets/images/cafe/floorplan-2d.(jpg|png|webp) varsa o görsel zemin olur ve masalar
+ * Krokinin tamamı. assets/images/cafe/yenikroki.(png|jpg|jpeg|webp) varsa o görsel zemin olur ve masalar
  * üzerine rozet olarak yerleşir; yoksa mevcut SVG kroki çizilir, kırık görsel oluşmaz.
  * @param array  $tables cafe_tables satırları
  * @param string $light  morning | afternoon | evening
  */
 function render_floorplan(array $tables, string $light = 'afternoon', string $label = 'Kafe krokisi'): string
 {
-    $img = cafe_image('floorplan-2d', ['jpg', 'jpeg', 'png', 'webp']);
+    $img = cafe_image('yenikroki', ['png', 'jpg', 'jpeg', 'webp']);
     if ($img) {
-        $zones = [['Pencere Önü', 17.5, 22.5], ['Ana Salon', 43.5, 47.5], ['Espresso Bar', 49, 33], ['Kitaplık & Localar', 80.5, 21.5], ['Açık Bahçe', 25.5, 69.5]];
-        $zoneHtml = '';
-        foreach ($zones as [$zn, $zx, $zy]) {
-            $zoneHtml .= '<span class="plan-zone" aria-hidden="true" style="--x:' . $zx . '%;--y:' . $zy . '%">' . e($zn) . '</span>';
-        }
+        // Gerçek ölçü yazılır: görsel yüklenmeden de çerçeve doğru oranda açılır, rozetler kaymaz.
+        $file = dirname(__DIR__) . '/assets/images/cafe/' . basename((string) parse_url($img, PHP_URL_PATH));
+        [$iw, $ih] = @getimagesize($file) ?: [2688, 1512];
         $plan = '<div class="plan plan--photo light-' . e($light) . '" id="plan" role="group" aria-label="' . e($label) . '">'
-            . '<img src="' . e($img) . '" alt="" width="2496" height="1664">' . $zoneHtml
+            . '<img src="' . e($img) . '" alt="" width="' . $iw . '" height="' . $ih . '">'
             . implode('', array_map('floorplan_badge', $tables)) . '</div>';
     } else {
         $plan = '<svg class="plan light-' . e($light) . '" id="plan" viewBox="0 0 1200 750" role="group" aria-label="' . e($label) . '">'
@@ -336,7 +334,7 @@ function render_floorplan(array $tables, string $light = 'afternoon', string $la
 /** Kroki sayfalarının kullandığı masa listesi. */
 function all_tables(): array
 {
-    return db()->query('SELECT * FROM cafe_tables ORDER BY zone, table_code')->fetchAll();
+    return db()->query('SELECT * FROM cafe_tables ORDER BY zone, LENGTH(table_code), table_code')->fetchAll();
 }
 
 /** JavaScript'e verilen sade masa bilgisi. */
@@ -359,10 +357,9 @@ function zone_scene(string $zone): string
 {
     $lamp = '<path d="M140 0V22" stroke="#241B18" stroke-width="2"/><path d="M122 36Q124 22 140 22T158 36Z" fill="#241B18"/><path d="M122 36H158L190 110H90Z" fill="#FFDFA0" opacity=".28"/>';
     $art = [
-        'Pencere Önü Bar' => '<rect width="280" height="110" fill="#E9D9C2"/><rect x="28" y="8" width="224" height="76" rx="3" fill="#241B18"/><rect x="34" y="14" width="66" height="64" fill="#BFD9DB"/><rect x="107" y="14" width="66" height="64" fill="#CBE0DF"/><rect x="180" y="14" width="66" height="64" fill="#BFD9DB"/><path d="M34 60l20-16 18 12 28-20v42H34zM107 56l24-14 20 18 22-12v30h-66zM180 52l26 10 18-18 22 14v20h-66z" fill="#8FAF94"/><circle cx="222" cy="28" r="9" fill="#FFE5A0"/><path d="M120 14h20l-26 64h-20zM196 14h10l-26 64h-10z" fill="#fff" opacity=".28"/><rect y="84" width="280" height="10" fill="#9A6B42"/><rect y="94" width="280" height="16" fill="#7A5233"/><path d="M130 72h22v6a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#fff"/><path d="M152 74q8 0 6 6-2 3-7 2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M60 84V72h26l4 12z" fill="#3D4A5C"/>',
-        'Ana Salon' => '<rect width="280" height="110" fill="#E4CFB2"/><path d="M0 70h280v40H0z" fill="#C79E70"/><path d="M0 82h280M0 96h280M60 70v12M180 70v12M110 82v14M230 82v14" stroke="#A67C50"/><rect x="14" y="14" width="76" height="4" fill="#7A5233"/><g fill="#C66B49"><rect x="20" y="4" width="8" height="10"/><rect x="46" y="2" width="9" height="12"/></g><g fill="#3E7B56"><rect x="32" y="5" width="10" height="9"/><rect x="60" y="4" width="10" height="10"/></g>' . $lamp . '<ellipse cx="140" cy="72" rx="52" ry="10" fill="#8A5C37"/><ellipse cx="140" cy="70" rx="52" ry="10" fill="#B98652"/><path d="M137 80h6v24h-6zM122 104h36v3h-36z" fill="#4A3A32"/><path d="M130 58h14v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#fff"/><path d="M60 62q0-12 12-12h4v44h-5V78H66v22h-5zM220 62q0-12-12-12h-4v44h5V78h5v22h5z" fill="#5C4030"/>',
-        'Kadife Localar' => '<rect width="280" height="110" fill="#3B2C27"/><path d="M0 0h280v30H0z" fill="#4A3832"/><path d="M30 34q0-12 12-12h196q12 0 12 12v66H30z" fill="#2F5A44"/><path d="M58 24v44M86 24v44M114 24v44M142 24v44M170 24v44M198 24v44M226 24v44" stroke="#24483A" stroke-width="2"/><g fill="#D89A4E"><circle cx="72" cy="44" r="2"/><circle cx="100" cy="44" r="2"/><circle cx="128" cy="44" r="2"/><circle cx="156" cy="44" r="2"/><circle cx="184" cy="44" r="2"/><circle cx="212" cy="44" r="2"/></g><rect x="24" y="66" width="232" height="26" rx="8" fill="#3C6E54"/>' . $lamp . '<rect x="78" y="76" width="124" height="9" rx="3" fill="#B98652"/><path d="M134 85h12v25h-12z" fill="#1E1613"/><path d="M108 64h14v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#fff"/><path d="M154 64h14v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#E9B79F"/>',
-        'Kış Bahçesi & Teras' => '<rect width="280" height="110" fill="#DCE6D2"/><circle cx="226" cy="30" r="14" fill="#F6D68C"/><path d="M0 46q30-24 62-8t60-8 66 6 92-6v50H0z" fill="#8DB08F"/><path d="M0 58q40-18 78-4t84-6 118 4v30H0z" fill="#5E8A68"/><path d="M0 22 140 2l140 20M0 42 140 22l140 20M46 15v67M93 8v74M140 2v80M187 8v74M234 15v67" fill="none" stroke="#F7F3EC" stroke-width="2.500" opacity=".85"/><path d="M0 80h280v30H0z" fill="#C6BFAF"/><path d="M0 92h280M40 80v12M120 80v12M206 80v12M80 92v18M160 92v18M244 92v18" stroke="#A59E8E" stroke-width="1.5"/><ellipse cx="146" cy="74" rx="44" ry="8" fill="#F7F3EC"/><path d="M143 80h6v22h-6z" fill="#5C524B"/><path d="M138 60h14v6a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#C66B49"/><path d="M32 84h26l-4 20H36z" fill="#C66B49"/><path d="M45 84q-24-14-16-32 14 6 16 32zM45 84q-2-26 12-38 10 18-12 38z" fill="#3F6B4C"/>',
+        'Pencere Kenarı' => '<rect width="280" height="110" fill="#E9D9C2"/><rect x="28" y="8" width="224" height="76" rx="3" fill="#241B18"/><rect x="34" y="14" width="66" height="64" fill="#BFD9DB"/><rect x="107" y="14" width="66" height="64" fill="#CBE0DF"/><rect x="180" y="14" width="66" height="64" fill="#BFD9DB"/><path d="M34 60l20-16 18 12 28-20v42H34zM107 56l24-14 20 18 22-12v30h-66zM180 52l26 10 18-18 22 14v20h-66z" fill="#8FAF94"/><circle cx="222" cy="28" r="9" fill="#FFE5A0"/><path d="M120 14h20l-26 64h-20zM196 14h10l-26 64h-10z" fill="#fff" opacity=".28"/><rect y="84" width="280" height="10" fill="#9A6B42"/><rect y="94" width="280" height="16" fill="#7A5233"/><path d="M130 72h22v6a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#fff"/><path d="M152 74q8 0 6 6-2 3-7 2" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M60 84V72h26l4 12z" fill="#3D4A5C"/>',
+        'Orta Halka' => '<rect width="280" height="110" fill="#E4CFB2"/><path d="M0 70h280v40H0z" fill="#C79E70"/><path d="M0 82h280M0 96h280M60 70v12M180 70v12M110 82v14M230 82v14" stroke="#A67C50"/><rect x="14" y="14" width="76" height="4" fill="#7A5233"/><g fill="#C66B49"><rect x="20" y="4" width="8" height="10"/><rect x="46" y="2" width="9" height="12"/></g><g fill="#3E7B56"><rect x="32" y="5" width="10" height="9"/><rect x="60" y="4" width="10" height="10"/></g>' . $lamp . '<ellipse cx="140" cy="72" rx="52" ry="10" fill="#8A5C37"/><ellipse cx="140" cy="70" rx="52" ry="10" fill="#B98652"/><path d="M137 80h6v24h-6zM122 104h36v3h-36z" fill="#4A3A32"/><path d="M130 58h14v5a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#fff"/><path d="M60 62q0-12 12-12h4v44h-5V78H66v22h-5zM220 62q0-12-12-12h-4v44h5V78h5v22h5z" fill="#5C4030"/>',
+        'Salon Köşesi' => '<rect width="280" height="110" fill="#3B2C27"/><path d="M0 0h280v30H0z" fill="#4A3832"/><path d="M30 34q0-12 12-12h196q12 0 12 12v66H30z" fill="#2F5A44"/><path d="M58 24v44M86 24v44M114 24v44M142 24v44M170 24v44M198 24v44M226 24v44" stroke="#24483A" stroke-width="2"/><g fill="#D89A4E"><circle cx="72" cy="44" r="2"/><circle cx="100" cy="44" r="2"/><circle cx="128" cy="44" r="2"/><circle cx="156" cy="44" r="2"/><circle cx="184" cy="44" r="2"/><circle cx="212" cy="44" r="2"/></g><rect x="24" y="66" width="232" height="26" rx="8" fill="#3C6E54"/>' . $lamp . '<rect x="78" y="76" width="124" height="9" rx="3" fill="#B98652"/><path d="M134 85h12v25h-12z" fill="#1E1613"/><path d="M108 64h14v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#fff"/><path d="M154 64h14v7a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#E9B79F"/>',
     ];
-    return '<svg class="zone-scene" viewBox="0 0 280 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' . ($art[$zone] ?? $art['Ana Salon']) . '</svg>';
+    return '<svg class="zone-scene" viewBox="0 0 280 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' . ($art[$zone] ?? $art['Orta Halka']) . '</svg>';
 }

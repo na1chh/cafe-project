@@ -75,7 +75,7 @@ jQuery(function ($) {
       $('#trayLines').html(ids.map(function (id) {
         return '<li><div><b>' + esc(labelOf(id)) + '</b><small>' + A.money(itemOf(id).price * tray[id]) + '</small></div>' + stepper(id) + '</li>';
       }).join('') + (gift ? '<li class="is-gift"><b>Hediye: ' + esc(gift.name) + '</b><span>−' + A.money(gift.price) + '</span></li>' : '') ||
-        '<li class="empty">Tepsiniz boş. Canınızın çektiğini menüden ekleyin.</li>');
+        '<li class="empty">' + (M.sent ? 'Ek olarak canınız ne çekerse menüden ekleyin.' : 'Tepsiniz boş. Canınızın çektiğini menüden ekleyin.') + '</li>');
       sum -= gift ? gift.price : 0;
       $('#trayRest').prop('hidden', !ids.length);
       $('#trayTotal, #trayBarTotal').text(A.money(sum));

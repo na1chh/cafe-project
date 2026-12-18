@@ -964,19 +964,31 @@ form > .dialog__foot { border-top: 1.5px dashed var(--espresso); background: var
 .legend i.is-picked { background: var(--sage); box-shadow: 0 0 0 2px var(--cream), 0 0 0 4px var(--amber); }
 
 /* Gerçek 2D kroki görseli varsa: görsel + üzerinde canlı masa rozetleri */
-.plan--photo { position: relative; aspect-ratio: 1200 / 750; background: var(--cream-deep); }
-.plan--photo > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+/* Kapsayıcının yüksekliğini görselin kendi oranı belirler; yüzdelik rozet konumları her genişlikte masada kalır */
+.plan--photo { position: relative; display: block; isolation: isolate; background: var(--cream); }
+.plan--photo > img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; pointer-events: none; user-select: none; }
 .tbl--badge {
-  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%) rotate(-1.2deg); min-width: 46px; padding: .32rem .5rem .28rem;
-  display: grid; justify-items: center; gap: 2px; border: var(--ink-line); border-radius: 3px; background: var(--sage); color: #fff;
-  font: 700 .92rem/1 var(--sans); box-shadow: 2px 2px 0 var(--espresso); cursor: pointer; transition: transform .12s, box-shadow .12s, opacity .35s;
+  position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%) rotate(-1.2deg); min-width: 40px; padding: .24rem .28rem .2rem;
+  display: grid; justify-items: center; gap: 1px; border: var(--ink-line); border-radius: 3px; background: var(--sage); color: #fff;
+  font: 700 .8rem/1 var(--sans); box-shadow: 2px 2px 0 var(--espresso); cursor: pointer; transition: transform .12s, box-shadow .12s, opacity .35s;
 }
 .tbl--badge:hover, .tbl--badge:focus-visible { transform: translate(-50%, -50%) rotate(-1.2deg) scale(1.08); }
-.tbl--badge .tbl__state { font: 600 .56rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.tbl--badge .tbl__state { font: 600 .5rem/1 var(--sans); letter-spacing: .03em; text-transform: uppercase; }
 .tbl--badge.is-reserved { background: var(--amber); color: var(--espresso); }
 .tbl--badge.is-occupied { background: var(--terra); }
 .tbl--badge.is-picked { box-shadow: 0 0 0 3px var(--cream), 0 0 0 5px var(--amber), 2px 2px 0 5px var(--espresso); }
 .is-placing .plan--photo { cursor: crosshair; }
+/* Rozetler krokinin genişliğine göre sadeleşir; 20 masa dar ekranda da üst üste binmez */
+.plan--photo { container-type: inline-size; }
+@container (max-width: 1000px) {
+  .tbl--badge { min-width: 30px; padding: .2rem .18rem .18rem; font-size: .72rem; }
+  .tbl--badge.is-available .tbl__state, .tbl--badge.is-occupied .tbl__state { display: none; }
+}
+/* "Sığdır" görünümü: renkli nokta; dokununca bilgi kartı açılır */
+@container (max-width: 600px) {
+  .tbl--badge { min-width: 0; width: 13px; height: 13px; padding: 0; font-size: 0; box-shadow: none; }
+  .tbl--badge .tbl__code, .tbl--badge .tbl__state { display: none; }
+}
 .fp-ghost-dot { position: absolute; left: var(--x); top: var(--y); width: 52px; height: 52px; transform: translate(-50%, -50%); border: 2px dashed var(--espresso); border-radius: 50%; background: rgba(201, 138, 60, .45); pointer-events: none; }
 
 /* Masanın üzerinde açılan not kartı */
@@ -1291,3 +1303,12 @@ form > .dialog__foot { border-top: 1.5px dashed var(--espresso); background: var
   .gate__lead { font-size: 1rem; }
   .gate__cta { margin-top: 1rem; }
 }
+
+/* Gönderilmiş sipariş (menü fişi), karşılama notu ve panel etiketleri */
+.tray__sent { display: grid; gap: .5rem; padding: .8rem 0; border-bottom: 1.5px dashed var(--espresso); font-size: .9rem; }
+.tray__sent h3, .tray__more { font: 600 1rem/1.2 var(--serif); }
+.tray__more { padding-top: .6rem; }
+.welcome { margin-top: 1.25rem; font-weight: 700; }
+.order__flags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.order__flags span { border: var(--ink-line); border-radius: 3px; background: var(--sage-tint); padding: .15rem .45rem; font: 700 .72rem/1.3 var(--sans); }
+.order__flags .is-bill { background: var(--amber); }

@@ -68,6 +68,7 @@ Veritabanınızdaki kayıtları silmeden yeni sürüme geçmek için önce bir y
 1. `update_menu.sql`: yeni menüyü ve çeşit alanlarını ekler.
 2. `update_v5.sql`: masaların krokideki konumlarını ve bazı metinleri günceller.
 3. `update_v6.sql`: marka adını ve demo e-postalarını Farenin Evi olarak günceller.
+4. `update_v7.sql`: 20 masalık Moka Pot krokisini, ön siparişli check-in ve hesap isteme sütunlarını ekler (mevcut kurulumda güncel kod için zorunludur; basılı QR kodlarını yeniden yazdırın).
 
 Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu dosyalara gerek yoktur.
 
@@ -99,7 +100,7 @@ Ne içeceğinize karar veremediyseniz menünün üstündeki **Sana Özel Kahve T
 
 Müşteri hesabı gerekir. Giriş sayfasındaki üye olma bağlantısından hesap açabilirsiniz.
 
-1. **Masa Ayırt** düğmesiyle krokiyi açın. İsterseniz priz ya da sessiz köşe süzgeçlerini kullanın.
+1. **Masa Ayırt** düğmesiyle krokiyi açın. İsterseniz bölge (Pencere Kenarı, Orta Halka, Salon Köşesi), priz ya da sessiz köşe süzgeçlerini kullanın.
 2. Fareyi bir masanın üzerine getirin. Masanın bilgileri ve durumu görünür. Telefonda masaya dokunun.
 3. Müsait bir masada ayırtma düğmesine basın.
 4. Kaç dakika içinde geleceğinizi seçin. İsterseniz not ve ön sipariş ekleyin.
@@ -115,7 +116,7 @@ Krokideki durumlar 10 saniyede bir yenilenir.
 
 ### Masaya gelince
 
-Masadaki QR kodu okutup **Masaya Geldim, Oturdum (Check-in)** düğmesine basın. Aynı işlemi **Panelim > Masaya geldim** ile de yapabilirsiniz. Oturduktan sonra süre sınırı yoktur.
+Masadaki QR kodu okutup **Masaya Geldim, Oturdum (Check-in)** düğmesine basın. Aynı işlemi **Panelim > Masaya geldim** ile de yapabilirsiniz. Oturduktan sonra süre sınırı yoktur. Ayırtırken ön sipariş verdiyseniz check-in ile birlikte baristaya iletilir ve doğrudan takip ekranı açılır; buradan isterseniz **Ek Sipariş Ver** ya da **Hesap İste** düğmelerini kullanın.
 
 ### Damga kartı ve mesajlar
 
@@ -170,6 +171,7 @@ cafe-projesi/
 ├── database.sql           Tablolar ve örnek veriler
 ├── update_menu.sql        Eski veritabanını yeni menüye taşır
 ├── update_v5.sql          Masa konumları ve metin güncellemesi
+├── update_v7.sql          Moka Pot krokisi ve check-in güncellemesi
 ├── CLAUDE.md              Tasarım kuralları
 ├── admin/                 İşletme paneli ve QR yazdırma sayfası
 ├── api/                   Sayfaların arka planda çağırdığı işlemler (JSON)

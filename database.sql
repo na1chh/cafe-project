@@ -38,13 +38,13 @@ CREATE TABLE `users` (
   `created_at`    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_turkish_ci;
 
--- 2) Masalar (pos_x / pos_y: 1200x750 düzlemi; yüzde = pos_x/12 ve pos_y/7.5, floorplan-2d görselinin üzerindeki left/top konumudur) --
+-- 2) Masalar (pos_x / pos_y: 1200x750 düzlemi; yüzde = pos_x/12 ve pos_y/7.5, yenikroki görselinin üzerindeki left/top konumudur) --
 --    status: available = müsait, reserved = rezerve (geliyor), occupied = oturuyor
 CREATE TABLE `cafe_tables` (
   `id`              INT AUTO_INCREMENT PRIMARY KEY,
   `table_code`      VARCHAR(10) NOT NULL UNIQUE,
   `table_name`      VARCHAR(80) NOT NULL,
-  `zone`            ENUM('Pencere Önü Bar','Ana Salon','Kadife Localar','Kış Bahçesi & Teras') NOT NULL,
+  `zone`            ENUM('Pencere Kenarı','Orta Halka','Salon Köşesi') NOT NULL,
   `capacity`        INT NOT NULL,
   `has_outlet`      TINYINT(1) DEFAULT 0,
   `is_quiet`        TINYINT(1) DEFAULT 0,
@@ -82,6 +82,9 @@ CREATE TABLE `table_orders` (
   `total_amount`  DECIMAL(10,2) NOT NULL,
   `status`        ENUM('received','preparing','served','closed') DEFAULT 'received',
   `created_at`    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `reservation_id`    INT DEFAULT NULL,       -- ön siparişten açılan fiş (bir rezervasyona en fazla bir tane)
+  `bill_requested_at` DATETIME DEFAULT NULL,
+  UNIQUE KEY `uq_to_reservation` (`reservation_id`),
   KEY `idx_to_table` (`table_id`,`status`),
   KEY `idx_to_user` (`user_id`),
   CONSTRAINT `fk_to_table` FOREIGN KEY (`table_id`) REFERENCES `cafe_tables` (`id`) ON DELETE CASCADE,
@@ -160,24 +163,26 @@ INSERT INTO `users` (`id`,`full_name`,`email`,`phone`,`password_hash`,`role`,`st
 
 INSERT INTO `cafe_tables`
 (`id`,`table_code`,`table_name`,`zone`,`capacity`,`has_outlet`,`is_quiet`,`status`,`pos_x`,`pos_y`,`shape`,`description`) VALUES
-(1,'P1','Sabah Işığı','Pencere Önü Bar',1,1,1,'available',210,218,'bar','Barın en başındaki tek tabure. Güneş sokağın karşı çatısını aştığında ilk buraya düşer. Bir filtre kahve ve yarım kalmış bir kitap için ölçülü.'),
-(2,'P2','Köşe Defteri','Pencere Önü Bar',1,1,1,'available',210,323,'bar','Dizüstü bilgisayarınızı açıp dünyayı camın arkasında bırakabileceğiniz tek kişilik yer. Priz tezgâhın hemen altında.'),
-(3,'P3','Sokak Manzarası','Pencere Önü Bar',2,1,0,'reserved',210,431,'bar','Yan yana oturup konuşmadan da anlaşabilenler için. Önünüzde ıhlamur ağacı, arkanızda değirmenin sesi.'),
-(4,'P4','Ihlamur Altı','Pencere Önü Bar',2,0,0,'available',786,653,'bar','Barın sakin ucu. İkindiden sonra ışık yumuşar, kaldırımdan geçenler yavaşlar.'),
-(5,'S1','Meşe Yuvarlak','Ana Salon',4,1,0,'available',444,401,'round','Tek parça meşeden, kenarı elde yuvarlatılmış masa. Kavurma kokusunun en güzel ulaştığı nokta burası.'),
-(6,'S2','Barista Karşısı','Ana Salon',2,0,0,'available',598,401,'round','Tezgâha üç adım. Suyun çekirdekle buluştuğu o ilk otuz saniyeyi buradan izleyebilirsiniz.'),
-(7,'S3','Çalışma Masası','Ana Salon',4,1,1,'occupied',598,506,'square','Geniş kare yüzey, altında iki priz. Küçük ekiplerin ve uzun metinlerin masası.'),
-(8,'S4','Kavurma Köşesi','Ana Salon',2,0,0,'available',750,409,'round','Tamburlu kavurma makinesinin yanı başında ikili masa. Salı ve cuma sabahları çekirdeğin çatlama sesi eşlik eder.'),
-(9,'S5','Plak Rafı','Ana Salon',4,0,0,'available',750,514,'round','Pikabın ve kırk yıllık caz plaklarının yanındaki yuvarlak masa. Sıradaki plağı seçmek isterseniz söylemeniz yeter.'),
-(10,'S6','Uzun Sofra','Ana Salon',6,1,0,'available',654,304,'square','Altı kişilik ortak sofra. Kalabalık gelinir, tabaklar ortaya söylenir, kahveler tazelenir.'),
-(11,'L1','Zümrüt Loca','Kadife Localar',4,1,0,'available',966,233,'booth','Zümrüt yeşili kadife, yüksek sırt ve alçak bir lamba. Akşam sohbetlerinin çoğu burada uzar.'),
-(12,'L2','Fısıltı Locası','Kadife Localar',4,0,1,'available',966,356,'booth','İki yanındaki kadife paneller sesi yutar. Önemli bir konuşma ya da sessiz bir okuma için.'),
-(13,'L3','Lamba Altı','Kadife Localar',4,1,0,'available',966,488,'booth','Pirinç sarkıt lambanın tam altında. Işık masada kalır, salon arkada yavaşça erir.'),
-(14,'L4','Büyük Loca','Kadife Localar',6,1,0,'available',966,615,'booth','Altı kişilik en geniş loca. Doğum günleri ve uzun zamandır ertelenen buluşmalar için.'),
-(15,'B1','Zeytin Gölgesi','Kış Bahçesi & Teras',2,0,1,'available',210,559,'round','Saksıdaki yaşlı zeytinin altında ikili masa. Cam tavan sayesinde kışın da bahçede sayılırsınız.'),
-(16,'B2','Taş Avlu','Kış Bahçesi & Teras',4,0,0,'occupied',402,559,'square','Eski Marmara taşı zeminin ortasında dört kişilik masa. Gün batımı tam karşınıza düşer.'),
-(17,'B3','Limonluk','Kış Bahçesi & Teras',4,1,0,'available',210,638,'round','Limon fidanlarının arasında, hafif narenciye kokulu köşe. Geç kahvaltılar buraya yakışır.'),
-(18,'B4','Sarmaşık Duvarı','Kış Bahçesi & Teras',4,0,1,'available',402,638,'round','Sarmaşığın kapladığı duvarın dibinde, terasın en kuytu masası. Yağmurlu günlerde cam tavanın sesi için gelinir.');
+(1,'P1','Sol Üst Pencere 1','Pencere Kenarı',2,1,1,'available',408,215,'square','Sol üstteki camın dibinde, saksıların arasında iki kişilik masa. Sabah ışığı ilk buraya uğrar.'),
+(2,'P2','Sol Üst Pencere 2','Pencere Kenarı',2,1,0,'available',464,162,'square','Pencere pervazındaki fesleğenlerin yanı. Prize yakın, kısa bir çalışma molasına uygun.'),
+(3,'P3','Üst Pencere 1','Pencere Kenarı',2,0,0,'reserved',556,116,'square','Büyük üst pencerenin solunda, sokağı karşıdan gören ikili masa.'),
+(4,'P4','Üst Pencere 2','Pencere Kenarı',2,0,0,'available',644,116,'square','Büyük üst pencerenin sağında. Karşılıklı oturup uzun uzun konuşmak için.'),
+(5,'P5','Sağ Üst Pencere 1','Pencere Kenarı',2,1,0,'available',738,162,'square','Kauçuk ağacının gölgesinde, öğleden sonra güneşini alan pencere masası.'),
+(6,'P6','Sağ Üst Pencere 2','Pencere Kenarı',2,0,0,'available',794,215,'square','İkindi ışığının en güzel düştüğü köşe. Bir fincan ve bir defter yeter.'),
+(7,'P7','Sağ Pencere 1','Pencere Kenarı',2,1,1,'occupied',835,332,'square','Demlik kulpu tarafında, duvara yaslı sakin masa. Hemen yanında priz var.'),
+(8,'P8','Sağ Pencere 2','Pencere Kenarı',2,1,0,'available',835,421,'square','Pencere pervazındaki küçük saksının yanında, priz yakınında ikili masa.'),
+(9,'P9','Sağ Alt Pencere 1','Pencere Kenarı',2,1,1,'available',800,539,'square','Girişe yakın camın önünde, yaprakların arasında sessiz bir masa.'),
+(10,'P10','Sağ Alt Pencere 2','Pencere Kenarı',2,0,1,'available',745,592,'square','Salonun en alt penceresi. Yağmurlu günlerde camı izlemek için.'),
+(11,'O1','Orta Halka Sol Alt','Orta Halka',4,1,0,'available',486,487,'square','Kilimin üzerinde dört kişilik masa. Pasta vitrini tam karşınızda.'),
+(12,'O2','Orta Halka Sol','Orta Halka',2,0,0,'available',449,377,'round','Barın soluna bakan yuvarlak ikili masa. Espresso makinesinin sesi buradan duyulur.'),
+(13,'O3','Orta Halka Sol Üst','Orta Halka',4,0,0,'available',486,266,'square','Kilimli, dört kişilik geniş masa. Arkadaş buluşmalarının yeri.'),
+(14,'O4','Orta Halka Üst Sol','Orta Halka',2,0,0,'available',562,206,'round','Üst pencereyle bar arasında yuvarlak ikili masa.'),
+(15,'O5','Orta Halka Üst Sağ','Orta Halka',2,0,0,'available',641,206,'round','Demleme tezgâhına bakan yuvarlak masa. Baristayı izlemek serbest.'),
+(16,'O6','Orta Halka Sağ Üst','Orta Halka',4,0,0,'occupied',714,266,'square','Bar taburelerinin hemen yanında, kilim üstünde dört kişilik masa.'),
+(17,'O7','Orta Halka Sağ','Orta Halka',2,0,0,'available',756,377,'round','Barın sağında, pencerelerle tezgâh arasında yuvarlak ikili masa.'),
+(18,'O8','Orta Halka Sağ Alt','Orta Halka',4,1,0,'available',714,487,'square','Fırın kokusunun ilk ulaştığı dört kişilik masa. Altında priz bulunur.'),
+(19,'K1','Kütüphane Köşesi','Salon Köşesi',4,1,1,'available',385,379,'booth','Kitap rafları arasında koltuk, berjer ve sehpa. Evdeki okuma köşeniz gibi.'),
+(20,'K2','Pencere Koltuğu','Salon Köşesi',4,1,1,'available',439,560,'booth','Alt pencerenin önünde geniş kanepe ve iki koltuk. Uzun oturmalar için.');
 
 INSERT INTO `menu_items`
 (`id`,`category`,`name`,`origin_or_tag`,`tasting_notes`,`description`,`pairing_tip`,`price`,`roast_intensity`,`temp_type`,`is_barista_pick`,`is_available`) VALUES

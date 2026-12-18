@@ -47,7 +47,7 @@ jQuery(function ($) {
   }
 
   /* ===================== 1) CANLI SİPARİŞLER ============================= */
-  var known = null;
+  var known = null, billed = null;
 
   function waitText(min) {
     return min < 1 ? 'şimdi geldi' : min < 60 ? min + ' dk önce' : min < 1440 ? Math.floor(min / 60) + ' sa önce' : Math.floor(min / 1440) + ' gün önce';
@@ -61,6 +61,7 @@ jQuery(function ($) {
       served: '<button type="button" class="btn btn--small btn--ghost" data-close="' + o.table_id + '">Hesabı kapat, masayı boşalt</button>'
     }[o.status];
     return '<article class="order' + (late ? ' is-late' : '') + '" data-order="' + o.id + '"><header><b class="order__table">' + esc(o.table_code) + '</b><div><b>' + esc(o.customer_name) + '</b><small>#' + o.id + ', ' + o.time + ', ' + waitText(o.minutes) + '</small></div></header>' +
+      (o.preorder || o.bill ? '<p class="order__flags">' + (o.preorder ? '<span>Ön sipariş · Masada</span>' : '') + (o.bill ? '<span class="is-bill">Hesap istendi</span>' : '') + '</p>' : '') +
       '<ul>' + o.items.map(function (i) { return '<li><b>' + i.quantity + '</b> ' + esc(i.name) + (i.unit_price ? '' : ' <em>hediye</em>') + '</li>'; }).join('') + '</ul>' +
       (o.note ? '<p class="ticket__note">' + esc(o.note) + '</p>' : '') +
       '<footer><span class="price">' + A.money(o.total) + '</span>' + act + '</footer></article>';
@@ -72,6 +73,15 @@ jQuery(function ($) {
         res.orders.forEach(function (o) { if (known.indexOf(o.id) < 0) { A.toast('Yeni sipariş: masa ' + o.table_code + ', ' + o.customer_name, 'info'); } });
       }
       known = res.orders.map(function (o) { return o.id; });
+      /* Yeni hesap isteği masa başına bir kez haber verilir */
+      var bills = res.orders.filter(function (o) { return o.bill; });
+      if (billed) {
+        var said = {};
+        bills.forEach(function (o) {
+          if (billed.indexOf(o.id) < 0 && !said[o.table_id]) { said[o.table_id] = true; A.toast('Hesap istendi: masa ' + o.table_code, 'info'); }
+        });
+      }
+      billed = bills.map(function (o) { return o.id; });
       var empty = { received: 'Bekleyen yeni sipariş yok.', preparing: 'Şu an hazırlanan sipariş yok.', served: 'Açık hesap yok.' };
       var n = {};
       ['received', 'preparing', 'served'].forEach(function (s) {
@@ -206,7 +216,7 @@ jQuery(function ($) {
           '<td><b>' + esc(r.table_code) + '</b><small>' + esc(r.table_name) + '</small></td>' +
           '<td><b>' + esc(r.customer) + '</b><small>' + r.guests + ' kişi, ' + esc(r.phone) + '</small></td>' +
           '<td>' + (r.items.map(function (i) { return i.quantity + ' × ' + esc(i.name); }).join('<br>') || '<span class="empty">Ön sipariş yok</span>') + (sum ? '<small>' + A.money(sum) + '</small>' : '') + (r.note ? '<p class="ticket__note">' + esc(r.note) + '</p>' : '') + '</td>' +
-          '<td><span class="status status--' + r.status + '">' + esc(r.label) + '</span>' + (r.minutes ? '<small>' + r.minutes + ' dk kaldı</small>' : '') + '</td><td class="acts">' + acts + '</td></tr>';
+          '<td><span class="status status--' + r.status + '">' + esc(r.label) + '</span>' + (r.stage ? '<small>' + esc(r.stage) + '</small>' : '') + (r.minutes ? '<small>' + r.minutes + ' dk kaldı</small>' : '') + '</td><td class="acts">' + acts + '</td></tr>';
       }).join('') || '<tr><td colspan="6" class="empty">Bu listede rezervasyon yok.</td></tr>');
     }).fail(fail);
   }

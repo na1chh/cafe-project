@@ -85,7 +85,7 @@ switch (post_text('action')) {
         if ($d['pos_x'] < 50 || $d['pos_x'] > 1150 || $d['pos_y'] < 50 || $d['pos_y'] > 700) {
             json_error('Masanın yerini kroki üzerinde tıklayarak seçin.');
         }
-        $st = $pdo->prepare('SELECT table_code FROM cafe_tables WHERE ABS(pos_x - :x) < 90 AND ABS(pos_y - :y) < 80 LIMIT 1');
+        $st = $pdo->prepare('SELECT table_code FROM cafe_tables WHERE ABS(pos_x - :x) < 55 AND ABS(pos_y - :y) < 45 LIMIT 1');
         $st->execute(['x' => $d['pos_x'], 'y' => $d['pos_y']]);
         $near = $st->fetchColumn();
         if ($near !== false) {
@@ -138,6 +138,9 @@ switch (post_text('action')) {
               WHERE ' . ($filters[post_text('filter')] ?? $filters['active']) . ' LIMIT 200'
         )->fetchAll();
         $pre = preorders_for(array_map(static fn($r) => (int) $r['id'], $rows));
+        // Ön siparişten açılan fişlerin güncel aşaması: listede "Masada · Hazırlanıyor" gibi görünür.
+        $stage = $pdo->query('SELECT reservation_id, status FROM table_orders WHERE reservation_id IS NOT NULL')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $names = ['received' => 'Yeni sipariş', 'preparing' => 'Hazırlanıyor', 'served' => 'Servis edildi', 'closed' => 'Hesap kapandı'];
         json_response(['success' => true, 'reservations' => array_map(static fn($r) => [
             'id'         => (int) $r['id'],
             'when'       => date('H:i', strtotime($r['created_at'])),
@@ -153,6 +156,7 @@ switch (post_text('action')) {
             'status'     => $r['status'],
             'label'      => RES_STATUS[$r['status']] . ((int) $r['is_late_cancel'] === 1 ? ' (geç)' : ''),
             'items'      => $pre[(int) $r['id']] ?? [],
+            'stage'      => $r['status'] === 'seated' && isset($stage[$r['id']]) ? 'Masada · ' . $names[$stage[$r['id']]] : '',
         ], $rows)]);
 
     case 'reservation_status':

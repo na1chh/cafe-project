@@ -22,6 +22,17 @@ seat_visitor($table, $userId);
 db()->commit();
 set_active_table((int) $table['id']);
 
+// Bu masada açık siparişi (ön sipariş dahil) olan misafir yeniden menüye zorlanmaz.
+$orders = open_table_orders((int) $table['id']);
+if ($orders) {
+    $waiting = array_filter($orders, static fn($o) => $o['preorder'] && $o['status'] === 'received');
+    json_response([
+        'success'  => true,
+        'message'  => 'Hoş geldiniz! ' . $table['table_name'] . ' oturumunuz başladı.' . ($waiting ? ' Ön siparişiniz baristaya iletildi, hazırlanıyor.' : ''),
+        'redirect' => 'siparis_durum.php?order=' . $orders[0]['id'] . '&geldin=1',
+    ]);
+}
+
 json_response([
     'success'  => true,
     'message'  => 'Hoş geldiniz! ' . $table['table_code'] . ' masası sizin, dilediğiniz kadar oturun.',

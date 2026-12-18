@@ -18,6 +18,18 @@ if ($mode === 'dine_in') {
     $mode  = $table ? 'dine_in' : 'browse';
 }
 
+// Masadaki oturumda daha önce verilenler; henüz oturulmadıysa bu masaya ait ön sipariş.
+$sent    = $table ? open_table_orders((int) $table['id']) : [];
+$pending = [];
+$member  = current_user();
+if ($table && $member) {
+    expire_reservations();
+    $held = active_reservation((int) $member['id']);
+    if ($held && (int) $held['table_id'] === (int) $table['id']) {
+        $pending = preorders_for([(int) $held['id']])[(int) $held['id']] ?? [];
+    }
+}
+
 $page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Menü') . ' | Farenin Evi';
 $active_page  = 'menu';
 $page_scripts = ['menu.js'];
@@ -151,6 +163,31 @@ require __DIR__ . '/includes/header.php';
         <h2><?= $table ? 'Adisyon fişi' : 'Siparişiniz' ?></h2>
         <button type="button" class="icon-btn tray__close" aria-label="Tepsiyi kapat">×</button>
       </header>
+      <?php if ($sent): ?>
+        <section class="tray__sent">
+          <h3>Mevcut / Gönderilmiş Siparişiniz</h3>
+          <ul class="lines">
+            <?php foreach ($sent as $o): foreach ($o['items'] as $i): ?>
+              <li><span><?= $i['quantity'] ?> × <?= e($i['name']) ?></span><span><?= $i['unit_price'] ? e(tr_money($i['unit_price'] * $i['quantity'])) : 'Hediye' ?></span></li>
+            <?php endforeach; endforeach; ?>
+          </ul>
+          <p class="ticket__total"><span>Gönderilen toplam</span><b><?= e(tr_money(array_sum(array_column($sent, 'total')))) ?></b></p>
+          <a class="link-arrow" href="siparis_durum.php?order=<?= $sent[0]['id'] ?>">Takip et ve hesap iste <?= icon('arrow') ?></a>
+        </section>
+      <?php elseif ($pending): ?>
+        <section class="tray__sent">
+          <h3>Ön siparişiniz</h3>
+          <ul class="lines">
+            <?php $sum = 0; foreach ($pending as $i): $sum += $i['quantity'] * $i['unit_price']; ?>
+              <li><span><?= $i['quantity'] ?> × <?= e($i['name']) ?></span><span><?= e(tr_money($i['quantity'] * $i['unit_price'])) ?></span></li>
+            <?php endforeach; ?>
+          </ul>
+          <p class="ticket__total"><span>Ön sipariş</span><b><?= e(tr_money($sum)) ?></b></p>
+          <p>Oturduğunuzu bildirdiğinizde baristaya iletilecek; yeniden eklemeyin.</p>
+          <a class="link-arrow" href="checkin.php?table_id=<?= (int) $table['id'] ?>">Masaya geldim <?= icon('arrow') ?></a>
+        </section>
+      <?php endif; ?>
+      <?php if ($sent || $pending): ?><h3 class="tray__more">Ek Sipariş Sepeti</h3><?php endif; ?>
       <ul class="tray__lines" id="trayLines"></ul>
 
       <div class="tray__rest" id="trayRest" hidden>
@@ -181,5 +218,5 @@ require __DIR__ . '/includes/header.php';
 
 <button type="button" class="tray-bar" id="trayBar" hidden><span id="trayBarCount"></span><b id="trayBarTotal"></b><span>Tepsiyi aç</span></button>
 
-<script>window.ATELIER_MENU = <?= js_json(['items' => $js, 'table' => $table ? (int) $table['id'] : 0, 'maxQty' => MAX_QTY]) ?>;</script>
+<script>window.ATELIER_MENU = <?= js_json(['items' => $js, 'table' => $table ? (int) $table['id'] : 0, 'maxQty' => MAX_QTY, 'sent' => $sent || $pending]) ?>;</script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

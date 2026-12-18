@@ -160,6 +160,7 @@ function menu_stats(): array
                 UNION ALL
                 SELECT r.menu_item_id, r.quantity AS qty FROM reservation_orders r
                   JOIN reservations v ON v.id = r.reservation_id WHERE v.created_at >= $since AND v.status NOT IN ('cancelled','expired')
+                   AND NOT EXISTS (SELECT 1 FROM table_orders x2 WHERE x2.reservation_id = v.id)
              ) x GROUP BY menu_item_id"
         );
         $st->execute();

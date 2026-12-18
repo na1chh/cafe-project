@@ -50,7 +50,7 @@ require __DIR__ . '/../includes/header.php';
             <label class="field"><span>Kod</span><input name="table_code" maxlength="6" placeholder="S7" required></label>
             <label class="field"><span>Kapasite</span><select name="capacity"><?php for ($i = 1; $i <= 6; $i++): ?><option <?= $i === 2 ? 'selected' : '' ?>><?= $i ?></option><?php endfor; ?></select></label>
             <label class="field full"><span>Ad</span><input name="table_name" maxlength="80" placeholder="Kitaplık Yanı" required></label>
-            <label class="field"><span>Bölge</span><select name="zone"><?php foreach (TABLE_ZONES as $z): ?><option <?= $z === 'Ana Salon' ? 'selected' : '' ?>><?= e($z) ?></option><?php endforeach; ?></select></label>
+            <label class="field"><span>Bölge</span><select name="zone"><?php foreach (TABLE_ZONES as $z): ?><option <?= $z === 'Orta Halka' ? 'selected' : '' ?>><?= e($z) ?></option><?php endforeach; ?></select></label>
             <label class="field"><span>Biçim</span><select name="shape"><?php foreach (TABLE_SHAPES as $k => $v): ?><option value="<?= e($k) ?>"><?= e($v) ?></option><?php endforeach; ?></select></label>
             <label class="field full"><span>Atmosfer açıklaması</span><textarea name="description" rows="2" maxlength="1000" required></textarea></label>
             <label class="check"><input type="checkbox" name="has_outlet" value="1">Priz var</label>

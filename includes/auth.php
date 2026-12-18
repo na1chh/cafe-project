@@ -17,7 +17,7 @@ const STAMPS_FOR_FREE   = 6;
 
 const DRINK_CATEGORIES  = ['İmza & Klasik Kahveler', 'Demleme & Soğuk Kahve', 'Sıcak & Bitkisel Seçkiler'];
 const MENU_CATEGORIES   = ['İmza & Klasik Kahveler', 'Demleme & Soğuk Kahve', 'Sıcak & Bitkisel Seçkiler', 'Fırından Tatlılar & Eşlikçiler'];
-const TABLE_ZONES       = ['Pencere Önü Bar', 'Ana Salon', 'Kadife Localar', 'Kış Bahçesi & Teras'];
+const TABLE_ZONES       = ['Pencere Kenarı', 'Orta Halka', 'Salon Köşesi'];
 const TABLE_SHAPES      = ['round' => 'Yuvarlak', 'square' => 'Kare', 'booth' => 'Loca', 'bar' => 'Bar'];
 const RES_STATUS        = ['reserved' => 'Rezerve, geliyor', 'seated' => 'Masada oturuyor', 'completed' => 'Tamamlandı', 'cancelled' => 'İptal edildi', 'expired' => 'Gelinmedi'];
 const ORDER_STATUS      = ['received' => 'Sipariş alındı', 'preparing' => 'Barista hazırlıyor', 'served' => 'Masanıza servis edildi', 'closed' => 'Hesap kapatıldı'];
@@ -327,6 +327,8 @@ function orders_payload(array $ids): array
             'total'         => (float) $o['total_amount'],
             'status'        => $o['status'],
             'status_label'  => ORDER_STATUS[$o['status']],
+            'preorder'      => $o['reservation_id'] !== null,
+            'bill'          => $o['bill_requested_at'] !== null,
             'time'          => date('H:i', $created),
             'date_label'    => tr_date($o['created_at']),
             'minutes'       => max(0, intdiv(time() - $created, 60)),
@@ -568,6 +570,41 @@ function seat_reservation(int $reservationId): void
 {
     $st = db()->prepare("UPDATE reservations SET status = 'seated', seated_at = NOW() WHERE id = :id AND status = 'reserved'");
     $st->execute(['id' => $reservationId]);
+    if ($st->rowCount() === 1) {
+        open_preorder($reservationId);
+    }
+}
+
+/**
+ * Ön siparişi masanın adisyonuna "Yeni" sipariş olarak açar. Yalnız seat_reservation() içinden,
+ * onun transaction'ında çağrılır; table_orders.reservation_id benzersiz olduğundan ikinci fiş oluşamaz.
+ */
+function open_preorder(int $reservationId): void
+{
+    $st = db()->prepare(
+        "INSERT INTO table_orders (table_id, user_id, customer_name, order_note, total_amount, status, reservation_id)
+         SELECT r.table_id, r.user_id, u.full_name, r.note, SUM(o.quantity * o.unit_price), 'received', r.id
+           FROM reservations r
+           JOIN users u ON u.id = r.user_id
+           JOIN reservation_orders o ON o.reservation_id = r.id
+          WHERE r.id = :id
+          GROUP BY r.id, r.table_id, r.user_id, u.full_name, r.note"
+    );
+    $st->execute(['id' => $reservationId]);
+    if ($st->rowCount() === 0) {
+        return; // ön sipariş yok
+    }
+    $st2 = db()->prepare(
+        'INSERT INTO table_order_items (table_order_id, menu_item_id, quantity, unit_price, variant)
+         SELECT :o, menu_item_id, quantity, unit_price, variant FROM reservation_orders WHERE reservation_id = :r ORDER BY id'
+    );
+    $st2->execute(['o' => (int) db()->lastInsertId(), 'r' => $reservationId]);
+}
+
+/** Ziyaretçinin bu masadaki kapanmamış siparişleri, en yeni başta. */
+function open_table_orders(int $tableId): array
+{
+    return array_values(array_filter(orders_payload(open_order_ids()), static fn($o) => $o['table_id'] === $tableId));
 }
 
 /** Rezervasyon kimliklerine göre ön sipariş satırları. */

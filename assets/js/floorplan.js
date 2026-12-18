@@ -349,10 +349,11 @@ jQuery(function ($) {
 
   function paint() {
     if (!live) { return; }
-    var need = $('.chip[aria-pressed="true"]').map(function () { return $(this).data('filter'); }).get();
+    var need = $('.chip[data-filter][aria-pressed="true"]').map(function () { return $(this).data('filter'); }).get();
+    var zone = $('.chip[data-zone][aria-pressed="true"]').data('zone') || '';
     var n = 0;
     data.tables.forEach(function (t) {
-      var ok = t.capacity >= guests() && need.every(function (k) { return t[k]; });
+      var ok = t.capacity >= guests() && (!zone || t.zone === zone) && need.every(function (k) { return t[k]; });
       plan.dim(t.id, !ok);
       if (ok && live[t.id] && live[t.id].status === 'available') { n++; }
     });
@@ -365,8 +366,14 @@ jQuery(function ($) {
 
   $('#fGuests').on('change', paint);
   $('#slotForm').on('submit', function (ev) { ev.preventDefault(); });
-  $('.chip').on('click', function () {
+  $('.chip[data-filter]').on('click', function () {
     $(this).attr('aria-pressed', $(this).attr('aria-pressed') !== 'true');
+    paint();
+  });
+  /* Bölge düğmeleri tek seçimlidir */
+  $('.chip[data-zone]').on('click', function () {
+    $('.chip[data-zone]').attr('aria-pressed', 'false');
+    $(this).attr('aria-pressed', 'true');
     paint();
   });
 

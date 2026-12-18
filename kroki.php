@@ -27,6 +27,8 @@ require __DIR__ . '/includes/header.php';
       </select>
     </label>
     <div class="chips" role="group" aria-label="Filtreler">
+      <button type="button" class="chip" data-zone="" aria-pressed="true">Tümü</button>
+      <?php foreach (TABLE_ZONES as $z): ?><button type="button" class="chip" data-zone="<?= e($z) ?>" aria-pressed="false"><?= e($z) ?></button><?php endforeach; ?>
       <button type="button" class="chip" data-filter="outlet" aria-pressed="false"><?= icon('bolt') ?>Priz olsun</button>
       <button type="button" class="chip" data-filter="quiet" aria-pressed="false"><?= icon('book') ?>Sessiz olsun</button>
     </div>

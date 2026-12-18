@@ -37,6 +37,11 @@ require __DIR__ . '/includes/header.php';
     <a class="btn" href="masa_sec.php">Oturduğum masayı seç</a>
   </div>
 <?php else: ?>
+  <?php if (isset($_GET['geldin']) && $current['status'] !== 'closed'): ?>
+    <div class="wrap">
+      <p class="notice welcome" role="status">Hoş geldiniz! <?= e($current['table_name']) ?> oturumunuz başladı.<?= $current['preorder'] && $current['status'] === 'received' ? ' Ön siparişiniz baristaya iletildi, hazırlanıyor.' : '' ?></p>
+    </div>
+  <?php endif; ?>
   <div class="wrap track" id="track" data-order="<?= $orderId ?>">
     <section class="track__main">
       <p class="track__where">Masa <?= e($current['table_code']) ?>, <?= e($current['zone']) ?></p>
@@ -48,7 +53,8 @@ require __DIR__ . '/includes/header.php';
         <li data-step="served"><span><?= icon('table') ?></span><b>Masanıza Servis Edildi</b></li>
       </ol>
       <div class="track__cta">
-        <a class="btn" id="trackMore" href="menu.php?mode=dine_in&amp;table_id=<?= $current['table_id'] ?>">Aynı Masaya Ek Sipariş Ver</a>
+        <a class="btn" id="trackMore" href="menu.php?mode=dine_in&amp;table_id=<?= $current['table_id'] ?>">Ek Sipariş Ver</a>
+        <button type="button" class="btn btn--ghost" id="billGo"<?= $current['status'] === 'closed' ? ' hidden' : '' ?><?= $current['bill'] ? ' disabled' : '' ?>><?= $current['bill'] ? 'Hesap istendi' : 'Hesap İste' ?></button>
         <?php if (!current_user()): ?><a class="link-arrow" href="login.php?redirect=<?= e(rawurlencode('siparis_durum.php?order=' . $orderId)) ?>">Giriş yap, bu ziyaret damgana sayılsın</a><?php endif; ?>
       </div>
     </section>
@@ -71,6 +77,7 @@ require __DIR__ . '/includes/header.php';
       if (!main) { return; }
       if (last && last !== main.status && main.status === 'served') { A.toast('Siparişiniz masanıza geldi. Afiyet olsun!'); }
       last = main.status;
+      $('#billGo').prop('hidden', main.status === 'closed').prop('disabled', main.bill).text(main.bill ? 'Hesap istendi' : 'Hesap İste');
       $('#trackTitle').text(text[main.status][0]);
       $('#trackHint').text(text[main.status][1]);
       $('#trackSteps li').each(function () {
@@ -86,6 +93,17 @@ require __DIR__ . '/includes/header.php';
           '<p class="ticket__total"><span>Toplam</span><b>' + A.money(o.total) + '</b></p></section>';
       }).join(''));
     }
+
+    $('#billGo').on('click', function () {
+      var $btn = $(this).prop('disabled', true);
+      A.api('POST', 'request_bill.php', { table_id: <?= (int) $current['table_id'] ?> }).done(function (res) {
+        $btn.text('Hesap istendi');
+        A.toast(res.message);
+      }).fail(function (err) {
+        $btn.prop('disabled', false);
+        A.toast(err.message, 'error');
+      });
+    });
 
     paint(<?= js_json($orders) ?>);
     var timer = setInterval(function () {
