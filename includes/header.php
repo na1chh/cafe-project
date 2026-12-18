@@ -161,7 +161,7 @@ function menu_art(array $item): string
 }
 
 
-$page_title   = $page_title ?? 'Farenin Evi';
+$page_title   = $page_title ?? 'Fare\'nin Evi';
 $active_page  = $active_page ?? '';
 $nav_user     = current_user();
 $nav_unread   = $nav_user ? unread_count($nav_user) : 0;
@@ -176,7 +176,7 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($page_title) ?></title>
-<meta name="description" content="Farenin Evi, mokapot kafe ve saklı kahve evi. Masanızdan sipariş verin ya da salon krokisinden köşenizi ayırtın.">
+<meta name="description" content="Fare'nin Evi, mokapot kafe ve saklı kahve evi. Masanızdan sipariş verin ya da salon krokisinden köşenizi ayırtın.">
 <meta name="theme-color" content="#F6F1E7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%23F6F1E7' stroke='%231F1C18' stroke-width='2'/%3E%3Cpath d='M8 13h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM21 14h1.500a2.500 2.500 0 0 1 0 5H20' fill='none' stroke='%23B84A39' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 9c-1.500-1.500 1.500-2.500 0-4.500M16 9c-1.500-1.500 1.500-2.500 0-4.500' fill='none' stroke='%23234B3A' stroke-width='1.600' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -185,15 +185,33 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
 <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <script>window.jQuery || document.write('<script src="<?= e(base_url('assets/js/jquery-3.7.1.min.js')) ?>"><\/script>');</script>
+<style>html.entering-from-door { background: #F6F1E7; }</style>
+<script>
+/* İlk boyamadan önce: kapıdan gelindiyse krem perde, krokiye normal gelişte hafif belirme. */
+(function () {
+  var root = document.documentElement, fromDoor = false, off = false;
+  try { fromDoor = sessionStorage.getItem('fareDoorTransition') === '1'; sessionStorage.removeItem('fareDoorTransition'); } catch (err) { /* özel mod */ }
+  try { off = localStorage.getItem('pinhan.motion') === 'off'; } catch (err) { /* özel mod */ }
+  if (off || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+  if (fromDoor) {
+    root.classList.add('entering-from-door');
+    /* Yedek: sayfa betiği çalışmasa da içerik gizli kalmaz */
+    setTimeout(function () { root.classList.add('dream-go'); }, 1500);
+  } else if (<?= $active_page === 'booking' ? 'true' : 'false' ?>) {
+    root.classList.add('kroki-soft');
+  }
+})();
+</script>
 </head>
 <body class="page-<?= e($active_page ?: 'default') ?><?= $active_page === 'admin' ? ' admin-body' : '' ?>">
 <script>try { if (localStorage.getItem('pinhan.motion') === 'off') { document.body.classList.add('motion-off'); } } catch (err) { /* özel mod */ }</script>
+<div id="kroki-dream-veil" aria-hidden="true"></div>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
 <header class="site-header">
   <div class="wrap site-header__in">
-    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Farenin Evi, ana sayfa">
+    <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Fare'nin Evi, ana sayfa">
       <?= logo_stamp() ?>
-      <span class="brand__name">Farenin Evi</span>
+      <span class="brand__name">Fare'nin Evi</span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menüyü aç"><?= icon('menu') ?></button>
     <nav class="site-nav" id="siteNav" aria-label="Ana gezinme">

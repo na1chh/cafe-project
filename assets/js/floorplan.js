@@ -40,6 +40,8 @@ window.AtelierPlan = (function ($) {
       var d = Number($(this).data('z'));
       setZoom(d === 0 ? fit() : zoom + d * 0.35);
     });
+    /* Plan ekrandan genişse (telefon) sol kenardan değil, ortadan açılır */
+    scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
 
     function node(id) { return $(svg).find('.tbl[data-id="' + id + '"]'); }
 

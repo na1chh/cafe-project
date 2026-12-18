@@ -12,7 +12,7 @@ jQuery(function ($) {
     $log.html(messages.map(function (m, i) {
       var newSubject = i === 0 || messages[i - 1].subject !== m.subject;
       return (newSubject ? '<p class="chat__subject">' + esc(m.subject) + '</p>' : '') +
-        '<div class="bubble bubble--' + (m.from === 'customer' ? 'me' : 'them') + '"><p>' + esc(m.text) + '</p><small>' + (m.from === 'customer' ? 'Siz' : 'Farenin Evi') + ', ' + esc(m.when) + '</small></div>';
+        '<div class="bubble bubble--' + (m.from === 'customer' ? 'me' : 'them') + '"><p>' + esc(m.text) + '</p><small>' + (m.from === 'customer' ? 'Siz' : 'Fare\'nin Evi') + ', ' + esc(m.when) + '</small></div>';
     }).join('') || '<p class="empty">Grup masası, çekirdek siparişi, alerji… Ne sormak isterseniz yazın; genellikle aynı gün yanıtlıyoruz.</p>');
     $log.scrollTop($log[0].scrollHeight);
   }

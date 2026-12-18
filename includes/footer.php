@@ -11,7 +11,7 @@ $foot_user    = current_user();
   <?= wave('wave--green', 5) ?>
   <div class="wrap site-footer__in">
     <div>
-      <p class="site-footer__brand">Farenin Evi</p>
+      <p class="site-footer__brand">Fare'nin Evi</p>
       <p class="site-footer__tag">MOKAPOT KAFE · SAKLI KAHVE EVİ</p>
       <p>Salı ve cuma sabahları kavuruyoruz, her gün yavaş yavaş demliyoruz.</p>
     </div>
@@ -128,6 +128,26 @@ window.ATELIER = <?= js_json([
     paintMotion();
   });
 })(jQuery);
+</script>
+<script>
+/* Kapıdan geliş: kroki görseli hazır olunca (en geç 400 ms) perde dağılır; aşamalar style.css'tedir. */
+(function () {
+  var root = document.documentElement;
+  var veil = document.getElementById('kroki-dream-veil');
+  if (!root.classList.contains('entering-from-door')) { veil.remove(); return; }
+  Array.prototype.forEach.call(document.querySelectorAll('#plan .tbl--badge'), function (pin, i) { pin.style.setProperty('--i', i); });
+  var img = document.querySelector('#plan > img');
+  var started = false;
+  function start() {
+    if (started) { return; }
+    started = true;
+    root.classList.add('dream-go');
+    setTimeout(function () { veil.remove(); }, 1000);
+    setTimeout(function () { root.classList.remove('entering-from-door', 'dream-go'); }, 1600);
+  }
+  if (!img || img.complete) { requestAnimationFrame(start); } else { img.addEventListener('load', start); img.addEventListener('error', start); }
+  setTimeout(start, 400);
+})();
 </script>
 <?php foreach ($page_scripts as $script): ?>
 <script src="<?= e(asset('assets/js/' . $script)) ?>"></script>

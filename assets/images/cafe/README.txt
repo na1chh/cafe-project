@@ -1,4 +1,4 @@
-FARENİN EVİ - KAFE GÖRSELLERİ
+FARE'NİN EVİ - KAFE GÖRSELLERİ
 ========================
 
 Aşağıdaki dosyaları bu klasöre bırakmanız yeterli. Dosya yoksa site el çizimi

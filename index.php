@@ -3,25 +3,35 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/auth.php';
 
-$page_title   = 'Farenin Evi | Mokapot Kafe · Saklı Kahve Evi';
+$page_title   = 'Fare\'nin Evi | Mokapot Kafe · Saklı Kahve Evi';
 $active_page  = 'home';
 $page_scripts = ['entrance.js'];
 
 $table = active_table();
-$media = 'assets/images/cafe/fareninevi/';
-$intro = is_file(__DIR__ . '/' . $media . 'giriskismi.mp4') ? asset($media . 'giriskismi.mp4') : null;
-$door  = is_file(__DIR__ . '/' . $media . 'kapiaciliyor.mp4') ? asset($media . 'kapiaciliyor.mp4') : null;
+// Dosya cafe/ ya da cafe/fareninevi/ altında aranır; uzantıya göre <video> ya da <img> basılır.
+$find  = static fn(string $name, array $exts): ?string => cafe_image($name, $exts) ?? cafe_image('fareninevi/' . $name, $exts);
+$isGif = static fn(string $url): bool => str_ends_with((string) parse_url($url, PHP_URL_PATH), '.gif');
+$intro = $find('giriskismi', ['mp4', 'gif']);
+$door  = $find('kapiaciliyor', ['mp4', 'webm', 'gif']);
 
 require __DIR__ . '/includes/header.php';
 ?>
 <section class="gate" id="gate" aria-labelledby="gateTitle">
   <div class="gate__stage">
     <?php if ($intro): ?>
-      <video class="gate__bg" src="<?= e($intro) ?>" muted loop playsinline preload="auto" aria-hidden="true"></video>
+      <?php if ($isGif($intro)): ?>
+        <img class="gate__bg" src="<?= e($intro) ?>" alt="">
+      <?php else: ?>
+        <video class="gate__bg" src="<?= e($intro) ?>" muted loop playsinline preload="auto" aria-hidden="true"></video>
+      <?php endif; ?>
       <canvas class="gate__still" width="1280" height="720" aria-hidden="true"></canvas>
     <?php endif; ?>
     <?php if ($door): ?>
-      <video class="gate__door" data-src="<?= e($door) ?>" muted playsinline preload="none" aria-hidden="true"></video>
+      <?php if ($isGif($door)): ?>
+        <img class="gate__door" data-src="<?= e($door) ?>" alt="">
+      <?php else: ?>
+        <video class="gate__door" data-src="<?= e($door) ?>" muted playsinline preload="none" aria-hidden="true"></video>
+      <?php endif; ?>
     <?php endif; ?>
     <a class="gate__hotspot" href="kroki.php" data-enter>
       <span class="gate__hint">Kapıyı Tıkla · İçeri Gir</span>
@@ -30,7 +40,7 @@ require __DIR__ . '/includes/header.php';
 
   <div class="gate__panel">
     <span class="stamp-tag">MOKAPOT KAFE · SAKLI KAHVE EVİ</span>
-    <h1 class="gate__title" id="gateTitle">Farenin Evi</h1>
+    <h1 class="gate__title" id="gateTitle">Fare'nin Evi</h1>
     <p class="gate__lead">Ocakta mokapot fokurduyor, masanız pencerenin yanında. Kapıyı çalın, içerisi sıcak.</p>
     <div class="gate__cta">
       <a class="btn" href="kroki.php" data-enter>Yer Ayırt</a>

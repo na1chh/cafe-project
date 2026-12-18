@@ -30,7 +30,7 @@ if ($table && $member) {
     }
 }
 
-$page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Menü') . ' | Farenin Evi';
+$page_title   = ($table ? 'Masa ' . $table['table_code'] . ' siparişi' : 'Menü') . ' | Fare\'nin Evi';
 $active_page  = 'menu';
 $page_scripts = ['menu.js'];
 

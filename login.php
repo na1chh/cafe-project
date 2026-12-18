@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$page_title  = 'Giriş yap | Farenin Evi';
+$page_title  = 'Giriş yap | Fare\'nin Evi';
 $active_page = 'login';
 require __DIR__ . '/includes/header.php';
 ?>

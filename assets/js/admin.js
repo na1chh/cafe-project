@@ -92,7 +92,7 @@ jQuery(function ($) {
       });
       badge('siparis', n.received);
       badge('mesaj', res.unread);
-      document.title = (n.received ? '(' + n.received + ') ' : '') + 'İşletme paneli | Farenin Evi';
+      document.title = (n.received ? '(' + n.received + ') ' : '') + 'İşletme paneli | Fare\'nin Evi';
       $('#counts').html('<li><b>' + (n.received + n.preparing) + '</b> bekleyen sipariş</li><li><b>' + res.closed_today + '</b> kapanan sipariş</li><li><b>' + A.money(res.sales_today) + '</b> bugün</li>');
     }).fail(fail);
   }

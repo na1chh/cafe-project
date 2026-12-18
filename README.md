@@ -1,4 +1,4 @@
-# Farenin Evi
+# Fare'nin Evi
 
 Saklı bir kahve evi için hazırlanmış web sitesi. Misafirler oturdukları masadan sipariş verir ya da yola çıkmadan canlı krokiden masa ayırtır. İşletme ise siparişleri, masaları, menüyü ve müşteri mesajlarını tek panelden yönetir.
 
@@ -67,8 +67,9 @@ Veritabanınızdaki kayıtları silmeden yeni sürüme geçmek için önce bir y
 
 1. `update_menu.sql`: yeni menüyü ve çeşit alanlarını ekler.
 2. `update_v5.sql`: masaların krokideki konumlarını ve bazı metinleri günceller.
-3. `update_v6.sql`: marka adını ve demo e-postalarını Farenin Evi olarak günceller.
+3. `update_v6.sql`: marka adını ve demo e-postalarını Fare'nin Evi olarak günceller.
 4. `update_v7.sql`: 20 masalık Moka Pot krokisini, ön siparişli check-in ve hesap isteme sütunlarını ekler (mevcut kurulumda güncel kod için zorunludur; basılı QR kodlarını yeniden yazdırın).
+5. `update_v8.sql`: yenilenen krokiye göre 8 masanın yerini, adını ve açıklamasını, ürün adlarında da marka yazımını günceller.
 
 Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu dosyalara gerek yoktur.
 
@@ -147,7 +148,7 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 
 ## Görseller ve animasyonlar
 
-- Ana sayfa tek ekranlık giriş sahnesidir. `fareninevi/giriskismi.mp4` döngüde oynar; kapıya ya da düğmelere tıklanınca `kapiaciliyor.mp4` dosyasının 11-15. saniyeleri oynar ve hedef sayfa açılır. Süreler `assets/js/entrance.js` başındaki sabitlerdedir.
+- Ana sayfa tek ekranlık giriş sahnesidir. `giriskismi` (mp4 ya da gif) döngüde oynar; kapıya ya da düğmelere tıklanınca `kapiaciliyor` (mp4, webm ya da gif) 2,2 saniyede (gif için 2 saniye) sizi içeri alır. Video 11. saniyeden 1,35 hızla oynar. Son 450 ms'de ekran krem-altın ışıkla dolar; ışık hedef sayfada dağılır, krokide görsel ve masa rozetleri sırayla belirir. Süreler `assets/js/entrance.js` başındaki sabitlerdedir. Dosyalar `assets/images/cafe/` ya da `fareninevi/` altında aranır.
 
 - Ürün gifleri `assets/images/cafe/fareninevi/`, durağan ilk kareleri `stills/` klasöründedir.
 - Gif yalnızca ekrandayken oynar. Üst menüdeki **Animasyon: Açık / Kapalı** düğmesi kapalıyken ya da cihazda hareket azaltma açıkken durağan kare gösterilir.
@@ -172,6 +173,7 @@ cafe-projesi/
 ├── update_menu.sql        Eski veritabanını yeni menüye taşır
 ├── update_v5.sql          Masa konumları ve metin güncellemesi
 ├── update_v7.sql          Moka Pot krokisi ve check-in güncellemesi
+├── update_v8.sql          Yenilenen krokiye göre masa yerleri
 ├── CLAUDE.md              Tasarım kuralları
 ├── admin/                 İşletme paneli ve QR yazdırma sayfası
 ├── api/                   Sayfaların arka planda çağırdığı işlemler (JSON)

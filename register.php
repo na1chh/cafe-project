@@ -55,14 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$page_title  = 'Üye ol | Farenin Evi';
+$page_title  = 'Üye ol | Fare\'nin Evi';
 $active_page = 'register';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="auth">
   <div class="auth__form">
     <div>
-      <h1>Farenin Evi'ne katılın</h1>
+      <h1>Fare'nin Evi'ne katılın</h1>
       <p>Kartınıza 2 hoş geldin damgası bizden.</p>
     </div>
     <?php if ($errors): ?>

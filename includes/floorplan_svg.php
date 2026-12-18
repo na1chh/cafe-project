@@ -305,6 +305,17 @@ function floorplan_badge(array $t): string
  * @param array  $tables cafe_tables satırları
  * @param string $light  morning | afternoon | evening
  */
+/** yenikroki görselindeki lambaların üstüne binen sıcak haleler (görselin yüzdesi olarak konum). */
+function floorplan_halos(): string
+{
+    $lamps = [[29.8, 43.7], [29.7, 57.0], [31.4, 66.7], [38.8, 81.3], [44.4, 12.6], [55.4, 12.6], [61.3, 18.5], [68.1, 30.0]];
+    $out = '';
+    foreach ($lamps as $i => [$x, $y]) {
+        $out .= '<span class="plan-halo" style="--x:' . $x . '%;--y:' . $y . '%;--n:' . $i . '" aria-hidden="true"></span>';
+    }
+    return $out;
+}
+
 function render_floorplan(array $tables, string $light = 'afternoon', string $label = 'Kafe krokisi'): string
 {
     $img = cafe_image('yenikroki', ['png', 'jpg', 'jpeg', 'webp']);
@@ -314,6 +325,7 @@ function render_floorplan(array $tables, string $light = 'afternoon', string $la
         [$iw, $ih] = @getimagesize($file) ?: [2688, 1512];
         $plan = '<div class="plan plan--photo light-' . e($light) . '" id="plan" role="group" aria-label="' . e($label) . '">'
             . '<img src="' . e($img) . '" alt="" width="' . $iw . '" height="' . $ih . '">'
+            . floorplan_halos()
             . implode('', array_map('floorplan_badge', $tables)) . '</div>';
     } else {
         $plan = '<svg class="plan light-' . e($light) . '" id="plan" viewBox="0 0 1200 750" role="group" aria-label="' . e($label) . '">'

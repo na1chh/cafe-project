@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/auth.php';
 
-$page_title  = 'Siparişinizin durumu | Farenin Evi';
+$page_title  = 'Siparişinizin durumu | Fare\'nin Evi';
 $active_page = 'dine';
 
 $ids     = open_order_ids();
