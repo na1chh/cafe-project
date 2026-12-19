@@ -22,3 +22,9 @@ Adlar  : Küçük harf, Türkçe karakter ve boşluk yok
 
 PHP içinde kullanım:  <?= e(cafe_image('dosya-adi-uzantisiz') ?? '') ?>
 (includes/auth.php içindeki cafe_image(), dosya varsa adresini, yoksa null döndürür.)
+
+Animasyon yuvaları (gif, webp, mp4, webm, png; bu klasörde ya da fareninevi/ altında):
+rezervasyon-hero, giris-animasyon, yer-animasyon, durum-1, durum-2, durum-3,
+tavsiye-soru-1, tavsiye-soru-2, tavsiye-soru-3
+
+rezervasyon-hero artık giriş/üye olma sayfasında görünür. Takip aşamaları: durum-1 (siparis-alindi), durum-2 (hazirlaniyor, siparisiniz-hazirlaniyor), durum-3 (hazir).

@@ -8,6 +8,9 @@ $active_page  = 'home';
 $page_scripts = ['entrance.js'];
 
 $table = active_table();
+if ($table && !seated_here($table)) {
+    $table = null;
+}
 // Dosya cafe/ ya da cafe/fareninevi/ altında aranır; uzantıya göre <video> ya da <img> basılır.
 $find  = static fn(string $name, array $exts): ?string => cafe_image($name, $exts) ?? cafe_image('fareninevi/' . $name, $exts);
 $isGif = static fn(string $url): bool => str_ends_with((string) parse_url($url, PHP_URL_PATH), '.gif');

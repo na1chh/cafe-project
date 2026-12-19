@@ -60,7 +60,7 @@ $active_page = 'register';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="auth">
-  <div class="auth__form">
+  <div class="auth__form storybook-corner">
     <div>
       <h1>Fare'nin Evi'ne katılın</h1>
       <p>Kartınıza 2 hoş geldin damgası bizden.</p>
@@ -81,6 +81,7 @@ require __DIR__ . '/includes/header.php';
     <p>Zaten üye misiniz? <a href="login.php<?= $redirect ? '?redirect=' . e(rawurlencode($redirect)) : '' ?>">Giriş yapın</a></p>
   </div>
   <div class="auth__art" aria-hidden="true">
+    <?php ob_start(); ?>
     <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
       <rect width="600" height="800" fill="#3B6548"/>
       <path d="M0 0h600v420H0z" fill="#33573F"/>
@@ -93,6 +94,9 @@ require __DIR__ . '/includes/header.php';
       <rect y="640" width="600" height="160" fill="#8A5C37"/><rect y="626" width="600" height="18" fill="#C49463"/>
       <g transform="rotate(-6 300 560)"><rect x="180" y="490" width="240" height="138" rx="12" fill="#241B18"/><g fill="none" stroke="#D89A4E" stroke-width="3"><circle cx="230" cy="536" r="20" fill="#D89A4E" fill-opacity=".35"/><circle cx="300" cy="536" r="20" fill="#D89A4E" fill-opacity=".35"/><circle cx="370" cy="536" r="20" stroke-dasharray="5 5"/><circle cx="230" cy="590" r="20" stroke-dasharray="5 5"/><circle cx="300" cy="590" r="20" stroke-dasharray="5 5"/><circle cx="370" cy="590" r="20" stroke-dasharray="5 5"/></g></g>
     </svg>
+    <?php $auth_svg = (string) ob_get_clean(); ?>
+    <div class="auth__frame"><?= cafe_media('rezervasyon-hero', $auth_svg) ?? cafe_media('giris-animasyon', $auth_svg) ?? $auth_svg ?></div>
   </div>
 </div>
+<p class="wrap storybook-footnote">Fare'nin Notu: Bu kapıdan bir kez geçen, her zaman evinde sayılır.</p>
 <?php require __DIR__ . '/includes/footer.php'; ?>

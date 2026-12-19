@@ -141,7 +141,7 @@ function menu_mini(array $item): string
         ? '<img class="gif" src="' . e($gif['still']) . '" data-still="' . e($gif['still']) . '" data-gif="' . e($gif['gif']) . '" width="640" height="360" loading="lazy" alt="">'
         : mini_svg(mini_kind($item), (int) $item['id']);
     return '<span class="mini mini--big" tabindex="0" role="button" aria-label="' . e($item['name']) . ': köken, kavrum ve hikâye">'
-        . $art . '<i class="mini__hint" aria-hidden="true"></i>' . $card . '</span>';
+        . '<span class="mini__frame">' . $art . '</span><i class="mini__hint" aria-hidden="true"></i>' . $card . '</span>';
 }
 
 /**
@@ -210,4 +210,50 @@ function counter_note_html(array $stats): string
     $txt = 'Bugün tezgâhta ' . ($c !== null ? 'en çok <b>' . e($c) . '</b> demlendi' : 'tatlılar öne çıktı')
         . ($s !== null ? ', yanında <b>' . e($s) . '</b> tercih edildi.' : '.');
     return $txt;
+}
+
+/**
+ * Büyük menü kartı; menu.php ile rezervasyon.php aynı kartı kullanır.
+ * $stepper true ise "+ Ekle" yerine "− adet +" düğmeleri konur (ön sipariş).
+ */
+function menu_card(array $m, array $stats, bool $stepper = false): string
+{
+    $id     = (int) $m['id'];
+    $out    = (int) $m['is_available'] === 0;
+    $kahve  = in_array($m['category'], DRINK_CATEGORIES, true);
+    $kind   = $kahve ? 'coffee' : 'sweet';
+    $todayN = (int) ($stats['today'][$id] ?? 0);
+    $isStar = in_array($id, $stats['star'], true);
+    $live   = $todayN ? ($kahve ? 'Bugün ' . $todayN . ' fincan demlendi' : 'Bugün ' . $todayN . ' kişi tercih etti') : '';
+
+    if ($out) {
+        $action = '<span class="soldout">Bugün tükendi</span>';
+    } elseif ($stepper) {
+        $action = '<div class="stepper"><button type="button" data-step="-1" aria-label="' . e($m['name']) . ' azalt">−</button><output>0</output>'
+            . '<button type="button" data-step="1" aria-label="' . e($m['name']) . ' artır">+</button></div>';
+    } else {
+        $action = '<button type="button" class="btn btn--small btn--ghost menu-card__add" data-add="' . $id . '">+ Ekle</button>';
+    }
+
+    return '<article class="menu-card' . ($out ? ' is-out' : '') . '" id="urun-' . $id . '" data-id="' . $id . '" data-pick="' . (int) $m['is_barista_pick'] . '" data-kind="' . $kind . '">'
+        . '<div class="menu-card__media">' . menu_mini($m) . '<div class="menu-card__stamps">'
+        . ((int) $m['is_barista_pick'] === 1 ? '<span class="menu-card__stamp">Fare\'nin Tavsiyesi</span>' : '')
+        . '<span class="menu-card__stamp menu-card__stamp--star" data-star="' . $id . '"' . ($isStar ? '' : ' hidden') . '>Haftanın Gözdesi</span>'
+        . '</div></div><div class="menu-card__body">'
+        . '<h3 class="menu-card__name">' . e($m['name']) . '</h3>'
+        . '<p class="menu-card__meta"><span class="menu-card__notes">' . e($m['tasting_notes']) . '</span><em class="menu-card__live" data-live="' . $id . '" data-kind="' . $kind . '"' . ($todayN ? '' : ' hidden') . '>' . $live . '</em></p>'
+        . ($out ? '' : variant_picker($m))
+        . '<div class="menu-card__row"><span class="menu-card__price price">' . e(tr_money($m['price'])) . '</span>' . $action . '</div>'
+        . '</div></article>';
+}
+
+/** Menü filtresi düğmeleri (menu.php ve rezervasyon.php). */
+function menu_filter_html(): string
+{
+    $html = '<nav class="menu-filter" aria-label="Menü filtresi"><button type="button" class="chip" data-cat="all" aria-pressed="true">Tümü</button>'
+        . '<button type="button" class="chip" data-cat="pick" aria-pressed="false">' . icon('star') . 'Fare\'nin Tavsiyesi</button>';
+    foreach (MENU_CATEGORIES as $cat) {
+        $html .= '<button type="button" class="chip" data-cat="' . e($cat) . '" aria-pressed="false">' . e($cat) . '</button>';
+    }
+    return $html . '</nav>';
 }

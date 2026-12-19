@@ -255,70 +255,6 @@ window.AtelierLive = function (plan, onData, onFail) {
 };
 
 
-/* ===================== 3) OTURDUĞUN MASAYI SEÇ ======================= */
-jQuery(function ($) {
-  'use strict';
-  if (!$('#seatPage').length) { return; }
-
-  var A = window.ATELIER, esc = A.esc, data = window.ATELIER_SEATS, info = {}, live = null, selected = 0, first = true;
-  data.tables.forEach(function (t) { info[t.id] = t; });
-
-  /* Masanın gideceği sayfa; başkasına ayrılmışsa boş döner */
-  function target(id) {
-    var s = live && live[id];
-    if (s && s.status === 'reserved') { return s.mine ? 'checkin.php?table_id=' + id : ''; }
-    return 'menu.php?mode=dine_in&table_id=' + id;
-  }
-
-  var plan = window.AtelierPlan.init(pick, function (id) {
-    var t = info[id], s = live && live[id], url = target(id);
-    if (!t) { return ''; }
-    return window.AtelierPlan.card(t, s, !url
-      ? '<p class="plan-pop__hint">Bu masa yolda olan bir misafirimize ayrıldı. Lütfen müsait bir masa seçin.</p>'
-      : (s && s.status === 'occupied' ? '<p class="plan-pop__hint">Bu masada siz ya da arkadaşlarınız oturuyorsa devam edin.</p>' : '') +
-        '<a class="btn" href="' + esc(url) + '">' + (s && s.mine ? 'Masaya Geldim, Oturdum' : 'Bu Masadan Sipariş Ver') + '</a>');
-  });
-
-  function pick(id) {
-    if (!info[id]) { return; }
-    selected = id;
-    plan.select(id);
-    paintBar();
-  }
-
-  function paintBar() {
-    if (!selected) { return; }
-    var t = info[selected], s = live && live[selected], url = target(selected);
-    $('.code-btn').attr('aria-pressed', function () { return String(Number($(this).data('id')) === selected); });
-    var extra = !s ? '' : s.status === 'reserved'
-      ? (s.mine ? ' Sizin için ayrıldı; geldiyseniz oturduğunuzu bildirin.' : ' Bu masa yolda olan bir misafirimize ayrıldı.')
-      : s.status === 'occupied' ? ' Masada açık bir oturum var; arkadaşlarınıza katıldıysanız devam edin.' : '';
-    $('#seatText').html('<b>Masa ' + esc(t.code) + '</b> <span>' + esc(t.name) + ', ' + esc(t.zone) + '.' + esc(extra) + '</span>');
-    $('#seatBar').addClass('is-ready');
-    $('#seatGo').toggleClass('is-disabled', !url).attr({ href: url || '#', 'aria-disabled': url ? null : 'true', tabindex: url ? null : -1 });
-  }
-
-  $('.code-btn').on('click', function () {
-    var id = Number($(this).data('id'));
-    pick(id);
-    plan.reveal(id);
-    plan.open(id);
-  });
-  $('#seatGo').on('click', function (ev) { if ($(this).hasClass('is-disabled')) { ev.preventDefault(); } });
-
-  window.AtelierLive(plan, function (res, byId) {
-    live = byId;
-    $('.code-btn').each(function () {
-      var s = byId[$(this).data('id')];
-      $(this).toggleClass('is-busy', !!s && s.status === 'occupied').toggleClass('is-held', !!s && s.status === 'reserved');
-    });
-    paintBar();
-    if (first && data.selected && info[data.selected]) { pick(data.selected); plan.reveal(data.selected); }
-    first = false;
-  });
-});
-
-
 /* ===================== 4) MASA AYIRTMA KROKİSİ ======================== */
 jQuery(function ($) {
   'use strict';
@@ -337,11 +273,11 @@ jQuery(function ($) {
   function action(t, s) {
     if (!s) { return hint('Canlı durum alınamadı, birazdan yeniden denenecek.'); }
     if (s.status === 'reserved') {
-      return s.mine ? '<a class="btn" href="checkin.php?table_id=' + t.id + '">Masaya Geldim, Oturdum</a>'
+      return s.mine ? hint('Geldiğinizde masadaki QR kodu okutun.') + '<a class="btn" href="qr_checkin.php" data-qr-open>QR Okut</a>'
         : hint('Misafir gelmezse masa kendiliğinden yeşile döner.');
     }
     if (s.status === 'occupied') {
-      return hint('Bu masada siz oturuyorsanız:') + '<a class="btn btn--ghost" href="menu.php?mode=dine_in&amp;table_id=' + t.id + '">Bu Masadan Sipariş Ver</a>';
+      return hint('Bu masada siz oturuyorsanız masadaki QR kodu okutun.') + '<a class="btn btn--ghost" href="qr_checkin.php" data-qr-open>QR Okut</a>';
     }
     if (all.blocked) { return hint('Son 2 saatteki gelmemeler nedeniyle ' + all.blocked + ' dakika sonra yeniden masa ayırtabilirsiniz.'); }
     if (all.mine) { return hint(all.mine.code + ' masası zaten adınıza ayrılmış. Başka masa için önce panelinizden onu iptal edin.'); }

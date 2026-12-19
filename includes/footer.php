@@ -22,7 +22,7 @@ $foot_user    = current_user();
       <div><dt>Yazın bize</dt><dd>merhaba@fareninevi.com</dd></div>
     </dl>
     <nav aria-label="Alt gezinme">
-      <a href="<?= e(base_url('masa_sec.php')) ?>">Masadan Sipariş</a>
+      <a href="<?= e(base_url('qr_checkin.php')) ?>">Masadan Sipariş</a>
       <a href="<?= e(base_url('kroki.php')) ?>">Randevu</a>
       <a href="<?= e(base_url('menu.php')) ?>">Menü</a>
       <a href="<?= e(base_url('musteri_paneli.php')) ?>#mesajlar">Bize Sorun</a>
@@ -65,7 +65,7 @@ window.ATELIER = <?= js_json([
     try { sessionStorage.setItem('atelier.flash', JSON.stringify([message, type || 'success'])); } catch (err) { /* özel mod */ }
   };
 
-  /* Tepsi sayfalar arasında korunur: menüden masaya ya da ayırtma sayfasına taşınır. { urunId: adet } */
+  /* Seçilen ürünler sayfalar arasında korunur: menüden masaya ya da ayırtma sayfasına taşınır. { urunId: adet } */
   var memory = {};
   A.tray = {
     get: function () {
@@ -130,7 +130,7 @@ window.ATELIER = <?= js_json([
 })(jQuery);
 </script>
 <script>
-/* Kapıdan geliş: kroki görseli hazır olunca (en geç 400 ms) perde dağılır; aşamalar style.css'tedir. */
+/* Kapıdan geliş: kroki görseli hazır olunca (en geç 200 ms) perde dağılır; aşamalar style.css'tedir. */
 (function () {
   var root = document.documentElement;
   var veil = document.getElementById('kroki-dream-veil');
@@ -142,13 +142,14 @@ window.ATELIER = <?= js_json([
     if (started) { return; }
     started = true;
     root.classList.add('dream-go');
-    setTimeout(function () { veil.remove(); }, 1000);
-    setTimeout(function () { root.classList.remove('entering-from-door', 'dream-go'); }, 1600);
+    setTimeout(function () { veil.remove(); }, 500);
+    setTimeout(function () { root.classList.remove('entering-from-door', 'dream-go'); }, 750);
   }
   if (!img || img.complete) { requestAnimationFrame(start); } else { img.addEventListener('load', start); img.addEventListener('error', start); }
-  setTimeout(start, 400);
+  setTimeout(start, 200);
 })();
 </script>
+<?php if (($active_page ?? '') !== 'admin') { array_unshift($page_scripts, 'scan.js'); } ?>
 <?php foreach ($page_scripts as $script): ?>
 <script src="<?= e(asset('assets/js/' . $script)) ?>"></script>
 <?php endforeach; ?>

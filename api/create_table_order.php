@@ -24,7 +24,7 @@ if (mb_strlen($note) > 255) {
 }
 $items = read_order_items(post_text('items'));
 if (!$items) {
-    json_error('Tepsiniz boş. Önce menüden bir şeyler ekleyin.');
+    json_error('Henüz bir ürün eklemediniz. Önce menüden bir şeyler ekleyin.');
 }
 
 expire_reservations();
@@ -34,16 +34,21 @@ $table = lock_visit((int) post_text('table_id'), $user ? (int) $user['id'] : nul
 if ($table === null) {
     json_error('Masa bulunamadı. Lütfen oturduğunuz masayı yeniden seçin.', 404);
 }
+$held = table_reservation((int) $table['id']);
+$foreign = $held && (!$user || (int) $held['user_id'] !== (int) $user['id']); // bunu seat_visitor reddeder
+if (!$foreign && !seated_here($table)) {
+    json_error('Sipariş verebilmek için masanızdaki QR kodu okutun.', 403, ['qr' => true]);
+}
 seat_visitor($table, $user ? (int) $user['id'] : null);
 
-// Aynı ziyaretçinin baristada bekleyen siparişlerini sınırla (yanlışlıkla art arda gönderimlere karşı).
+// Aynı ziyaretçinin Fare'de bekleyen siparişlerini sınırla (yanlışlıkla art arda gönderimlere karşı).
 $mine  = open_order_ids();
 $fresh = 0;
 foreach (orders_payload($mine) as $o) {
     $fresh += $o['status'] === 'received' ? 1 : 0;
 }
 if ($fresh >= MAX_OPEN_ORDERS) {
-    json_error('Barista bekleyen siparişlerinize yetişsin; biri hazırlanmaya başlayınca yeniden sipariş verebilirsiniz.', 429);
+    json_error('Fare bekleyen siparişlerinize yetişsin; biri hazırlanmaya başlayınca yeniden sipariş verebilirsiniz.', 429);
 }
 
 $lines = array_map(static fn($i) => ['id' => (int) $i['id'], 'price' => (float) $i['price'], 'qty' => $i['quantity'], 'category' => $i['category'], 'variant' => $i['variant']], $items);
@@ -61,7 +66,7 @@ if ($useFree) {
         }
     }
     if ($best === null) {
-        json_error('Hediye hakkınızı kullanmak için tepsinize en az bir içecek ekleyin.');
+        json_error('Hediye hakkınızı kullanmak için siparişinize en az bir içecek ekleyin.');
     }
     $st = $pdo->prepare('UPDATE users SET stamps = stamps - :n WHERE id = :id AND stamps >= :min');
     $st->execute(['n' => STAMPS_FOR_FREE, 'id' => $user['id'], 'min' => STAMPS_FOR_FREE]);
@@ -103,6 +108,6 @@ json_response([
     'order_id' => $orderId,
     'total'    => $total,
     'gift'     => $gift,
-    'message'  => 'Siparişiniz baristaya ulaştı.',
+    'message'  => 'Siparişiniz Fare\'ye ulaştı.',
     'redirect' => 'siparis_durum.php?order=' . $orderId,
 ]);

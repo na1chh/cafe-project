@@ -36,7 +36,7 @@ INSERT INTO `cafe_tables`
 (12,'O2','Orta Halka Sol','Orta Halka',2,0,0,449,377,'round','Barın soluna bakan yuvarlak ikili masa. Espresso makinesinin sesi buradan duyulur.'),
 (13,'O3','Orta Halka Sol Üst','Orta Halka',4,0,0,486,266,'square','Kilimli, dört kişilik geniş masa. Arkadaş buluşmalarının yeri.'),
 (14,'O4','Orta Halka Üst Sol','Orta Halka',2,0,0,562,206,'round','Üst pencereyle bar arasında yuvarlak ikili masa.'),
-(15,'O5','Orta Halka Üst Sağ','Orta Halka',2,0,0,641,206,'round','Demleme tezgâhına bakan yuvarlak masa. Baristayı izlemek serbest.'),
+(15,'O5','Orta Halka Üst Sağ','Orta Halka',2,0,0,641,206,'round','Demleme tezgâhına bakan yuvarlak masa. Fare''yi izlemek serbest.'),
 (16,'O6','Orta Halka Sağ Üst','Orta Halka',4,0,0,714,266,'square','Bar taburelerinin hemen yanında, kilim üstünde dört kişilik masa.'),
 (17,'O7','Orta Halka Sağ','Orta Halka',2,0,0,756,377,'round','Barın sağında, pencerelerle tezgâh arasında yuvarlak ikili masa.'),
 (18,'O8','Orta Halka Sağ Alt','Orta Halka',4,1,0,714,487,'square','Fırın kokusunun ilk ulaştığı dört kişilik masa. Altında priz bulunur.'),

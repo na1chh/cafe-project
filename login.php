@@ -35,8 +35,9 @@ $active_page = 'login';
 require __DIR__ . '/includes/header.php';
 ?>
 <div class="auth">
-  <div class="auth__form">
+  <div class="auth__form storybook-corner">
     <h1>Tekrar hoş geldiniz</h1>
+    <p>Ocak yanıyor, köşeniz sizi bekliyor; içeri buyurun.</p>
     <?php if (strpos($redirect, 'rezervasyon.php') === 0): ?><p class="notice">Seçtiğiniz masayı aklımızda tuttuk. Giriş yapınca masanızı ayırtabilirsiniz.</p><?php endif; ?>
     <?php if ($error): ?><p class="notice notice--error" role="alert"><?= e($error) ?></p><?php endif; ?>
     <form method="post" action="login.php">
@@ -58,6 +59,7 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
   <div class="auth__art" aria-hidden="true">
+    <?php ob_start(); ?>
     <svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice">
       <rect width="600" height="800" fill="#453630"/>
       <path d="M110 640V330a190 190 0 0 1 380 0v310z" fill="#241B18"/>
@@ -72,8 +74,11 @@ require __DIR__ . '/includes/header.php';
       <path d="M300 532c-18-6-24-14-13-16 6-1 10 2 13 5 3-3 7-6 13-5 11 2 5 10-13 16z" fill="#F7E8D2"/>
       <g class="steam" fill="none" stroke="#F7F3EC" stroke-width="7" stroke-linecap="round" opacity=".6"><path d="M268 490c-16-24 16-32 0-60"/><path d="M302 482c-16-24 16-32 0-60"/><path d="M336 490c-16-24 16-32 0-60"/></g>
     </svg>
+    <?php $auth_svg = (string) ob_get_clean(); ?>
+    <div class="auth__frame"><?= cafe_media('rezervasyon-hero', $auth_svg) ?? cafe_media('giris-animasyon', $auth_svg) ?? $auth_svg ?></div>
   </div>
 </div>
+<p class="wrap storybook-footnote">Fare'nin Notu: Bu kapıdan bir kez geçen, her zaman evinde sayılır.</p>
 <script>
 jQuery('[data-demo]').on('click', function () {
   jQuery('#email').val(jQuery(this).data('demo'));

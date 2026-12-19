@@ -67,7 +67,7 @@ require __DIR__ . '/includes/header.php';
               <p class="ticket__total"><span>Ön sipariş</span><b><?= e(tr_money($sum)) ?></b></p>
             <?php endif; ?>
             <div class="res-card__actions hold-actions">
-              <a class="btn btn--small" href="checkin.php?table_id=<?= (int) $mine['table_id'] ?>">Masaya geldim</a>
+              <p class="res-card__hint">Geldiğinizde masadaki QR kodu okutun.</p>
               <button type="button" class="btn btn--small btn--danger" data-cancel="<?= (int) $mine['id'] ?>">İptal et</button>
             </div>
           </div>
@@ -82,7 +82,7 @@ require __DIR__ . '/includes/header.php';
     <section aria-labelledby="ordTitle">
       <h2 id="ordTitle">Masa siparişlerim</h2>
       <?php if (!$orders): ?>
-        <div class="blank"><p>Masadan verdiğiniz siparişler burada birikecek.</p><a class="btn btn--ghost" href="masa_sec.php">Masadan sipariş ver</a></div>
+        <div class="blank"><p>Masadan verdiğiniz siparişler burada birikecek.</p><a class="btn btn--ghost" href="qr_checkin.php" data-qr-open>Masadan sipariş ver</a></div>
       <?php else: ?>
         <ul class="history">
           <?php foreach ($orders as $o): ?>
@@ -125,8 +125,8 @@ require __DIR__ . '/includes/header.php';
         <?php for ($i = 1; $i <= STAMPS_FOR_FREE; $i++): ?><span class="stamp<?= $i <= $onCard ? ' is-on' : '' ?>"><?= icon('cup') ?></span><?php endfor; ?>
       </div>
       <?php if ($stamps >= STAMPS_FOR_FREE): ?>
-        <p class="loyalty__text"><b>Bir içeceğiniz bizden.</b> Masadan sipariş verirken tepside "Hediye içeceğimi kullan" seçeneğini işaretleyin.<?= $stamps > STAMPS_FOR_FREE ? ' Kartınızda toplam ' . $stamps . ' damga var.' : '' ?></p>
-        <a class="btn btn--amber" href="masa_sec.php">Masadan sipariş ver</a>
+        <p class="loyalty__text"><b>Bir içeceğiniz bizden.</b> Masadan sipariş verirken siparişinizde "Hediye içeceğimi kullan" seçeneğini işaretleyin.<?= $stamps > STAMPS_FOR_FREE ? ' Kartınızda toplam ' . $stamps . ' damga var.' : '' ?></p>
+        <a class="btn btn--amber" href="qr_checkin.php" data-qr-open>Masadan sipariş ver</a>
       <?php else: ?>
         <p class="loyalty__text">Hediye içeceğe <b><?= STAMPS_FOR_FREE - $stamps ?> damga</b> kaldı. Masadan sipariş verdiğiniz her ziyaret, hesabınız kapandığında bir damga kazandırır.</p>
       <?php endif; ?>

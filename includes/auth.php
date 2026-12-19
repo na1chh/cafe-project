@@ -12,7 +12,7 @@ const LATE_CANCEL_MINUTES = 10;            // Bundan sonra yapılan iptal, gelme
 const NO_SHOW_LIMIT       = 2;             // Pencere içinde en fazla bu kadar gelmeme
 const NO_SHOW_WINDOW      = 120;           // Dakika
 const MAX_QTY           = 10;
-const MAX_OPEN_ORDERS   = 5;             // Aynı ziyaretçinin baristada bekleyebilecek sipariş sayısı
+const MAX_OPEN_ORDERS   = 5;             // Aynı ziyaretçinin Fare'de bekleyebilecek sipariş sayısı
 const STAMPS_FOR_FREE   = 6;
 
 const DRINK_CATEGORIES  = ['İmza & Klasik Kahveler', 'Demleme & Soğuk Kahve', 'Sıcak & Bitkisel Seçkiler'];
@@ -20,7 +20,7 @@ const MENU_CATEGORIES   = ['İmza & Klasik Kahveler', 'Demleme & Soğuk Kahve', 
 const TABLE_ZONES       = ['Pencere Kenarı', 'Orta Halka', 'Salon Köşesi'];
 const TABLE_SHAPES      = ['round' => 'Yuvarlak', 'square' => 'Kare', 'booth' => 'Loca', 'bar' => 'Bar'];
 const RES_STATUS        = ['reserved' => 'Rezerve, geliyor', 'seated' => 'Masada oturuyor', 'completed' => 'Tamamlandı', 'cancelled' => 'İptal edildi', 'expired' => 'Gelinmedi'];
-const ORDER_STATUS      = ['received' => 'Sipariş alındı', 'preparing' => 'Barista hazırlıyor', 'served' => 'Masanıza servis edildi', 'closed' => 'Hesap kapatıldı'];
+const ORDER_STATUS      = ['received' => 'Sipariş alındı', 'preparing' => 'Siparişiniz Hazırlanıyor', 'served' => 'Masanıza servis edildi', 'closed' => 'Hesap kapatıldı'];
 const ROAST_LABELS      = ['soft' => 'Açık kavrum', 'balanced' => 'Orta kavrum', 'strong' => 'Koyu kavrum'];
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -79,6 +79,29 @@ function cafe_image(string $name, array $exts = ['png', 'webp', 'jpg', 'jpeg', '
     return null;
 }
 
+/**
+ * Animasyon yuvası: assets/images/cafe/<ad>.(gif|webp|mp4|webm) hareketli, aynı adlı .png
+ * ise animasyon kapalıyken gösterilen durağan karedir. Dosya yoksa null döner.
+ */
+function cafe_media(string $name, ?string $fallback = null, string $prefix = 'media'): ?string
+{
+    // Önce cafe/, orada yoksa ürün giflerinin durduğu cafe/fareninevi/ klasörüne bakılır.
+    if (cafe_image($name, ['gif', 'webp', 'mp4', 'webm', 'png']) === null) {
+        $name = 'fareninevi/' . $name;
+    }
+    $anim = cafe_image($name, ['gif', 'webp', 'mp4', 'webm']);
+    $png  = cafe_image($name, ['png']);
+    $img  = static fn(string $src, string $class): string => '<img' . ($class !== '' ? ' class="' . $class . '"' : '') . ' src="' . e($src) . '" alt="">';
+    if ($anim === null) {
+        return $png !== null ? $img($png, '') : null;
+    }
+    $move = preg_match('~\.(mp4|webm)\?~', $anim)
+        ? '<video class="' . $prefix . '__anim" src="' . e($anim) . '" autoplay muted loop playsinline aria-hidden="true"></video>'
+        : $img($anim, $prefix . '__anim');
+    $still = $png !== null ? $img($png, $prefix . '__still') : ($fallback !== null ? '<span class="' . $prefix . '__still">' . $fallback . '</span>' : '');
+    return $move . $still;
+}
+
 function redirect_to(string $path): void
 {
     header('Location: ' . base_url($path));
@@ -90,7 +113,7 @@ function safe_redirect_target($target): string
 {
     $target = is_string($target) ? $target : '';
     if ($target === 'admin/index.php'
-        || preg_match('~^(index|masa_sec|menu|siparis_durum|kroki|rezervasyon|checkin|musteri_paneli)\.php(\?[A-Za-z0-9=&:,_%\-]*)?(#[A-Za-z0-9_\-]*)?$~', $target)) {
+        || preg_match('~^(index|qr_checkin|masa_sec|menu|siparis_durum|kroki|rezervasyon|checkin|musteri_paneli)\.php(\?[A-Za-z0-9=&:,_%\-]*)?(#[A-Za-z0-9_\-]*)?$~', $target)) {
         return $target;
     }
     return '';
@@ -261,6 +284,28 @@ function clear_active_table(): void
 function active_table(): ?array
 {
     return empty($_SESSION['active_table']) ? null : find_table((int) $_SESSION['active_table']);
+}
+
+/**
+ * Ziyaretçi bu masada oturuyor mu? Oturma QR ile başlar (api/check_in.php); masada açık
+ * fişi ya da "oturuyor" rezervasyonu olan da oturuyor sayılır.
+ */
+function seated_here(array $table): bool
+{
+    $id = (int) $table['id'];
+    if ((int) ($_SESSION['active_table'] ?? 0) === $id && $table['status'] === 'occupied') {
+        return true;
+    }
+    if (open_table_orders($id)) {
+        return true;
+    }
+    $user = current_user();
+    if ($user === null) {
+        return false;
+    }
+    $st = db()->prepare("SELECT COUNT(*) FROM reservations WHERE user_id = :u AND table_id = :t AND status = 'seated'");
+    $st->execute(['u' => $user['id'], 't' => $id]);
+    return (int) $st->fetchColumn() > 0;
 }
 
 function session_order_ids(): array
@@ -556,10 +601,12 @@ function seat_visitor(array $table, ?int $userId): void
             if ((int) $r['table_id'] === $tableId) {
                 seat_reservation((int) $r['id']);
             } else {
-                $up = db()->prepare("UPDATE reservations SET status = 'cancelled' WHERE id = :id");
-                $up->execute(['id' => $r['id']]);
+                // Önce masa: rezervasyon güncellemesi masa satırına paylaşımlı kilit koyar,
+                // sonradan yazma kilidine yükseltmek eşzamanlı isteklerde çakışıyordu.
                 $up = db()->prepare("UPDATE cafe_tables SET status = 'available' WHERE id = :id AND status = 'reserved'");
                 $up->execute(['id' => $r['table_id']]);
+                $up = db()->prepare("UPDATE reservations SET status = 'cancelled' WHERE id = :id");
+                $up->execute(['id' => $r['id']]);
             }
         }
     }
@@ -682,7 +729,7 @@ function read_order_items(string $json): array
         $menu[(int) $m['id']] = $m;
     }
     if (count($menu) !== count($perItem)) {
-        json_error('Tepsinizdeki bir ürün az önce tükendi. Sayfayı yenileyip tekrar deneyin.', 409);
+        json_error('Siparişinizdeki bir ürün az önce tükendi. Sayfayı yenileyip tekrar deneyin.', 409);
     }
     $items = [];
     foreach ($wanted as [$id, $variant, $qty]) {

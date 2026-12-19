@@ -23,6 +23,7 @@ require __DIR__ . '/../includes/header.php';
     <?php foreach ($tabs as $key => $label): ?>
       <button type="button" role="tab" id="tab-<?= $key ?>" data-tab="<?= $key ?>" aria-controls="pane-<?= $key ?>" aria-selected="<?= $key === 'siparis' ? 'true' : 'false' ?>" <?= $key === 'siparis' ? '' : 'tabindex="-1"' ?>><?= e($label) ?> <b class="dot" data-badge="<?= $key ?>" hidden></b></button>
     <?php endforeach; ?>
+    <a href="kazanc.php">Kazanç Defteri</a>
   </div>
 
   <!-- 1) Canlı siparişler -->
@@ -80,7 +81,7 @@ require __DIR__ . '/../includes/header.php';
   <section id="pane-menu" role="tabpanel" aria-labelledby="tab-menu" hidden>
     <div class="panel table-scroll">
       <div class="panel__bar"><h2>Menü</h2><button type="button" class="btn btn--small" id="newItem">Yeni ürün ekle</button></div>
-      <table class="data"><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Barista Tavsiyesi</th><th>Stok</th><th></th></tr></thead><tbody id="menuRows"></tbody></table>
+      <table class="data"><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Fare'nin Tavsiyesi</th><th>Stok</th><th></th></tr></thead><tbody id="menuRows"></tbody></table>
     </div>
   </section>
 
@@ -108,7 +109,7 @@ require __DIR__ . '/../includes/header.php';
       <label class="field full"><span>Çeşitler (isteğe bağlı, virgülle ayırın)</span><input name="options" maxlength="255" placeholder="Ekşi Vişneli, Taze Çilekli"></label>
       <label class="field"><span>Kavrum</span><select name="roast_intensity"><option value="soft">Açık</option><option value="balanced">Orta</option><option value="strong">Koyu</option><option value="none">Yok (tatlı, eşlikçi)</option></select></label>
       <label class="field"><span>Servis</span><select name="temp_type"><option value="hot">Sıcak</option><option value="cold">Soğuk</option><option value="none">Yok (tatlı, eşlikçi)</option></select></label>
-      <label class="check"><input type="checkbox" name="is_barista_pick" value="1">Barista Tavsiyesi</label>
+      <label class="check"><input type="checkbox" name="is_barista_pick" value="1">Fare'nin Tavsiyesi</label>
       <label class="check"><input type="checkbox" name="is_available" value="1">Stokta var</label>
       <p class="notice notice--error full" id="itemError" role="alert" hidden></p>
     </div>

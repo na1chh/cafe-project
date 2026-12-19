@@ -30,6 +30,7 @@ function icon(string $name, string $class = ''): string
         'note'     => '<path d="M9 18V6l11-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',
         'plus'     => '<path d="M12 5v14M5 12h14"/>',
         'minus'    => '<path d="M5 12h14"/>',
+        'qr'       => '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM20 14v3M17.500 20H20M14 20h.500"/>',
         'expand'   => '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     ];
     return '<svg class="icon ' . e($class) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -64,17 +65,46 @@ function logo_stamp(): string
     $img = cafe_image('logo-stamp', ['png', 'webp', 'jpg', 'jpeg']);
     return $img ? '<span class="stamp-logo"><img src="' . e($img) . '" alt="" width="48" height="48"></span>' : '';
 }
-/** Menü kategori başlığının yanındaki küçük çizim; spot-coffee / spot-pastry görseli varsa o kullanılır. */
-function spot_art(string $kind): string
+/**
+ * Menü kategori başlığının yanındaki ikon. assets/images/cafe/ikon-<ad>.(gif|webp|mp4|webm|png)
+ * konursa o gösterilir; aynı adlı .png, animasyon kapalıyken durağan kare olarak kullanılır.
+ */
+/** Sıcak tonlu yedek yer tutucu: fincanın yanında bir fare. */
+function mouse_art(): string
+{
+    return '<svg class="wizard__mouse" viewBox="0 0 200 170" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        . '<ellipse cx="92" cy="118" rx="38" ry="34" fill="#E4D5BC"/><circle cx="92" cy="72" r="28" fill="#E4D5BC"/>'
+        . '<circle cx="66" cy="46" r="17" fill="#EBCBB8"/><circle cx="118" cy="46" r="17" fill="#EBCBB8"/>'
+        . '<circle cx="83" cy="70" r="2.4" fill="currentColor" stroke="none"/><circle cx="102" cy="70" r="2.4" fill="currentColor" stroke="none"/>'
+        . '<path d="M88 82q5 5 10 0M93 79v4M74 80l-18-3M74 85l-17 5M110 80l18-3M110 85l17 5M55 130q-34 10-26-18"/>'
+        . '<path d="M112 116h40v14a20 20 0 0 1-40 0z" fill="#F6F1E7"/><path d="M152 121h5a8 8 0 0 1 0 16h-8M124 104q-5-7 1-13M140 104q-5-7 1-13"/></svg>';
+}
+
+/** Yer adının solundaki animasyon: hangi masa seçilirse seçilsin aynı dosya. */
+function place_art(): string
+{
+    return cafe_media('yer-animasyon', mouse_art()) ?? cafe_media('yer_animasyon', mouse_art()) ?? mouse_art();
+}
+
+function spot_art(string $category): string
+{
+    $slug = ['İmza & Klasik Kahveler' => 'kahve', 'Demleme & Soğuk Kahve' => 'demleme', 'Sıcak & Bitkisel Seçkiler' => 'bitki-cayi', 'Fırından Tatlılar & Eşlikçiler' => 'tatli'][$category] ?? '';
+    $kind = $slug === 'tatli' ? 'pastry' : 'coffee';
+    $media = $slug !== '' ? cafe_media('ikon-' . $slug, spot_fallback($kind), 'spot') : null;
+    return $media !== null ? '<span class="spot spot--custom">' . $media . '</span>' : '<span class="spot">' . spot_fallback($kind) . '</span>';
+}
+
+/** Özel ikon yokken: spot-coffee / spot-pastry görseli, o da yoksa el çizimi. */
+function spot_fallback(string $kind): string
 {
     $img = cafe_image($kind === 'pastry' ? 'spot-pastry' : 'spot-coffee');
     if ($img) {
-        return '<span class="spot"><img src="' . e($img) . '" alt="" width="72" height="72"></span>';
+        return '<img src="' . e($img) . '" alt="" width="72" height="72">';
     }
     $svg = $kind === 'pastry'
         ? '<path d="M8 40c-1-9 6-17 16-19 10-2 20 1 25 9 3 4 3 8 1 10-5-3-9-3-13-2-9-4-19-4-27 2z"/><path d="M22 22c-3 5-3 12-1 17M32 20c-1 6 0 12 3 17M43 26c1 4 3 8 5 11"/><path d="M12 48h44"/>'
         : '<path class="spot-steam" d="M26 20c-3-3 3-5 0-9"/><path class="spot-steam" d="M34 20c-3-3 3-5 0-9"/><path class="spot-steam" d="M42 20c-3-3 3-5 0-9"/><path d="M14 26h34v8a15 15 0 0 1-15 15h-4A15 15 0 0 1 14 34z"/><path d="M48 29h3a6 6 0 0 1 0 12h-4"/><path d="M10 56h46"/>';
-    return '<span class="spot"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $svg . '</svg></span>';
+    return '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $svg . '</svg>';
 }
 
 /** Ürün adına ve kategorisine göre menü kartı illüstrasyonu üretir; harici görsel kullanılmaz. */
@@ -166,6 +196,7 @@ $active_page  = $active_page ?? '';
 $nav_user     = current_user();
 $nav_unread   = $nav_user ? unread_count($nav_user) : 0;
 $nav_orders   = $active_page === 'admin' ? [] : orders_payload(array_slice(open_order_ids(), 0, 1));
+$qr_on        = $active_page !== 'admin';
 $nav_link     = static function (array $pages, string $path, string $label, string $extra = '') use ($active_page): string {
     return '<a href="' . e(base_url($path)) . '"' . (in_array($active_page, $pages, true) ? ' aria-current="page"' : '') . '>' . e($label) . $extra . '</a>';
 };
@@ -181,7 +212,7 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%23F6F1E7' stroke='%231F1C18' stroke-width='2'/%3E%3Cpath d='M8 13h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6zM21 14h1.500a2.500 2.500 0 0 1 0 5H20' fill='none' stroke='%23B84A39' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M12 9c-1.500-1.500 1.500-2.500 0-4.500M16 9c-1.500-1.500 1.500-2.500 0-4.500' fill='none' stroke='%23234B3A' stroke-width='1.600' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..800;1,9..144,600..800&family=Lora:ital,wght@0,500..700;1,500..700&subset=latin-ext&display=swap">
 <link rel="stylesheet" href="<?= e(asset('assets/css/style.css')) ?>">
 <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <script>window.jQuery || document.write('<script src="<?= e(base_url('assets/js/jquery-3.7.1.min.js')) ?>"><\/script>');</script>
@@ -196,27 +227,29 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
   if (fromDoor) {
     root.classList.add('entering-from-door');
     /* Yedek: sayfa betiği çalışmasa da içerik gizli kalmaz */
-    setTimeout(function () { root.classList.add('dream-go'); }, 1500);
+    setTimeout(function () { root.classList.add('dream-go'); }, 800);
   } else if (<?= $active_page === 'booking' ? 'true' : 'false' ?>) {
     root.classList.add('kroki-soft');
   }
 })();
 </script>
 </head>
-<body class="page-<?= e($active_page ?: 'default') ?><?= $active_page === 'admin' ? ' admin-body' : '' ?>">
+<body class="page-<?= e($active_page ?: 'default') ?><?= $active_page === 'admin' ? ' admin-body' : '' ?><?= isset($body_class) ? ' ' . e($body_class) : '' ?>">
 <script>try { if (localStorage.getItem('pinhan.motion') === 'off') { document.body.classList.add('motion-off'); } } catch (err) { /* özel mod */ }</script>
 <div id="kroki-dream-veil" aria-hidden="true"></div>
+<?php if ($active_page !== 'admin'): ?><div class="storybook-parchment" aria-hidden="true"></div><?php endif; ?>
 <a class="skip-link" href="#icerik">İçeriğe geç</a>
 <header class="site-header">
-  <div class="wrap site-header__in">
+  <div class="wrap site-header__in<?= $qr_on ? ' site-header__in--qr' : '' ?>">
     <a class="brand" href="<?= e(base_url('index.php')) ?>" aria-label="Fare'nin Evi, ana sayfa">
       <?= logo_stamp() ?>
       <span class="brand__name">Fare'nin Evi</span>
     </a>
+    <?php if ($qr_on): ?><a class="qr-btn" href="<?= e(base_url('qr_checkin.php')) ?>" data-qr-open><?= icon('qr') ?><span>QR Okut</span></a><?php endif; ?>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Menüyü aç"><?= icon('menu') ?></button>
     <nav class="site-nav" id="siteNav" aria-label="Ana gezinme">
       <div class="site-links">
-        <?= $nav_link(['dine'], 'masa_sec.php', 'Masadan Sipariş') ?>
+        <?= $nav_link(['dine'], 'qr_checkin.php', 'Masadan Sipariş') ?>
         <?= $nav_link(['booking'], 'kroki.php', 'Randevu') ?>
         <?= $nav_link(['menu'], 'menu.php', 'Menü') ?>
         <?php if ($nav_user === null): ?>
@@ -237,4 +270,21 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
   </div>
   <?= wave('wave--ink site-header__line', 3, .45) ?>
 </header>
+<?php if ($qr_on): ?>
+<dialog class="dialog qr-dialog" id="qrDialog" aria-labelledby="qrTitle">
+  <div class="qr-dialog__in">
+    <header><h2 id="qrTitle">Masanın QR kodunu okutun</h2><button type="button" class="icon-btn" id="qrClose" aria-label="Kapat">×</button></header>
+    <div class="qr-reader" id="qrReader"></div>
+    <p class="qr-dialog__note" id="qrCamNote" hidden></p>
+    <form id="qrForm" class="qr-form" novalidate>
+      <label class="field"><span>Kamera yoksa masa kodunu seç / yaz</span>
+        <input id="qrCode" list="qrCodes" maxlength="10" autocomplete="off" placeholder="P1, O3, K1…">
+      </label>
+      <datalist id="qrCodes"><?php foreach (db()->query('SELECT table_code, table_name FROM cafe_tables ORDER BY zone, LENGTH(table_code), table_code') as $qr_t): ?><option value="<?= e($qr_t['table_code']) ?>"><?= e($qr_t['table_name']) ?></option><?php endforeach; ?></datalist>
+      <button type="submit" class="btn">QR Okut</button>
+    </form>
+    <div class="qr-result" id="qrMsg" role="status" aria-live="polite"></div>
+  </div>
+</dialog>
+<?php endif; ?>
 <main id="icerik">

@@ -40,7 +40,7 @@ Menüde dört bölümde 18 ürün bulunur:
 - Sıcak & Bitkisel Seçkiler
 - Fırından Tatlılar & Eşlikçiler
 
-Her ürün, gifli büyük bir kartla gösterilir. Bitki çayı ve mevsim tartında çeşit düğmelerle seçilir; seçilen çeşit sepette, sipariş takibinde ve yönetim panelinde de görünür.
+Ürünler üçlü galeride, yavaşça kıvrılan çerçeveler içindeki giflerle gösterilir. Bitki çayı ve mevsim tartında çeşit düğmelerle seçilir; seçilen çeşit siparişinizde, sipariş takibinde ve yönetim panelinde de görünür.
 
 ## Kurulum
 
@@ -89,10 +89,10 @@ Giriş sayfasındaki demo düğmeleri bilgileri sizin yerinize doldurur. Hepsini
 
 Üyelik gerekmez.
 
-1. Üst menüden **Masadan Sipariş** bağlantısına basın.
-2. Krokiden ya da listeden masanızı seçin, ardından **Bu Masadan Sipariş Ver** deyin.
+1. Üst ortadaki **QR Okut** düğmesine basın ya da masadaki QR kodu telefonunuzun kamerasıyla okutun.
+2. Kamera yoksa aynı pencerede masa kodunu (P1, O3, K1…) seçin ya da yazın. Menü o masaya bağlı açılır.
 3. Menüde **+ Ekle** ile ürünleri seçin. Çeşidi olan üründe önce çeşidi işaretleyin.
-4. Adınızı yazıp **Siparişi Baristaya İlet** düğmesine basın.
+4. Adınızı yazıp **Siparişi Fare'ye İlet** düğmesine basın.
 5. Açılan sayfada siparişin durumunu izleyin: alındı, hazırlanıyor, servis edildi.
 
 Ne içeceğinize karar veremediyseniz menünün üstündeki **Sana Özel Kahve Tavsiyesi** bölümünde üç soruyu yanıtlayın.
@@ -117,11 +117,17 @@ Krokideki durumlar 10 saniyede bir yenilenir.
 
 ### Masaya gelince
 
-Masadaki QR kodu okutup **Masaya Geldim, Oturdum (Check-in)** düğmesine basın. Aynı işlemi **Panelim > Masaya geldim** ile de yapabilirsiniz. Oturduktan sonra süre sınırı yoktur. Ayırtırken ön sipariş verdiyseniz check-in ile birlikte baristaya iletilir ve doğrudan takip ekranı açılır; buradan isterseniz **Ek Sipariş Ver** ya da **Hesap İste** düğmelerini kullanın.
+Masadaki QR kodu okutun; oturum kendiliğinden başlar, ayrıca bir düğmeye basmanız gerekmez.
 
+- **Ayırttığınız masa:** ön siparişiniz Fare'ye iletilir ve takip ekranı açılır; ön siparişiniz yoksa menü açılır. Giriş yapmadıysanız önce giriş yapmanız istenir.
+- **Boş masa:** hemen oturursunuz ve menü açılır.
+- **Dolu masa:** arkadaşlarınızın yanına katıldığınızı onaylamanız istenir.
+- **Başka masada rezervasyonunuz varsa:** onaylarsanız o rezervasyon iptal edilir.
+
+Oturduktan sonra süre sınırı yoktur. Sayfa içindeki kamera yalnız `https` ya da `localhost` adresinde açılır; diğer durumlarda telefonun kendi kamerasını ya da kod alanını kullanın.
 ### Damga kartı ve mesajlar
 
-- Giriş yapıp masadan sipariş verirseniz hesabınız kapatıldığında bir damga kazanırsınız. 6 damga ile tepsinizdeki bir içecek ücretsiz olur.
+- Giriş yapıp masadan sipariş verirseniz hesabınız kapatıldığında bir damga kazanırsınız. 6 damga ile siparişinizdeki bir içecek ücretsiz olur.
 - **Panelim** sayfasındaki **İşletme Sahibine Soru Sor** bölümünden mesaj yazabilir ya da hazır sorulardan birini seçebilirsiniz.
 
 ## Yönetici olarak kullanım
@@ -133,8 +139,11 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 | **Masa siparişleri** | Siparişi hazırlanıyor ve servis edildi aşamalarına ilerletin. Hesap kapatılınca masa yeniden müsait olur ve üyelere damga işlenir. |
 | **Canlı salon** | Krokiden bir masa seçip durumunu değiştirin. Masanın QR kodu da burada görünür. Yeni masa ekleyebilirsiniz. |
 | **Rezervasyonlar** | Yoldaki, bugünkü ve geçmiş kayıtları görün, geleni işaretleyin ya da iptal edin. |
-| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Barista Tavsiyesi işaretini açıp kapatın. |
+| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Fare'nin Tavsiyesi işaretini açıp kapatın. |
 | **Müşteri mesajları** | Mesajları okuyun, kendiniz yazarak ya da hazır yanıtlarla cevaplayın. |
+| **Kazanç Defteri** | Ayrı sayfada günlük, haftalık, aylık ve yıllık ciroyu grafikle izleyin, en çok kazandıran ürünleri görün, dökümü CSV (Excel) olarak indirin. |
+
+**Kazanç nasıl sayılır:** yalnızca hesabı kapatılmış adisyonlar cirodur; açık olanlar "Masalarda bekleyen açık tutar" olarak ayrı gösterilir. Tarih olarak siparişin verildiği an kullanılır. Grafikler Chart.js'i internetten yükler. Örnek geçmiş satış görmek için `seed_kazanc_demo.sql` dosyasını phpMyAdmin'de `atelier_cafe_db` seçiliyken çalıştırın; silme komutu dosyanın başındadır.
 
 **QR kodlarını yazdırmak için:** **Canlı salon** sekmesinde tüm masaların QR kodlarını yazdırma bağlantısını açın ve **Yazdır** düğmesine basın. Kodlar, sayfayı hangi adresten açtıysanız o adrese yönlendirir. `localhost` ile üretilen kodlar telefonda açılmaz.
 
@@ -148,8 +157,21 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 
 ## Görseller ve animasyonlar
 
-- Ana sayfa tek ekranlık giriş sahnesidir. `giriskismi` (mp4 ya da gif) döngüde oynar; kapıya ya da düğmelere tıklanınca `kapiaciliyor` (mp4, webm ya da gif) 2,2 saniyede (gif için 2 saniye) sizi içeri alır. Video 11. saniyeden 1,35 hızla oynar. Son 450 ms'de ekran krem-altın ışıkla dolar; ışık hedef sayfada dağılır, krokide görsel ve masa rozetleri sırayla belirir. Süreler `assets/js/entrance.js` başındaki sabitlerdedir. Dosyalar `assets/images/cafe/` ya da `fareninevi/` altında aranır.
+- Ana sayfa tek ekranlık giriş sahnesidir. `giriskismi` (mp4 ya da gif) döngüde oynar; kapıya ya da düğmelere tıklanınca `kapiaciliyor` (mp4, webm ya da gif) 1,3 saniyede (gif için 1,25 saniye) sizi içeri alır. Video 11,8. saniyeden 1,65 hızla oynar. Son 280 ms'de ekran krem-altın ışıkla dolar; ışık hedef sayfada dağılır, krokide görsel ve masa rozetleri sırayla belirir. Süreler `assets/js/entrance.js` başındaki sabitlerdedir. Dosyalar `assets/images/cafe/` ya da `fareninevi/` altında aranır.
 
+- Animasyon yuvaları (`assets/images/cafe/` ya da `fareninevi/`; `gif`, `webp`, `mp4`, `webm`, `png`):
+
+  | Dosya adı | Göründüğü yer |
+  |---|---|
+  | `rezervasyon-hero` | Giriş ve üye olma sayfaları |
+  | `giris-animasyon` | Giriş sayfalarında, `rezervasyon-hero` yoksa |
+  | `yer-animasyon` (ya da `yer_animasyon`) | Yer adının solunda (ayırtma sayfası ve masa şeridi) |
+  | `durum-1` (ya da `siparis-alindi`) | Takip: Sipariş Alındı |
+  | `durum-2` (ya da `hazirlaniyor`, `siparisiniz-hazirlaniyor`) | Takip: Siparişiniz Hazırlanıyor |
+  | `durum-3` (ya da `hazir`) | Takip: Servis Edildi |
+  | `tavsiye-soru-1`, `-2`, `-3` | Kahve tavsiyesinde her sorunun yanı |
+
+- Kategori başlığı ikonları: `assets/images/cafe/` içine `ikon-kahve`, `ikon-demleme`, `ikon-bitki-cayi`, `ikon-tatli` adıyla `gif`, `webp`, `mp4`, `webm` ya da `png` dosyası koyun; aynı adlı `png` animasyon kapalıyken gösterilir.
 - Ürün gifleri `assets/images/cafe/fareninevi/`, durağan ilk kareleri `stills/` klasöründedir.
 - Gif yalnızca ekrandayken oynar. Üst menüdeki **Animasyon: Açık / Kapalı** düğmesi kapalıyken ya da cihazda hareket azaltma açıkken durağan kare gösterilir.
 - Gif ürün adındaki anahtar sözcüğe göre seçilir (`includes/menu_illustrations.php`, `product_gif()`). Eşleşmesi olmayan ürün el çizimi görselle gösterilir.
@@ -161,12 +183,12 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 ```text
 cafe-projesi/
 ├── index.php              Ana sayfa
-├── masa_sec.php           Oturulan masayı seçme
-├── menu.php               Menü, tavsiye sihirbazı ve sipariş tepsisi
+├── qr_checkin.php         QR ile masaya oturma
+├── menu.php               Menü, tavsiye sihirbazı ve siparişiniz paneli
 ├── siparis_durum.php      Canlı sipariş takibi
 ├── kroki.php              Canlı kroki
 ├── rezervasyon.php        Masa ayırtma onayı ve ön sipariş
-├── checkin.php            QR kodun açtığı sayfa
+├── checkin.php, masa_sec.php   Eski adresler, qr_checkin.php'ye yönlenir
 ├── musteri_paneli.php     Müşteri paneli
 ├── login.php, register.php, logout.php
 ├── database.sql           Tablolar ve örnek veriler
@@ -174,8 +196,10 @@ cafe-projesi/
 ├── update_v5.sql          Masa konumları ve metin güncellemesi
 ├── update_v7.sql          Moka Pot krokisi ve check-in güncellemesi
 ├── update_v8.sql          Yenilenen krokiye göre masa yerleri
+├── update_v9.sql          Masa açıklamalarında "Barista" yerine "Fare"
+├── seed_kazanc_demo.sql   Kazanç Defteri için örnek geçmiş satışlar (isteğe bağlı)
 ├── CLAUDE.md              Tasarım kuralları
-├── admin/                 İşletme paneli ve QR yazdırma sayfası
+├── admin/                 İşletme paneli, Kazanç Defteri ve QR yazdırma sayfası
 ├── api/                   Sayfaların arka planda çağırdığı işlemler (JSON)
 ├── assets/
 │   ├── css/               Stil dosyası
@@ -227,3 +251,17 @@ Rezervasyon sürelerini değiştirirseniz sayfalardaki "30 dakika" yazan metinle
 | Apache başlamıyor | 80 numaralı bağlantı noktasını başka bir program kullanıyor olabilir. O programı kapatıp yeniden deneyin. |
 | QR kod telefonda açılmıyor | Bilgisayar ve telefon aynı ağdayken QR sayfasını bilgisayarın yerel IP adresiyle açın (ör. `http://192.168.1.20/cafe-projesi/admin/qr.php`) ve o sayfadaki kodu okutun. |
 | Bir masa ya da ürün silinmiyor | Sipariş veya rezervasyon kaydı olan masa ile siparişlerde yer alan ürün silinemez. Ürünü "stokta yok" yapabilirsiniz. |
+
+## Sipariş sonrası değişiklik
+
+Takip ekranındaki **Masa Değiştir** ile açık sipariş (ve varsa rezervasyonu) müsait bir masaya taşınır. **Siparişi Değiştir** ile "Sipariş Alındı" aşamasında adet değiştirilir, ürün eklenir veya çıkarılır ve sipariş iptal edilebilir; hazırlık başladıktan sonra yalnız ek sipariş verilir.
+
+## Testler
+
+`tests/test.php` çalışan siteye karşı uçtan uca denetim yapar, `tests/race.php` eşzamanlı istekleri dener. **Testler yerel veritabanını silip yeniden kurar**; yalnız geliştirme bilgisayarında çalıştırın. Projenin güncel kopyası web klasöründeyken:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\run.ps1
+```
+
+Web klasörü ya da adres farklıysa `CAFE_WEB_DIR`, `CAFE_URL` ortam değişkenlerini verin.

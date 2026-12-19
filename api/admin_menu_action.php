@@ -1,7 +1,7 @@
 <?php
 /**
  * POST: action = list | save | toggle | delete
- * Menü ürünü ekleme/düzenleme, stok ve Barista Tavsiyesi durumu, silme.
+ * Menü ürünü ekleme/düzenleme, stok ve Fare'nin Tavsiyesi durumu, silme.
  */
 
 declare(strict_types=1);
@@ -94,7 +94,7 @@ switch (post_text('action')) {
         if ($st->rowCount() === 0) {
             json_error('Ürün bulunamadı.', 404);
         }
-        json_response(['success' => true, 'message' => post_text('field') === 'is_available' ? 'Stok durumu güncellendi.' : 'Barista Tavsiyesi güncellendi.']);
+        json_response(['success' => true, 'message' => post_text('field') === 'is_available' ? 'Stok durumu güncellendi.' : 'Fare\'nin Tavsiyesi güncellendi.']);
 
     case 'delete':
         // Siparişlerde geçen ürün silinirse eski hesapların kalemleri de kaybolurdu.

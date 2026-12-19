@@ -140,7 +140,7 @@ jQuery(function ($) {
     var t = info[picked], s = states[picked];
     if (!t || !s) { return; }
     var who = s.person ? ' <b>' + esc(s.person.name) + '</b>, ' + s.person.guests + ' kişi.' : '';
-    var url = window.location.origin + A.base + 'checkin.php?table_id=' + t.id;
+    var url = window.location.origin + A.base + 'qr_checkin.php?table=' + encodeURIComponent(t.code);
     var html = '<h2>' + esc(t.code) + ', ' + esc(t.name) + '</h2><p>' + esc(t.zone) + ', ' + t.capacity + ' kişilik. <b>' +
       { available: 'Müsait.', reserved: 'Rezerve.', occupied: 'Müşteri oturuyor.' }[s.status] + '</b></p>' +
       (s.status === 'reserved' ? '<p class="notice notice--amber">' + s.minutes + ' dk içinde gelecek:' + who + '</p>' : who ? '<p>Masayı ayırtıp gelen:' + who + '</p>' : '') +
@@ -245,7 +245,7 @@ jQuery(function ($) {
       $('#menuRows').html(res.items.map(function (m) {
         items[m.id] = m;
         return '<tr data-item="' + m.id + '"' + (m.is_available ? '' : ' class="is-out"') + '><td><b>' + esc(m.name) + '</b><small>' + esc(m.tasting_notes) + '</small></td><td>' + esc(m.category) + '</td><td class="num">' + A.money(m.price) + '</td>' +
-          '<td><button type="button" class="switch" role="switch" aria-checked="' + !!m.is_barista_pick + '" data-toggle="is_barista_pick" aria-label="' + esc(m.name) + ' barista tavsiyesi"></button></td>' +
+          '<td><button type="button" class="switch" role="switch" aria-checked="' + !!m.is_barista_pick + '" data-toggle="is_barista_pick" aria-label="' + esc(m.name) + ' Fare\'nin tavsiyesi"></button></td>' +
           '<td><button type="button" class="switch" role="switch" aria-checked="' + !!m.is_available + '" data-toggle="is_available" aria-label="' + esc(m.name) + ' stokta"></button></td>' +
           '<td class="acts"><button type="button" data-edit>Düzenle</button><button type="button" class="is-danger" data-del>Sil</button></td></tr>';
       }).join(''));

@@ -63,6 +63,28 @@ jQuery(function ($) {
       '</output><button type="button" data-step="1" aria-label="' + name + ' artır">+</button></div>';
   }
 
+  /* Sayfa çevirir gibi süzülme (STORYBOOK: PAGE-GLIDE; .motion-off altında CSS durdurur) */
+  function glide($el) {
+    $el.removeClass('page-glide');
+    $el.each(function () { void this.offsetWidth; });
+    $el.addClass('page-glide');
+  }
+
+  /* Filtre */
+  $('.menu-filter').on('click', '.chip', function () {
+    var cat = $(this).data('cat');
+    $('.menu-filter .chip').attr('aria-pressed', 'false');
+    $(this).attr('aria-pressed', 'true');
+    $('.menu-card').each(function () { this.hidden = cat === 'pick' && String($(this).data('pick')) !== '1'; });
+    $('.menu-section').each(function () {
+      this.hidden = cat !== 'all' && cat !== 'pick' && $(this).data('cat') !== cat || !$(this).find('.menu-card:not([hidden])').length;
+    });
+    glide($('.menu-section:not([hidden])'));
+  });
+
+  /* Bağlantıyla gelinen ürün filtreyle gizlenmiş olmasın */
+  $(document).on('click', 'a[href^="#urun-"]', function () { $('.menu-filter .chip').first().trigger('click'); });
+
   /* ===================== MENÜ SAYFASI ================================== */
   if ($('#menuPage').length) {
     var drawer = window.matchMedia('(max-width: 1080px)');
@@ -75,7 +97,7 @@ jQuery(function ($) {
       $('#trayLines').html(ids.map(function (id) {
         return '<li><div><b>' + esc(labelOf(id)) + '</b><small>' + A.money(itemOf(id).price * tray[id]) + '</small></div>' + stepper(id) + '</li>';
       }).join('') + (gift ? '<li class="is-gift"><b>Hediye: ' + esc(gift.name) + '</b><span>−' + A.money(gift.price) + '</span></li>' : '') ||
-        '<li class="empty">' + (M.sent ? 'Ek olarak canınız ne çekerse menüden ekleyin.' : 'Tepsiniz boş. Canınızın çektiğini menüden ekleyin.') + '</li>');
+        '<li class="empty">' + 'Henüz bir ürün eklemediniz.' + '</li>');
       sum -= gift ? gift.price : 0;
       $('#trayRest').prop('hidden', !ids.length);
       $('#trayTotal, #trayBarTotal').text(A.money(sum));
@@ -95,7 +117,7 @@ jQuery(function ($) {
       .on('click', '[data-add]', function () {
         var key = keyFor($(this).data('add'));
         change(key, 1);
-        if (drawer.matches) { A.toast(labelOf(key) + ' tepside.'); }
+        if (drawer.matches) { A.toast(labelOf(key) + ' siparişinize eklendi.'); }
       })
       .on('keydown', function (ev) { if (ev.key === 'Escape') { closeTray(); } });
     $('#trayLines').on('click', '[data-step]', function () {
@@ -121,7 +143,7 @@ jQuery(function ($) {
         $('#guestName').trigger('focus');
         return;
       }
-      var $btn = $('#trayGo').prop('disabled', true).text('Baristaya iletiliyor…');
+      var $btn = $('#trayGo').prop('disabled', true).text("Fare'ye iletiliyor…");
       A.api('POST', 'create_table_order.php', {
         table_id: M.table,
         customer_name: $('#guestName').val() || '',
@@ -135,18 +157,7 @@ jQuery(function ($) {
         window.location.href = A.base + res.redirect;
       }).fail(function (err) {
         trayError(err.message);
-        $btn.prop('disabled', false).text('Siparişi Baristaya İlet');
-      });
-    });
-
-    /* Filtre */
-    $('.menu-filter').on('click', '.chip', function () {
-      var cat = $(this).data('cat');
-      $('.menu-filter .chip').attr('aria-pressed', 'false');
-      $(this).attr('aria-pressed', 'true');
-      $('.menu-card').each(function () { this.hidden = cat === 'pick' && String($(this).data('pick')) !== '1'; });
-      $('.menu-section').each(function () {
-        this.hidden = cat !== 'all' && cat !== 'pick' && $(this).data('cat') !== cat || !$(this).find('.menu-card:not([hidden])').length;
+        $btn.prop('disabled', false).text("Siparişi Fare'ye İlet");
       });
     });
 
@@ -161,12 +172,16 @@ jQuery(function ($) {
       $('#sihirbaz fieldset').each(function () { this.hidden = $(this).data('step') !== steps[Math.min(at, 2)]; });
       $('.wizard__progress i').each(function (i) { $(this).toggleClass('is-done', i <= at); });
       $('.wizard__back').prop('hidden', at === 0);
+      /* Soru aşaması: sağda o sorunun animasyonu */
+      $('.wizard__art').each(function (i) { $(this).toggleClass('is-on', i === Math.min(at, 2)); });
+      $('#wizStage').prop('hidden', false);
+      $('#wizResult').prop('hidden', true);
       $('#sihirbaz fieldset button').each(function () {
         $(this).attr('aria-pressed', String(answers[$(this).closest('fieldset').data('step')] === $(this).data('val')));
       });
     };
 
-    /* Sıcaklık belirleyicidir; kavrum ve tat puanlanır, eşitlikte barista tavsiyesi öne geçer */
+    /* Sıcaklık belirleyicidir; kavrum ve tat puanlanır, eşitlikte Fare'nin tavsiyesi öne geçer */
     var recommend = function () {
       var order = { soft: 0, balanced: 1, strong: 2 };
       return M.items.filter(function (m) { return m.drink && m.roast !== 'none' && m.temp === answers.temp; }).map(function (m) {
@@ -178,6 +193,8 @@ jQuery(function ($) {
 
     var paintResult = function () {
       var list = recommend();
+      $('#wizStage').prop('hidden', true);
+      $('#wizResult').prop('hidden', false);
       if (!list.length) {
         $('#wizResult').html('<p class="wizard__wait">Bu seçime uyan kahvemiz bugün tükendi. Önceki soruya dönüp bir daha deneyin.</p>');
         return;
@@ -186,7 +203,7 @@ jQuery(function ($) {
       if (best.flavors.indexOf(answers.flavor) >= 0) { why.push(WHY[answers.flavor]); }
       if (best.roast === answers.roast) { why.push(WHY[answers.roast]); }
       var $gif = $('.menu-card[data-id="' + best.id + '"] img[data-gif]');
-      var art = $gif.length ? '<img class="wizard__gif" src="' + esc($gif.data('still')) + '" data-still="' + esc($gif.data('still')) + '" data-gif="' + esc($gif.data('gif')) + '" alt="">' : '';
+      var art = $gif.length ? '<span class="mini__frame wizard__frame"><img class="gif" src="' + esc($gif.data('still')) + '" data-still="' + esc($gif.data('still')) + '" data-gif="' + esc($gif.data('gif')) + '" alt=""></span>' : '';
       $('#wizResult').html('<div class="wizard__card">' + art + '<div><h3>' + esc(best.name) + '</h3><p class="wizard__notes">' + esc(best.notes) + '</p>' +
         '<p>' + (why.length ? 'Seçimine ' + why.join(' ve ') + ' ile uyuyor. ' : 'Aradığına en yakın fincanımız. ') + esc(best.pairing) + '</p>' +
         '<div class="wizard__cta"><button type="button" class="btn btn--amber btn--small" data-add="' + best.id + '">+ Ekle</button><a href="#urun-' + best.id + '">Hikâyesini oku</a></div>' +
@@ -200,11 +217,9 @@ jQuery(function ($) {
       at = Math.min(2, at + 1);
       var done = steps.every(function (s) { return answers[s]; });
       showStep();
-      if (done) { paintResult(); }
-    }).on('click', '.wizard__back', function () { at = Math.max(0, at - 1); showStep(); });
-
-    /* Bağlantıyla gelinen ürün filtreyle gizlenmiş olmasın */
-    $(document).on('click', 'a[href^="#urun-"]', function () { $('.menu-filter .chip').first().trigger('click'); });
+      if (done && $(this).closest('fieldset').data('step') === steps[2]) { paintResult(); glide($('#wizResult')); }
+      glide($('#sihirbaz fieldset:not([hidden])'));
+    }).on('click', '.wizard__back', function () { at = Math.max(0, at - 1); showStep(); glide($('#sihirbaz fieldset:not([hidden])')); });
 
     showStep();
     paintTray();
@@ -213,7 +228,7 @@ jQuery(function ($) {
   /* ===================== MASA AYIRTMA VE ÖN SİPARİŞ ===================== */
   if ($('#resForm').length) {
     var paintPre = function () {
-      $('.pre-list li').each(function () {
+      $('.confirm__menu .menu-card').each(function () {
         var id = $(this).data('id');
         $(this).toggleClass('is-in', qtyOf(id) > 0).find('output').text(tray[keyFor(id)] || 0);
       });
@@ -223,18 +238,18 @@ jQuery(function ($) {
       }).join('') || '<li class="empty">Ön sipariş eklemediniz. Masada da söyleyebilirsiniz.</li>');
       $('#preTotal').text(A.money(total()));
     };
-    $('.pre-list').on('click', '[data-step]', function () { change(keyFor($(this).closest('li').data('id')), Number($(this).data('step'))); })
+    $('.confirm__menu').on('click', '[data-step]', function () { change(keyFor($(this).closest('.menu-card').data('id')), Number($(this).data('step'))); })
       .on('change', '[data-variant]', paintPre);
     $(document).on('tray:change', paintPre);
 
     var minutes = function () { return $('[name=minutes]:checked').val(); };
-    var goText = function () { $('#resGo').text('Masayı ' + minutes() + ' Dakika Ayırt'); };
+    var goText = function () { $('.res-go').text('Masayı ' + minutes() + ' Dakika Ayırt'); };
     $('[name=minutes]').on('change', goText);
 
     $('#resForm').on('submit', function (ev) {
       ev.preventDefault();
-      $('#resError').prop('hidden', true);
-      var $btn = $('#resGo').prop('disabled', true).text('Masanız ayrılıyor…');
+      $('.res-error').prop('hidden', true);
+      var $btn = $('.res-go').prop('disabled', true).text('Masanız ayrılıyor…');
       A.api('POST', 'create_reservation.php', $.extend({}, window.ATELIER_RES, { minutes: minutes(), guests: $('#resGuests').val(), note: $('#resNote').val(), items: JSON.stringify(tray) }))
         .done(function (res) {
           A.tray.clear();
@@ -242,7 +257,7 @@ jQuery(function ($) {
           window.location.href = A.base + 'musteri_paneli.php';
         })
         .fail(function (err) {
-          $('#resError').text(err.message).prop('hidden', false);
+          $('.res-error').text(err.message).prop('hidden', false);
           $btn.prop('disabled', false);
           goText();
         });
@@ -271,12 +286,12 @@ jQuery(function ($) {
     .on('keydown', function (ev) { if (ev.key === 'Escape') { $('.mini.is-open').removeClass('is-open'); } });
 
   /* ===================== CANLI SAYAÇLAR: bugünkü adetler, Haftanın Gözdesi ====== */
-  if ($('#menuPage').length) {
+  if ($('[data-live]').length) {
     var paintStats = function (res) {
       var today = res.today || {}, stars = res.star || [];
       $('[data-live]').each(function () {
         var n = Number(today[$(this).data('live')] || 0), coffee = $(this).data('kind') === 'coffee';
-        $(this).prop('hidden', !n).text(n ? ' · ' + (coffee ? 'Bugün ' + n + ' fincan demlendi' : 'Bugün ' + n + ' kişi tercih etti') : '');
+        $(this).prop('hidden', !n).text(n ? (coffee ? 'Bugün ' + n + ' fincan demlendi' : 'Bugün ' + n + ' kişi tercih etti') : '');
       });
       $('[data-star]').each(function () { this.hidden = stars.indexOf(Number($(this).data('star'))) < 0; });
       $('#counterNoteText').html(res.note || '');

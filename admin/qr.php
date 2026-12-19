@@ -1,5 +1,5 @@
 <?php
-/** Tüm masaların yazdırılabilir QR kodları. Kod, checkin.php?table_id=… adresini açar. */
+/** Tüm masaların yazdırılabilir QR kodları. Kod, qr_checkin.php?table=KOD adresini açar. */
 
 declare(strict_types=1);
 
@@ -22,11 +22,11 @@ require __DIR__ . '/../includes/header.php';
   <div class="qr-sheet">
     <?php foreach ($tables as $t): ?>
       <section class="qr-card">
-        <div class="qr-code" data-path="checkin.php?table_id=<?= (int) $t['id'] ?>"></div>
+        <div class="qr-code" data-path="qr_checkin.php?table=<?= e($t['table_code']) ?>"></div>
         <h2>Masa <?= e($t['table_code']) ?></h2>
         <p><?= e($t['table_name']) ?></p>
         <p>Oturduğunuzu bildirin ve sipariş verin.</p>
-        <small class="no-print"><a href="../checkin.php?table_id=<?= (int) $t['id'] ?>" target="_blank" rel="noopener">Test et</a></small>
+        <small class="no-print"><a href="../qr_checkin.php?table=<?= e($t['table_code']) ?>" target="_blank" rel="noopener">Test et</a></small>
       </section>
     <?php endforeach; ?>
   </div>
