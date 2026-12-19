@@ -555,27 +555,50 @@ function release_table(int $tableId): void
     set_table_status($tableId, 'available');
 }
 
+/** Kullanıcı satırını kilitler; aynı kişinin eşzamanlı istekleri sıraya girer. Masa kilidinden sonra alınır. */
+function lock_user(int $userId): void
+{
+    $st = db()->prepare('SELECT id FROM users WHERE id = :id FOR UPDATE');
+    $st->execute(['id' => $userId]);
+    $st->fetch();
+}
+
+/** Kullanıcının bekleyen rezervasyonlarının masaları (kilitsiz okuma). */
+function pending_tables(int $userId): array
+{
+    $st = db()->prepare("SELECT table_id FROM reservations WHERE user_id = :u AND status = 'reserved'");
+    $st->execute(['u' => $userId]);
+    return array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+}
+
 /**
  * QR check-in ve masadan sipariş için masayı kilitler. Misafirin başka bir masada
- * rezervasyonu varsa o masa da, hep küçük kimlikten büyüğe olmak üzere kilitlenir.
+ * rezervasyonu varsa o masa da, hep küçük kimlikten büyüğe olmak üzere kilitlenir;
+ * ardından kullanıcı satırı kilitlenir.
  */
 function lock_visit(int $tableId, ?int $userId): ?array
 {
-    $ids  = [$tableId];
-    $mine = $userId ? active_reservation($userId) : null;
-    if ($mine && (int) $mine['table_id'] !== $tableId) {
-        $ids[] = (int) $mine['table_id'];
-    }
-    sort($ids);
-    db()->beginTransaction();
-    $table = null;
-    foreach ($ids as $id) {
-        $row = lock_table($id);
-        if ($id === $tableId) {
-            $table = $row;
+    for ($try = 1; ; $try++) {
+        $ids = array_unique(array_merge([$tableId], $userId ? pending_tables($userId) : []));
+        sort($ids);
+        db()->beginTransaction();
+        $table = null;
+        foreach ($ids as $id) {
+            $row = lock_table($id);
+            if ($id === $tableId) {
+                $table = $row;
+            }
         }
+        if ($userId) {
+            lock_user($userId);
+            // Beklerken başka bir masa ayırtıldıysa kilitler baştan, doğru sırayla alınır.
+            if ($try < 3 && array_diff(pending_tables($userId), $ids)) {
+                db()->rollBack();
+                continue;
+            }
+        }
+        return $table;
     }
-    return $table;
 }
 
 /**
@@ -595,7 +618,7 @@ function seat_visitor(array $table, ?int $userId): void
         );
     }
     if ($userId) {
-        $st = db()->prepare("SELECT id, table_id FROM reservations WHERE user_id = :u AND status = 'reserved' FOR UPDATE");
+        $st = db()->prepare("SELECT id, table_id FROM reservations FORCE INDEX (idx_res_user) WHERE user_id = :u AND status = 'reserved' FOR UPDATE");
         $st->execute(['u' => $userId]);
         foreach ($st->fetchAll() as $r) {
             if ((int) $r['table_id'] === $tableId) {

@@ -41,9 +41,7 @@ if ($table === null) {
     json_error('Masa bulunamadı.', 404);
 }
 // Kullanıcı satırı da kilitlenir: aynı kişi iki sekmeden iki masa birden ayırtamaz.
-$st = $pdo->prepare('SELECT id FROM users WHERE id = :id FOR UPDATE');
-$st->execute(['id' => $user['id']]);
-$st->fetch();
+lock_user((int) $user['id']);
 
 $mine = active_reservation((int) $user['id']);
 if ($mine) {

@@ -131,6 +131,9 @@ if ($action === 'move') {
     foreach ($ids as $id) {
         $tables[$id] = lock_table($id);
     }
+    if ($user) {
+        lock_user((int) $user['id']);
+    }
     if ((int) my_open_order($orderId, true)['table_id'] !== $oldId) {
         json_error('Siparişiniz az önce başka bir masaya taşındı. Sayfayı yenileyin.', 409);
     }
