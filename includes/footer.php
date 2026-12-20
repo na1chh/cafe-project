@@ -142,8 +142,8 @@ window.ATELIER = <?= js_json([
     if (started) { return; }
     started = true;
     root.classList.add('dream-go');
-    setTimeout(function () { veil.remove(); }, 500);
-    setTimeout(function () { root.classList.remove('entering-from-door', 'dream-go'); }, 750);
+    setTimeout(function () { veil.remove(); }, 300);
+    setTimeout(function () { root.classList.remove('entering-from-door', 'dream-go'); }, 450);
   }
   if (!img || img.complete) { requestAnimationFrame(start); } else { img.addEventListener('load', start); img.addEventListener('error', start); }
   setTimeout(start, 200);
