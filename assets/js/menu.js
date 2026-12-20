@@ -8,19 +8,27 @@ jQuery(function ($) {
   var A = window.ATELIER, esc = A.esc, M = window.ATELIER_MENU;
   if (!M) { return; }
 
-  /* Gifler: yalnızca ekrandayken ve animasyon açıkken oynar, aksi halde durağan ilk kare durur */
+  /* Ürün videoları: yalnızca ekrandayken ve animasyon açıkken oynar; animasyon kapalıyken durağan ilk kare durur */
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var playGif = function (img) {
-    var on = img.dataset.seen === '1' && !calm.matches && !document.body.classList.contains('motion-off') && !$(img).closest('.is-out').length;
-    var src = on ? img.dataset.gif : img.dataset.still;
-    if (img.getAttribute('src') !== src) { img.setAttribute('src', src); }
+  var playGif = function (video) {
+    var still = calm.matches || document.body.classList.contains('motion-off') || $(video).closest('.is-out').length > 0;
+    if (still) {
+      if (video.getAttribute('src')) { video.removeAttribute('src'); video.load(); } // yeniden durağan kare (poster)
+    } else if (video.dataset.seen === '1') {
+      if (!video.getAttribute('src')) { video.setAttribute('src', video.dataset.video); }
+      video.muted = true;
+      var started = video.play();
+      if (started) { started.catch(function () {}); }
+    } else if (video.getAttribute('src')) {
+      video.pause();
+    }
   };
   var seer = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (en) { en.target.dataset.seen = en.isIntersecting ? '1' : ''; playGif(en.target); });
   }, { rootMargin: '80px' }) : null;
   var watchGif = function (img) { if (seer) { seer.observe(img); } };
-  var playAll = function () { $('img[data-gif]').each(function () { playGif(this); }); };
-  $('img[data-gif]').each(function () { watchGif(this); });
+  var playAll = function () { $('video[data-video]').each(function () { playGif(this); }); };
+  $('video[data-video]').each(function () { watchGif(this); });
   new MutationObserver(playAll).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   if (calm.addEventListener) { calm.addEventListener('change', playAll); }
 
@@ -202,13 +210,13 @@ jQuery(function ($) {
       var best = list[0].m, alt = list[1] && list[1].m, why = [];
       if (best.flavors.indexOf(answers.flavor) >= 0) { why.push(WHY[answers.flavor]); }
       if (best.roast === answers.roast) { why.push(WHY[answers.roast]); }
-      var $gif = $('.menu-card[data-id="' + best.id + '"] img[data-gif]');
-      var art = $gif.length ? '<span class="mini__frame wizard__frame"><img class="gif" src="' + esc($gif.data('still')) + '" data-still="' + esc($gif.data('still')) + '" data-gif="' + esc($gif.data('gif')) + '" alt=""></span>' : '';
+      var $gif = $('.menu-card[data-id="' + best.id + '"] video[data-video]');
+      var art = $gif.length ? '<span class="mini__frame wizard__frame"><video class="gif" poster="' + esc($gif.data('still')) + '" data-still="' + esc($gif.data('still')) + '" data-video="' + esc($gif.data('video')) + '" muted loop playsinline preload="none"></video></span>' : '';
       $('#wizResult').html('<div class="wizard__card">' + art + '<div><h3>' + esc(best.name) + '</h3><p class="wizard__notes">' + esc(best.notes) + '</p>' +
         '<p>' + (why.length ? 'Seçimine ' + why.join(' ve ') + ' ile uyuyor. ' : 'Aradığına en yakın fincanımız. ') + esc(best.pairing) + '</p>' +
         '<div class="wizard__cta"><button type="button" class="btn btn--amber btn--small" data-add="' + best.id + '">+ Ekle</button><a href="#urun-' + best.id + '">Hikâyesini oku</a></div>' +
         (alt ? '<p class="wizard__alt">İkinci önerimiz: <a href="#urun-' + alt.id + '">' + esc(alt.name) + '</a></p>' : '') + '</div></div>');
-      $('#wizResult img[data-gif]').each(function () { watchGif(this); });
+      $('#wizResult video[data-video]').each(function () { watchGif(this); });
       paintTray();
     };
 

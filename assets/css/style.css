@@ -1694,8 +1694,8 @@ h1, h2 { font-weight: 700; letter-spacing: -.01em; line-height: 1.12; }
   mask-composite: intersect;
 }
 /* Sarımsı zeminli dosyalar biraz daha açılır */
-.wizard__art img[src*="tavsiye-soru-1"] { filter: brightness(1.09) contrast(1.04); }
-.wizard__art img[src*="tavsiye-soru-2"] { filter: brightness(1.11) contrast(1.04); }
+.wizard__art :is(img, video)[src*="tavsiye-soru-1"] { filter: brightness(1.09) contrast(1.04); }
+.wizard__art :is(img, video)[src*="tavsiye-soru-2"] { filter: brightness(1.11) contrast(1.04); }
 .auth__frame:has(> img, > video) { background: transparent; border: none; box-shadow: none; border-radius: 0; }
 
 /* Tavsiye kartı: sağ yarı sol yarıyla aynı yüzey, ayırıcı ve sağ köşe süsü yok */
@@ -1704,8 +1704,8 @@ h1, h2 { font-weight: 700; letter-spacing: -.01em; line-height: 1.12; }
 .wizard__stage { width: min(420px, 100%); }
 
 /* Boş yan şeritler: her dosya kendi çizim oranına kırpılır */
-.wizard__art > img[src*="tavsiye-soru-2"] { height: auto; aspect-ratio: 46 / 36; object-fit: cover; }
-.wizard__art > img[src*="tavsiye-soru-3"] { height: auto; aspect-ratio: 40 / 36; object-fit: cover; object-position: 49% 50%; }
+.wizard__art > :is(img, video)[src*="tavsiye-soru-2"] { height: auto; aspect-ratio: 46 / 36; object-fit: cover; }
+.wizard__art > :is(img, video)[src*="tavsiye-soru-3"] { height: auto; aspect-ratio: 40 / 36; object-fit: cover; object-position: 49% 50%; }
 .place-art.place-art--big { min-width: 0; min-height: 0; }
 .place-art.place-art--big > img[src*="yer"], .place-art.place-art--big > video[src*="yer"] { width: clamp(200px, 20vw, 280px); height: auto; max-width: 100%; aspect-ratio: 44 / 36; object-fit: cover; object-position: 54% 50%; }
 
@@ -1747,3 +1747,23 @@ h1, h2 { font-weight: 700; letter-spacing: -.01em; line-height: 1.12; }
 #editDialog .link-btn, #moveDialog .link-btn { border: 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; padding: .3rem; }
 #editDialog [hidden] { display: none; }
 #editLocked { display: grid; gap: 1rem; justify-items: start; }
+/* ===== Ana sayfa: üye girişi, ana düğmelerin hemen üstünde ===== */
+.gate__account { display: inline-flex; align-items: center; gap: .65rem; max-width: 100%; margin-top: 1.3rem; padding: .25rem 1.1rem .25rem 1rem; border: 1px solid rgba(112, 88, 66, .24); border-radius: 999px; background: rgba(255, 251, 243, .78); box-shadow: 0 4px 14px rgba(62, 46, 32, .08); font-size: .95rem; white-space: nowrap; }
+.gate__account svg { width: 18px; height: 18px; flex: none; color: var(--terra); }
+.gate__account a { display: inline-flex; align-items: center; min-height: 40px; color: var(--espresso); text-decoration: none; }
+.gate__account a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.gate__account-main { min-width: 0; gap: .35rem; font-weight: 700; }
+.gate__account-main span { overflow: hidden; text-overflow: ellipsis; }
+.gate__account-side { padding-left: .75rem; border-left: 1px solid rgba(112, 88, 66, .24); font-size: .88rem; }
+.gate__account + .gate__cta { margin-top: 16px; }
+/* Bu sayfada giriş ve çıkış yalnız sol sütundadır; üst menüdeki kopyalar gizlenir */
+.page-home .site-header a[href$="login.php"], .page-home .site-header a[href$="logout.php"] { display: none; }
+@media (max-height: 700px) { .gate__account { margin-top: .8rem; } .gate__account a { min-height: 34px; } .gate__account + .gate__cta { margin-top: 14px; } }
+@media (max-aspect-ratio: 1/1) {
+  .gate__stage { --h: 53cqh; }
+  .gate__panel { padding-top: 82px; }
+  .gate__title { margin-top: .7rem; }
+  .gate__account { margin-top: .7rem; }
+  .gate__account + .gate__cta { margin-top: 14px; }
+  .gate__cta .btn { min-height: 46px; }
+}

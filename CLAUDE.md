@@ -69,4 +69,4 @@ Metinler Türkçe, samimi, editoryal ve sakin bir kitap-kahve evi tonundadır. M
 
 Ana sayfa (`index.php`) tek ekranlık giriş sahnesidir (`entrance.js`, `fareninevi/*.mp4`; kapıdan sonraki krem ışık `fareDoorTransition` bayrağıyla hedef sayfada dağılır); yalnızca bu sayfada üst menü yarı saydam ve bulanıktır, alt bilgi yoktur.
 
-Ürün görselleri `assets/images/cafe/fareninevi/` içindeki giflerdir (durağan ilk kareleri `stills/` altında). Gif yalnızca ekrandayken ve animasyon açıkken oynar; `.motion-off` ve azaltılmış hareket tercihinde durağan kare gösterilir.
+Ürün görselleri `assets/images/cafe/fareninevi/` içindeki sessiz mp4 videolarıdır (durağan ilk kareleri `stills/` altında). Video yalnızca ekrandayken ve animasyon açıkken oynar; `.motion-off` ve azaltılmış hareket tercihinde durağan kare gösterilir.

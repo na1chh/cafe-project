@@ -45,6 +45,17 @@ require __DIR__ . '/includes/header.php';
     <span class="stamp-tag">MOKAPOT KAFE · SAKLI KAHVE EVİ</span>
     <h1 class="gate__title" id="gateTitle">Fare'nin Evi</h1>
     <p class="gate__lead">Ocakta mokapot fokurduyor, masanız pencerenin yanında. Kapıyı çalın, içerisi sıcak.</p>
+    <?php $me = current_user(); ?>
+    <div class="gate__account">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.6-5.6 7-5.6s6.2 1.6 7 5.6"/></svg>
+      <?php if ($me === null): ?>
+        <a class="gate__account-main" href="login.php">Giriş Yap</a>
+        <a class="gate__account-side" href="register.php">Kayıt Ol</a>
+      <?php else: ?>
+        <a class="gate__account-main" href="<?= $me['role'] === 'admin' ? 'admin/index.php' : 'musteri_paneli.php' ?>"><span>Hoş geldin, <?= e(explode(' ', trim($me['full_name']))[0]) ?></span> · <?= $me['role'] === 'admin' ? 'Yönetim' : 'Hesabım' ?></a>
+        <a class="gate__account-side" href="logout.php">Çıkış</a>
+      <?php endif; ?>
+    </div>
     <div class="gate__cta">
       <a class="btn" href="kroki.php" data-enter>Yer Ayırt</a>
       <?php if ($table): ?>

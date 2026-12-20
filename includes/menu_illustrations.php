@@ -91,8 +91,8 @@ function variant_picker(array $item): string
 }
 
 /**
- * Ürünün Farenin Evi gifi: addaki anahtar kelimeye göre seçilir. Dosya ya da durağan karesi yoksa null.
- * @return array{gif:string, still:string}|null
+ * Ürünün Fare'nin Evi animasyonu (mp4): addaki anahtar kelimeye göre seçilir. Dosya ya da durağan karesi yoksa null.
+ * @return array{video:string, still:string}|null
  */
 function product_gif(string $name): ?array
 {
@@ -111,11 +111,11 @@ function product_gif(string $name): ?array
         }
         $rel  = 'assets/images/cafe/fareninevi/';
         $root = dirname(__DIR__) . '/' . $rel;
-        if (!is_file($root . $file . '.gif') || !is_file($root . 'stills/' . $file . '.jpg')) {
+        if (!is_file($root . $file . '.mp4') || !is_file($root . 'stills/' . $file . '.jpg')) {
             return null;
         }
         return [
-            'gif'   => $rel . rawurlencode($file) . '.gif',
+            'video' => $rel . rawurlencode($file) . '.mp4',
             'still' => $rel . 'stills/' . rawurlencode($file) . '.jpg',
         ];
     }
@@ -138,7 +138,7 @@ function menu_mini(array $item): string
     $gif = product_gif($item['name']);
     // Dikey çizimler kırpılmaz; kenar boşlukları çizimin kendi kâğıt rengiyle dolar.
     $art = $gif
-        ? '<img class="gif" src="' . e($gif['still']) . '" data-still="' . e($gif['still']) . '" data-gif="' . e($gif['gif']) . '" width="640" height="360" loading="lazy" alt="">'
+        ? '<video class="gif" poster="' . e($gif['still']) . '" data-still="' . e($gif['still']) . '" data-video="' . e($gif['video']) . '" width="640" height="360" muted loop playsinline preload="none" aria-hidden="true"></video>'
         : mini_svg(mini_kind($item), (int) $item['id']);
     return '<span class="mini mini--big" tabindex="0" role="button" aria-label="' . e($item['name']) . ': köken, kavrum ve hikâye">'
         . '<span class="mini__frame">' . $art . '</span><i class="mini__hint" aria-hidden="true"></i>' . $card . '</span>';
