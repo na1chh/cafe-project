@@ -276,6 +276,11 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
     <header><h2 id="qrTitle">Masanın QR kodunu okutun</h2><button type="button" class="icon-btn" id="qrClose" aria-label="Kapat">×</button></header>
     <div class="qr-reader" id="qrReader"></div>
     <p class="qr-dialog__note" id="qrCamNote" hidden></p>
+    <div class="qr-upload">
+      <label class="btn btn--ghost btn--small" for="qrFile">QR Görseli / Fotoğrafı Yükle</label>
+      <input type="file" id="qrFile" class="qr-upload__input" accept="image/*" capture="environment">
+      <div id="qrFileHost" hidden></div>
+    </div>
     <form id="qrForm" class="qr-form" novalidate>
       <label class="field"><span>Kamera yoksa masa kodunu seç / yaz</span>
         <input id="qrCode" list="qrCodes" maxlength="10" autocomplete="off" placeholder="P1, O3, K1…">

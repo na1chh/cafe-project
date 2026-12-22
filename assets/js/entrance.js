@@ -6,10 +6,10 @@
 (function () {
   'use strict';
 
-  var DOOR_EXIT_VIDEO_MS = 750;  // video kapı: tıklamadan yönlendirmeye en fazla bu kadar
-  var DOOR_EXIT_MS = 1250;       // gif kapı: gifin süresine göre ayarlayın
-  var VEIL_MS = 200;             // sondaki krem-altın ışık (style.css .gate__veil ile aynı)
-  var DOOR_RATE = 2.7;           // video oynatma hızı
+  var DOOR_EXIT_VIDEO_MS = 1500; // video kapı: tıklamadan yönlendirmeye en fazla bu kadar
+  var DOOR_EXIT_MS = 1450;       // gif kapı: gifin süresine göre ayarlayın
+  var VEIL_MS = 350;             // sondaki krem-altın ışık (style.css .gate__veil ile aynı)
+  var DOOR_RATE = 1.2;           // video oynatma hızı
   var DOOR_START_MS = 0;         // kapı videosu kapıya yaklaşma anından başlayacak biçimde kırpıldı
   var gate = document.getElementById('gate');
   if (!gate) { return; }

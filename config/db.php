@@ -23,21 +23,29 @@ const DB_YEREL = [
     'pass' => '',
 ];
 
+/* >>> YÜKLEMEDEN ÖNCE YALNIZCA AŞAĞIDAKİ 3 SATIRI (name, user, pass) hosting panelindeki bilgilerle değiştirin <<< */
 const DB_CANLI = [
-    'host' => 'localhost',                  // Çoğu hosting'de localhost olarak kalır
+    'host' => 'localhost',
     'port' => '3306',
-    'name' => 'hostingkullanici_atelier',   // Örn: cPanel > MySQL Veritabanları
-    'user' => 'hostingkullanici_dbuser',
-    'pass' => 'veritabani-sifreniz',
+    'name' => 'HOSTING_DB_ADI',
+    'user' => 'HOSTING_KULLANICI',
+    'pass' => 'HOSTING_SIFRE',
 ];
 
-/** Site bu bilgisayardan ya da yerel ağdan mı açılıyor? */
+/** Site bu bilgisayardan ya da yerel ağdan mı açılıyor? (localhost / 127.0.0.1 / yerel ağ) */
 function is_local_server(): bool
 {
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'localhost'));
     $host = preg_replace('/:\d+$/', '', $host);
     return in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)
         || (bool) preg_match('/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+$/', $host);
+}
+
+/* Canlı sunucuda ekrana PHP uyarısı basılmaz; hatalar sunucu günlüğüne yazılır */
+if (!is_local_server()) {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+    ini_set('log_errors', '1');
 }
 
 function db(): PDO

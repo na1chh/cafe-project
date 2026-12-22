@@ -1341,7 +1341,7 @@ body.motion-off:not(.admin-body):not(.page-home)::before { animation: none; }
 .gate__cta .btn--ghost { background: rgba(251, 248, 242, .86); }
 .gate.is-leaving .gate__panel { opacity: 0; pointer-events: none; }
 .gate.is-leaving .gate__hotspot { visibility: hidden; }
-.gate__veil { position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle, #FFFDF7 0%, #F6F1E7 72%); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.gate__veil { position: absolute; inset: 0; z-index: 6; background: radial-gradient(circle, #FFFDF7 0%, #F6F1E7 72%); opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 .gate.is-still.has-still img.gate__bg { visibility: hidden; }
 .gate.is-veiled .gate__veil { opacity: 1; }
 .gate__skip { position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 7; display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .85rem; border: 1px solid rgba(31, 28, 24, .35); border-radius: 14px; background: rgba(251, 248, 242, .85); font: 600 .9rem/1.2 var(--sans); color: var(--espresso); cursor: pointer; }
@@ -1384,7 +1384,7 @@ body.motion-off:not(.admin-body):not(.page-home)::before { animation: none; }
   background: radial-gradient(circle at 50% 48%, #FFFDF8 0%, #F6F1E7 68%, #EFE6D5 100%);
   animation: dreamFailsafe .4s ease 3s forwards;
 }
-.entering-from-door.dream-go #kroki-dream-veil { pointer-events: none; animation: dreamVeil .25s cubic-bezier(.22, 1, .36, 1) forwards; }
+.entering-from-door.dream-go #kroki-dream-veil { pointer-events: none; animation: dreamVeil .42s cubic-bezier(.22, 1, .36, 1) forwards; }
 @keyframes dreamFailsafe { to { opacity: 0; visibility: hidden; } }
 @keyframes dreamVeil { to { opacity: 0; transform: scale(1.06); visibility: hidden; } }
 
@@ -1393,8 +1393,8 @@ body.motion-off:not(.admin-body):not(.page-home)::before { animation: none; }
 .entering-from-door:not(.dream-go) .plan--photo .tbl--badge,
 .entering-from-door:not(.dream-go) .plan-halo,
 .entering-from-door:not(.dream-go) .page-booking :is(.page-head, #slotForm, .legend) { opacity: 0; }
-.entering-from-door.dream-go .plan--photo > img { animation: dreamPlan .3s cubic-bezier(.22, 1, .36, 1) backwards; }
-@keyframes dreamPlan { from { opacity: 0; transform: scale(.97); filter: blur(6px) brightness(1.08) sepia(.08); } to { opacity: 1; transform: scale(1); filter: blur(0) brightness(1) sepia(0); } }
+.entering-from-door.dream-go .plan--photo > img { animation: dreamPlan .5s cubic-bezier(.22, 1, .36, 1) backwards; }
+@keyframes dreamPlan { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
 .entering-from-door.dream-go .page-booking :is(.page-head, #slotForm, .legend) { animation: dreamRise .25s cubic-bezier(.22, 1, .36, 1) .05s backwards; }
 @keyframes dreamRise { from { opacity: 0; transform: translateY(10px); } }
 
@@ -1572,6 +1572,9 @@ html { scroll-padding-top: calc(var(--head) + 24px); }
 .qr-dialog h2 { font-size: 1.45rem; }
 .qr-reader { overflow: hidden; border-radius: 24px; }
 .qr-reader video { display: block; }
+.qr-reader[hidden] { display: none; }
+.qr-upload { display: flex; justify-content: center; }
+.qr-upload__input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .qr-dialog__note { font-size: .9rem; color: var(--espresso-soft); }
 .qr-form { display: grid; gap: .75rem; }
 .qr-result { display: grid; gap: .6rem; justify-items: start; }
@@ -1767,3 +1770,8 @@ h1, h2 { font-weight: 700; letter-spacing: -.01em; line-height: 1.12; }
   .gate__account + .gate__cta { margin-top: 14px; }
   .gate__cta .btn { min-height: 46px; }
 }
+
+/* ---- Logo: Fare'nin Evi mokapot evi (tam kadraj görsel; kırpma, sallanma ve karışım yok) ---- */
+.stamp-logo { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 2px 8px rgba(62, 46, 32, .16); }
+.stamp-logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; mix-blend-mode: normal; filter: none; transform: none; animation: none; }
+.site-header__in--qr .stamp-logo, .site-header__in--qr .stamp-logo img { width: 40px; height: 40px; }
