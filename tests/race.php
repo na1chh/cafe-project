@@ -25,7 +25,7 @@ $five=0;$all=0;$t0=time();$d=['minutes'=>15,'guests'=>2,'items'=>'{"1":1}'];
 while(time()-$t0<60){
  $pdo->exec("update cafe_tables set status='available' where id in(9,11,17,18)");$pdo->exec("delete from reservations where status in('reserved','seated','cancelled','expired')");
  $pdo->exec("update table_orders set status='closed'");
- $c=$par([[$kk[0],'check_in',['table_id'=>18,'move'=>1,'join'=>1]],[$kk[1],'check_in',['table_id'=>9,'move'=>1,'join'=>1]],[$zz[0],'create_reservation',$d+['table_id'=>18]],[$zz[1],'check_in',['table_id'=>11,'move'=>1,'join'=>1]],[$kk[2],'create_reservation',$d+['table_id'=>17]],[$zz[2],'check_in',['table_id'=>17,'move'=>1,'join'=>1]]]);
+ $c=$par([[$kk[0],'check_in',['table_id'=>18,'move'=>1,'join'=>1]],[$kk[1],'check_in',['table_id'=>9,'move'=>1,'join'=>1]],[$zz[0],'create_reservation',$d+['table_id'=>18]],[$zz[1],'check_in',['table_id'=>8,'move'=>1,'join'=>1]],[$kk[2],'create_reservation',$d+['table_id'=>4]],[$zz[2],'check_in',['table_id'=>4,'move'=>1,'join'=>1]]]);
  $all+=count($c);$five+=count(array_filter($c,fn($x)=>$x>=500));}
 echo "istek=$all hata500=$five\n";
 exit($bad ? 1 : 0);

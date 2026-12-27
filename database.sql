@@ -173,16 +173,14 @@ INSERT INTO `cafe_tables`
 (8,'P8','Sağ Pencere 2','Pencere Kenarı',2,1,0,'available',835,421,'square','Pencere pervazındaki küçük saksının yanında, priz yakınında ikili masa.'),
 (9,'P9','Sağ Alt Pencere 1','Pencere Kenarı',2,1,1,'available',800,539,'square','Girişe yakın camın önünde, yaprakların arasında sessiz bir masa.'),
 (10,'P10','Sağ Alt Pencere 2','Pencere Kenarı',2,0,1,'available',745,592,'square','Salonun en alt penceresi. Yağmurlu günlerde camı izlemek için.'),
-(11,'O1','Bar Taburesi Alt','Orta Halka',2,1,0,'available',652,448,'square','Demleme barının altında iki tabure. Pasta vitrini hemen yanınızda.'),
 (12,'O2','Orta Halka Sol','Orta Halka',2,0,0,'available',449,377,'round','Barın soluna bakan yuvarlak ikili masa. Espresso makinesinin sesi buradan duyulur.'),
-(13,'O3','Orta Halka Sol Üst','Orta Halka',4,0,0,'available',486,266,'square','Kilimli, dört kişilik geniş masa. Arkadaş buluşmalarının yeri.'),
+(13,'O3','Orta Halka Sol Üst','Orta Halka',6,0,0,'available',486,266,'square','Kilimli, altı kişilik geniş masa. Arkadaş buluşmalarının yeri.'),
 (14,'O4','Orta Halka Üst Sol','Orta Halka',2,0,0,'available',562,206,'round','Üst pencereyle bar arasında yuvarlak ikili masa.'),
 (15,'O5','Orta Halka Üst Sağ','Orta Halka',2,0,0,'available',641,206,'round','Demleme tezgâhına bakan yuvarlak masa. Fare''yi izlemek serbest.'),
-(16,'O6','Bar Taburesi Üst','Orta Halka',2,0,0,'occupied',666,323,'square','Demleme barının sağında iki tabure. Fare''yi izlemek serbest.'),
-(17,'O7','Orta Halka Sağ','Orta Halka',2,0,0,'available',756,377,'round','Barın sağında, pencerelerle tezgâh arasında yuvarlak ikili masa.'),
-(18,'O8','Orta Halka Sağ Alt','Orta Halka',4,1,0,'available',714,487,'square','Fırın kokusunun ilk ulaştığı dört kişilik masa. Altında priz bulunur.'),
-(19,'K1','Kütüphane Köşesi','Salon Köşesi',4,1,1,'available',371,378,'booth','Kitap rafları ve iki lambanın arasında, kilim üstünde dört kişilik masa. Evdeki okuma köşeniz gibi.'),
-(20,'K2','Kırmızı Koltuklar','Salon Köşesi',4,1,1,'available',450,551,'booth','Alt pencerenin yanında geniş kırmızı kanepe, iki berjer ve sehpa. Uzun oturmalar için.');
+(17,'O7','Orta Halka Sağ','Orta Halka',2,0,0,'occupied',756,377,'round','Barın sağında, pencerelerle tezgâh arasında yuvarlak ikili masa.'),
+(18,'O8','Orta Halka Sağ Alt','Orta Halka',6,1,0,'available',714,487,'square','Fırın kokusunun ilk ulaştığı altı kişilik masa. Altında priz bulunur.'),
+(19,'K1','Kütüphane Köşesi','Salon Köşesi',6,1,1,'available',371,378,'booth','Kitap rafları ve iki lambanın arasında, kilim üstünde altı kişilik masa. Evdeki okuma köşeniz gibi.'),
+(20,'K2','Kırmızı Koltuklar','Salon Köşesi',6,1,1,'available',450,551,'booth','Alt pencerenin yanında geniş kırmızı kanepe, iki berjer ve sehpa. Altı kişiye kadar rahat sığar, uzun oturmalar için.');
 
 INSERT INTO `menu_items`
 (`id`,`category`,`name`,`origin_or_tag`,`tasting_notes`,`description`,`pairing_tip`,`price`,`roast_intensity`,`temp_type`,`is_barista_pick`,`is_available`) VALUES
@@ -211,7 +209,7 @@ UPDATE `menu_items` SET `options` = 'Ekşi Vişneli|Taze Çilekli|Tarçınlı El
 -- Canlı siparişler: biri yeni gelmiş, biri hazırlanıyor. Üçüncüsü Zeynep'in geçmiş ziyareti.
 INSERT INTO `table_orders` (`id`,`table_id`,`user_id`,`customer_name`,`order_note`,`total_amount`,`status`,`created_at`) VALUES
 (1,6,2,'Zeynep Aksoy',NULL,395.00,'closed',DATE_SUB(NOW(), INTERVAL 6 DAY)),
-(2,16,NULL,'Elif',"Cortado'lardan biri yulaf sütü ile olsun.",505.00,'preparing',DATE_SUB(NOW(), INTERVAL 9 MINUTE)),
+(2,17,NULL,'Elif',"Cortado'lardan biri yulaf sütü ile olsun.",505.00,'preparing',DATE_SUB(NOW(), INTERVAL 9 MINUTE)),
 (3,7,2,'Zeynep Aksoy','Flat white şekersiz, kruvasan hafif ısıtılmış.',360.00,'received',DATE_SUB(NOW(), INTERVAL 2 MINUTE));
 
 INSERT INTO `table_order_items` (`table_order_id`,`menu_item_id`,`quantity`,`unit_price`) VALUES
@@ -243,7 +241,7 @@ INSERT INTO `table_order_items` (`table_order_id`,`menu_item_id`,`quantity`,`uni
 INSERT INTO `reservations`
 (`id`,`user_id`,`table_id`,`guest_count`,`hold_minutes`,`expires_at`,`seated_at`,`status`,`note`,`created_at`) VALUES
 (1,2,6,2,20,DATE_SUB(NOW(), INTERVAL 8620 MINUTE),DATE_SUB(NOW(), INTERVAL 8628 MINUTE),'completed',NULL,DATE_SUB(NOW(), INTERVAL 8640 MINUTE)),
-(2,3,11,3,30,DATE_SUB(NOW(), INTERVAL 4290 MINUTE),NULL,'expired',NULL,DATE_SUB(NOW(), INTERVAL 4320 MINUTE)),
+(2,3,13,3,30,DATE_SUB(NOW(), INTERVAL 4290 MINUTE),NULL,'expired',NULL,DATE_SUB(NOW(), INTERVAL 4320 MINUTE)),
 (3,2,7,2,15,DATE_SUB(NOW(), INTERVAL 3 MINUTE),DATE_SUB(NOW(), INTERVAL 7 MINUTE),'seated','Bilgisayarla çalışacağız, prize yakın olalım.',DATE_SUB(NOW(), INTERVAL 18 MINUTE)),
 (4,3,3,2,30,DATE_ADD(NOW(), INTERVAL 25 MINUTE),NULL,'reserved','Yanımda bir arkadaşım olacak.',DATE_SUB(NOW(), INTERVAL 5 MINUTE));
 

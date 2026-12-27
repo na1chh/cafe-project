@@ -70,6 +70,7 @@ Veritabanınızdaki kayıtları silmeden yeni sürüme geçmek için önce bir y
 3. `update_v6.sql`: marka adını ve demo e-postalarını Fare'nin Evi olarak günceller.
 4. `update_v7.sql`: 20 masalık Moka Pot krokisini, ön siparişli check-in ve hesap isteme sütunlarını ekler (mevcut kurulumda güncel kod için zorunludur; basılı QR kodlarını yeniden yazdırın).
 5. `update_v8.sql`: yenilenen krokiye göre 8 masanın yerini, adını ve açıklamasını, ürün adlarında da marka yazımını günceller.
+6. `update_v10.sql`: bar taburesi masalarını (O1, O6) kaldırır, geçmiş sipariş ve rezervasyonlarını O3 ve O7'ye taşır (Kazanç Defteri bozulmaz); O3, O8, K1 ve K2'yi 6 kişilik yapar. Kroki artık 18 masadır.
 
 Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu dosyalara gerek yoktur.
 
@@ -197,6 +198,7 @@ cafe-projesi/
 ├── update_v7.sql          Moka Pot krokisi ve check-in güncellemesi
 ├── update_v8.sql          Yenilenen krokiye göre masa yerleri
 ├── update_v9.sql          Masa açıklamalarında "Barista" yerine "Fare"
+├── update_v10.sql         Bar taburelerini kaldırır, büyük masaları 6 kişilik yapar
 ├── seed_kazanc_demo.sql   Kazanç Defteri için örnek geçmiş satışlar (isteğe bağlı)
 ├── CLAUDE.md              Tasarım kuralları
 ├── admin/                 İşletme paneli, Kazanç Defteri ve QR yazdırma sayfası
