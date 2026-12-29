@@ -249,6 +249,7 @@ jQuery(function ($) {
           '<td><button type="button" class="switch" role="switch" aria-checked="' + !!m.is_available + '" data-toggle="is_available" aria-label="' + esc(m.name) + ' stokta"></button></td>' +
           '<td class="acts"><button type="button" data-edit>Düzenle</button><button type="button" class="is-danger" data-del>Sil</button></td></tr>';
       }).join(''));
+      paintUndo(res.undo);
     }).fail(fail);
   }
   function editItem(m) {
@@ -283,6 +284,89 @@ jQuery(function ($) {
       A.toast(res.message);
       loadMenu();
     }).fail(function (err) { $('#itemError').text(err.message).prop('hidden', false); });
+  });
+
+  /* ---- Toplu fiyat güncelleme ------------------------------------------------ */
+  var bulkDialog = document.getElementById('bulkDialog'), bulkForm = document.getElementById('bulkForm');
+  var STEP = { none: 1, integer: 100, five: 500 }, PREVIEW_ROWS = 5;
+
+  function paintUndo(undo) {
+    $('#bulkUndo').prop('hidden', !undo);
+    if (undo) { $('#bulkUndoText').text('Son toplu işlem: ' + undo.summary + ', ' + undo.count + ' ürün (' + undo.time + ').'); }
+  }
+
+  /* api/admin_menu_action.php içindeki bulk_price() ile aynı tam sayı hesabı (kuruş) */
+  function bulkPrice(old, basis, step) {
+    var den = 20000 * step, num = 2 * old * (10000 + basis) + den / 2;
+    return Math.max(100, (num - num % den) / den * step);
+  }
+
+  function readBulk() {
+    var f = bulkForm.elements, up = f.mode.value === 'increase', raw = $.trim(f.percent.value).replace(',', '.'), limit = up ? 500 : 90;
+    var basis = /^\d{1,3}(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
+    var plan = { mode: f.mode.value, percent: raw, category: f.category.value, rounding: f.rounding.value, up: up, rows: [], still: 0, odd: 0 };
+    plan.scope = plan.category === 'all' ? 'Tüm ürünlere' : plan.category + ' ürünlerine';
+    plan.label = '%' + String(basis / 100).replace('.', ',') + (up ? ' zam' : ' indirim');
+    if (basis < 1 || basis > limit * 100) {
+      plan.error = raw === '' ? '' : (up ? 'Zam' : 'İndirim') + ' oranı 0,01 ile ' + limit + ' arasında olmalı, en fazla iki ondalık yazın.';
+      return plan;
+    }
+    plan.ready = true;
+    $.each(items, function (id, m) {
+      if (plan.category !== 'all' && m.category !== plan.category) { return; }
+      var was = Math.round(m.price * 100), now = bulkPrice(was, up ? basis : -basis, STEP[plan.rounding]);
+      if (now === was) { plan.still++; return; }
+      if ((now > was) !== up) { plan.odd++; }
+      plan.rows.push({ name: m.name, was: was / 100, now: now / 100 });
+    });
+    return plan;
+  }
+
+  function paintBulk() {
+    var plan = readBulk(), n = plan.rows.length, notes = [];
+    $('[data-percent]').attr('aria-pressed', function () { return String(Number(plan.percent) === $(this).data('percent')); });
+    $('#bulkError').text(plan.error || '').prop('hidden', !plan.error);
+    $('#bulkCount').text(!plan.ready ? 'Önizleme için bir yüzde yazın' : n ? n + ' ürün etkilenecek' : 'Bu seçimle fiyatı değişen ürün yok');
+    $('#bulkRows').html(plan.rows.slice(0, PREVIEW_ROWS).map(function (r) {
+      return '<li><span>' + esc(r.name) + '</span><span class="num"><s>' + A.money(r.was) + '</s> <i aria-hidden="true">→</i><span class="sr-only"> yeni fiyat </span> <b>' + A.money(r.now) + '</b></span></li>';
+    }).join(''));
+    if (n > PREVIEW_ROWS) { notes.push('ve ' + (n - PREVIEW_ROWS) + ' ürün daha.'); }
+    if (plan.still) { notes.push(plan.still + ' ürünün fiyatı yuvarlama nedeniyle aynı kalıyor.'); }
+    if (plan.odd) { notes.push('Dikkat: ' + plan.odd + ' ürünün fiyatı yuvarlama ya da 1 TL alt sınırı yüzünden ters yönde değişiyor.'); }
+    $('#bulkNote').text(notes.join(' ')).prop('hidden', !notes.length);
+    $('#bulkApply').prop('disabled', !n);
+  }
+
+  $('#bulkOpen').on('click', function () {
+    loadMenu().done(function () {
+      bulkForm.reset();
+      paintBulk();
+      bulkDialog.showModal();
+    });
+  });
+  $(bulkForm).on('input change', paintBulk).on('click', '[data-percent]', function () {
+    bulkForm.elements.percent.value = $(this).data('percent');
+    paintBulk();
+  }).on('submit', function (ev) {
+    ev.preventDefault();
+    var plan = readBulk();
+    if (!plan.rows.length) { return; }
+    confirmBox('Toplu ' + (plan.up ? 'zam' : 'indirim') + ' uygulansın mı?', plan.scope + ' ' + plan.label + ' uygulanacak, ' + plan.rows.length + ' ürün etkilenecek. Onaylıyor musunuz?', 'Uygula', function () {
+      $('#bulkApply').prop('disabled', true);
+      post('admin_menu_action.php', { action: 'bulk_price_update', mode: plan.mode, percent: plan.percent, category: plan.category, rounding: plan.rounding }).done(function (res) {
+        bulkDialog.close();
+        A.toast(res.message);
+        loadMenu();
+      }).fail(function (err) {
+        $('#bulkError').text(err.message).prop('hidden', false);
+        $('#bulkApply').prop('disabled', false);
+      });
+    });
+  });
+  $('#bulkUndoBtn').on('click', function () {
+    confirmBox('Son toplu işlem geri alınsın mı?', $('#bulkUndoText').text() + ' Bu ürünler işlemden önceki fiyatlarına döner. Aynı ürünlerde sonradan elle yaptığınız fiyat değişiklikleri de silinir.', 'Geri al', function () {
+      post('admin_menu_action.php', { action: 'bulk_price_undo' }).done(function (res) { A.toast(res.message); }).fail(fail).always(loadMenu);
+    });
   });
 
   /* ===================== 5) MESAJLAR ========================================= */

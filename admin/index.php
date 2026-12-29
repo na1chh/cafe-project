@@ -79,9 +79,10 @@ require __DIR__ . '/../includes/header.php';
 
   <!-- 4) Menü -->
   <section id="pane-menu" role="tabpanel" aria-labelledby="tab-menu" hidden>
-    <div class="panel table-scroll">
-      <div class="panel__bar"><h2>Menü</h2><button type="button" class="btn btn--small" id="newItem">Yeni ürün ekle</button></div>
-      <table class="data"><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Fare'nin Tavsiyesi</th><th>Stok</th><th></th></tr></thead><tbody id="menuRows"></tbody></table>
+    <div class="panel panel--menu">
+      <div class="panel__bar"><h2>Menü</h2><div class="panel__acts"><button type="button" class="btn btn--small btn--ghost" id="bulkOpen">Toplu Fiyat Güncelleme</button><button type="button" class="btn btn--small" id="newItem">Yeni ürün ekle</button></div></div>
+      <div class="notice bulk-undo" id="bulkUndo" hidden><p id="bulkUndoText"></p><button type="button" class="btn btn--small btn--ghost" id="bulkUndoBtn">Son Toplu İşlemi Geri Al</button></div>
+      <div class="table-scroll"><table class="data"><thead><tr><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Fare'nin Tavsiyesi</th><th>Stok</th><th></th></tr></thead><tbody id="menuRows"></tbody></table></div>
     </div>
   </section>
 
@@ -114,6 +115,34 @@ require __DIR__ . '/../includes/header.php';
       <p class="notice notice--error full" id="itemError" role="alert" hidden></p>
     </div>
     <footer class="dialog__foot"><button type="button" class="btn btn--ghost" data-dismiss>Vazgeç</button><button type="submit" class="btn">Kaydet</button></footer>
+  </form>
+</dialog>
+
+<dialog class="dialog dialog--wide" id="bulkDialog" aria-labelledby="bulkTitle">
+  <form id="bulkForm" novalidate>
+    <header class="dialog__head"><h2 id="bulkTitle">Toplu Fiyat Güncelleme</h2><button type="button" class="icon-btn" data-dismiss aria-label="Kapat">×</button></header>
+    <div class="dialog__body form-2">
+      <fieldset class="bulk-set"><legend>İşlem türü</legend>
+        <div class="hold__opts bulk-mode">
+          <label><input type="radio" name="mode" value="increase" checked><span>Zam (+)</span></label>
+          <label><input type="radio" name="mode" value="decrease"><span>İndirim (−)</span></label>
+        </div>
+      </fieldset>
+      <div class="bulk-set">
+        <label class="field"><span>Yüzde (%)</span><input name="percent" inputmode="decimal" maxlength="6" placeholder="12,5" autocomplete="off" aria-describedby="bulkError"></label>
+        <div class="chips" role="group" aria-label="Hızlı yüzde seçimi"><?php foreach ([10, 20, 30] as $p): ?><button type="button" class="chip" data-percent="<?= $p ?>" aria-pressed="false">%<?= $p ?></button><?php endforeach; ?></div>
+      </div>
+      <label class="field"><span>Kapsam</span><select name="category"><option value="all">Tüm Ürünler</option><?php foreach (MENU_CATEGORIES as $c): ?><option><?= e($c) ?></option><?php endforeach; ?></select></label>
+      <label class="field"><span>Yuvarlama</span><select name="rounding"><option value="integer">Tam TL'ye yuvarla (önerilen)</option><option value="none">Kuruşlu (2 ondalık)</option><option value="five">5 TL katına yuvarla</option></select></label>
+      <p class="notice notice--error full" id="bulkError" role="alert" hidden></p>
+      <section class="bulk-preview full" aria-labelledby="bulkCount">
+        <h3 id="bulkCount" aria-live="polite"></h3>
+        <ul id="bulkRows"></ul>
+        <p class="empty" id="bulkNote" hidden></p>
+      </section>
+      <p class="empty full">Yalnızca menüdeki satış fiyatı değişir. Verilmiş siparişler ve Kazanç Defteri olduğu gibi kalır.</p>
+    </div>
+    <footer class="dialog__foot"><button type="button" class="btn btn--ghost" data-dismiss>Vazgeç</button><button type="submit" class="btn" id="bulkApply" disabled>Uygula</button></footer>
   </form>
 </dialog>
 

@@ -1867,3 +1867,19 @@ h1, h2 { font-weight: 700; letter-spacing: -.01em; line-height: 1.12; }
 .motion-off .report-pin { transition: none; }
 .has-drawer .report-pin { display: none; }
 @media print { .report-pin { display: none; } }
+
+/* === TOPLU FIYAT GUNCELLEME (admin/index.php, Kahve menusu) === */
+.panel--menu { grid-template-columns: minmax(0, 1fr); }
+.panel__acts { display: flex; flex-wrap: wrap; gap: .6rem; }
+.bulk-undo { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
+.bulk-set { display: grid; gap: .6rem; align-content: start; margin: 0; padding: 0; border: 0; min-width: 0; }
+.bulk-set legend { padding: 0; margin-bottom: .3rem; font-size: .84rem; font-weight: 600; }
+.bulk-mode { grid-template-columns: 1fr 1fr; }
+.bulk-preview { display: grid; gap: .6rem; padding: 1rem 1.2rem; border: 1px solid var(--warm); border-radius: 24px; background: var(--paper); }
+.bulk-preview h3 { font-size: 1.15rem; }
+.bulk-preview ul { list-style: none; margin: 0; padding: 0; display: grid; }
+.bulk-preview li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--warm-strong); }
+.bulk-preview li:last-child { border-bottom: 0; }
+.bulk-preview s { color: var(--espresso-soft); font-weight: 500; }
+.bulk-preview i { font-style: normal; color: var(--sage); }
+.bulk-preview b { color: var(--terra); }

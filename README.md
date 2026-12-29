@@ -141,7 +141,7 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 | **Masa siparişleri** | Siparişi hazırlanıyor ve servis edildi aşamalarına ilerletin. Hesap kapatılınca masa yeniden müsait olur ve üyelere damga işlenir. |
 | **Canlı salon** | Krokiden bir masa seçip durumunu değiştirin. Masanın QR kodu da burada görünür. Yeni masa ekleyebilirsiniz. |
 | **Rezervasyonlar** | Yoldaki, bugünkü ve geçmiş kayıtları görün, geleni işaretleyin ya da iptal edin. |
-| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Fare'nin Tavsiyesi işaretini açıp kapatın. |
+| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Fare'nin Tavsiyesi işaretini açıp kapatın. **Toplu Fiyat Güncelleme** ile tüm ürünlere ya da bir kategoriye yüzdelik zam veya indirim yapın; son işlem, çıkış yapana kadar geri alınabilir. Eski siparişler ve Kazanç Defteri değişmez. |
 | **Müşteri mesajları** | Mesajları okuyun, kendiniz yazarak ya da hazır yanıtlarla cevaplayın. |
 | **Kazanç Defteri** | Ayrı sayfada günlük, haftalık, aylık ve yıllık ciroyu grafikle izleyin, en çok kazandıran ürünleri görün, dökümü CSV (Excel) olarak indirin. |
 

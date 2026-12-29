@@ -266,5 +266,30 @@ $five=0;for($i=0;$i<10;$i++){$reset();$X=new C;$X->tok('menu.php');$Y=new C;$Y->
  $c=$par([[$X,'change_order',['action'=>'move','order_id'=>$x,'table_id'=>15]],[$Y,'change_order',['action'=>'move','order_id'=>$y,'table_id'=>15]]]);sort($c);if($c!=[200,409]||(int)$v("select count(*) from table_orders where table_id=15 and status<>'closed'")!=1)$five++;}
 ok('aynı masaya yarış: biri kazanır',$five===0,$five);
 $reset();
+// toplu fiyat guncelleme ve geri alma
+$ad=new C;$ad->login('admin@fareninevi.com');$BP=fn($c,$d=[])=>$c->P('admin_menu_action',$d+['action'=>'bulk_price_update','mode'=>'increase','percent'=>'10']);$UN=fn($c)=>$c->P('admin_menu_action',['action'=>'bulk_price_undo']);
+$prices=fn()=>$pdo->query('select id,price from menu_items order by id')->fetchAll(PDO::FETCH_KEY_PAIR);
+$ledger=fn()=>json_encode($pdo->query("select (select sum(total_amount) from table_orders) a,(select sum(quantity*unit_price) from table_order_items) b,(select sum(quantity*unit_price) from reservation_orders) c,(select sum(price*0) from menu_items) d")->fetch(PDO::FETCH_ASSOC));
+$p0=$prices();$l0=$ledger();
+$gx=new C;$gx->tok('menu.php');ok('toplu fiyat misafire kapalı',$BP($gx)['s']==401&&$UN($gx)['s']==401);ok('toplu fiyat müşteriye kapalı',$BP($q)['s']==403&&$UN($q)['s']==403);
+$nc=$ad->csrf;$ad->csrf='yanlis';ok('toplu fiyat CSRF ister',$BP($ad)['s']==403);$ad->csrf=$nc;
+foreach(['oran yok'=>['percent'=>''],'oran 0'=>['percent'=>'0'],'eksi oran'=>['percent'=>'-10'],'zam 500 üstü'=>['percent'=>'500.01'],'indirim 90 üstü'=>['mode'=>'decrease','percent'=>'90.01'],'üç ondalık'=>['percent'=>'1.234'],'metin oran'=>['percent'=>'1e2'],'mod'=>['mode'=>'x'],'kategori'=>['category'=>'Yok'],'yuvarlama'=>['rounding'=>'x']] as $k=>$d)ok("toplu fiyat red: $k",$BP($ad,$d)['s']==422);
+ok('redler fiyatı değiştirmez',$prices()==$p0);ok('yedek yokken geri alma red',$UN($ad)['s']==409);
+$r=$BP($ad,['percent'=>'12,5']);$p1=$prices();ok('%12,5 zam tam TL',$r['s']==200&&$r['j']['updated']==count($p0)&&!array_filter(array_keys($p0),fn($i)=>(float)$p1[$i]!=floor($p0[$i]*1.125+0.5)),$r['b']);
+ok('özet',$r['j']['message']=='Tüm ürünlere %12,5 zam uygulandı, '.count($p0).' ürünün fiyatı güncellendi.',$r['b']);ok('siparişler ve defter aynı',$ledger()==$l0);
+ok('listede geri alma bilgisi',$ad->P('admin_menu_action',['action'=>'list'])['j']['undo']['count']==count($p0));
+ok('başka oturum geri alamaz',(function()use($UN){$o=new C;$o->login('admin@fareninevi.com');return $UN($o)['s']==409;})());
+$r=$UN($ad);ok('geri alma birebir',$r['s']==200&&$prices()===$p0,$r['b']);ok('ikinci geri alma red',$UN($ad)['s']==409);
+$cat='Demleme & Soğuk Kahve';$in=$pdo->query('select id from menu_items where category='.$pdo->quote($cat))->fetchAll(PDO::FETCH_COLUMN);
+$r=$BP($ad,['mode'=>'decrease','percent'=>'7.77','category'=>$cat,'rounding'=>'none']);$p2=$prices();ok('kategori indirimi kuruşlu',$r['s']==200&&$r['j']['updated']==count($in)&&!array_filter(array_keys($p0),fn($i)=>in_array($i,$in)?abs($p2[$i]-round($p0[$i]*0.9223,2))>0.0051:$p2[$i]!==$p0[$i]),$r['b']);$UN($ad);
+$BP($ad,['percent'=>'13','rounding'=>'five']);ok('5 TL katı',!array_filter($prices(),fn($x)=>fmod((float)$x,5)!=0.0)&&$prices()!=$p0);$UN($ad);
+$r=$BP($ad,['percent'=>'0.01']);ok('değişmeyen işlem red',$r['s']==422&&$prices()===$p0,$r['b']);
+$pdo->exec('update menu_items set price=1.20 where id=1');$BP($ad,['mode'=>'decrease','percent'=>'90','rounding'=>'none']);ok('en az 1 TL',min(array_map('floatval',$prices()))==1.0);$UN($ad);ok('kuruşlu fiyat geri gelir',$prices()[1]=='1.20');
+$pdo->exec('update menu_items set price=999999 where id=18');$pp=$prices();$r=$BP($ad);ok('üst sınır aşılırsa hiçbiri değişmez',$r['s']==422&&$prices()===$pp,$r['b']);
+$pdo->exec("update menu_items set price={$p0[1]} where id=1");$pdo->exec("update menu_items set price={$p0[18]} where id=18");
+$pdo->exec("create trigger tt_fiyat before update on menu_items for each row begin if new.id=9 then signal sqlstate '45000' set message_text='test'; end if; end");$r=$BP($ad);$pdo->exec('drop trigger tt_fiyat');ok('yarıda hata: tümü geri sarılır',$r['s']==500&&$prices()===$p0&&$UN($ad)['s']==409,$r['b']);
+ok('zamdan sonra yeni sipariş yeni fiyattan',(function()use($BP,$UN,$ad,$v,$prices,$p0){$BP($ad,['percent'=>'20']);$c=new C;$c->tok('menu.php');$r=$c->P('create_table_order',['table_id'=>2,'customer_name'=>'Yeni','items'=>'{"1":1}']);$n=(float)$prices()[1];$UN($ad);return $r['s']==200&&$r['j']['total']==$n&&$n>$p0[1]&&(float)$v('select total_amount from table_orders where id='.(int)$r['j']['order_id'])==$n;})());
+$pg=$ad->req('GET','admin/index.php')['b'];ok('panelde toplu fiyat formu',$clean($pg)&&strpos($pg,'id="bulkDialog"')!==false&&strpos($pg,'id="bulkUndoBtn"')!==false);
+$reset();
 echo "$n test, $bad hata".PHP_EOL;
 exit($bad ? 1 : 0);
