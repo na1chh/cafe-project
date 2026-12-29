@@ -255,7 +255,15 @@ $nav_link     = static function (array $pages, string $path, string $label, stri
         <?php if ($nav_user === null): ?>
           <?= $nav_link(['login', 'register'], 'login.php', 'Giriş') ?>
         <?php else: ?>
-          <?= $nav_link(['panel', 'admin'], $nav_user['role'] === 'admin' ? 'admin/index.php' : 'musteri_paneli.php', 'Panel', $nav_unread ? ' <b class="dot" aria-label="' . $nav_unread . ' okunmamış mesaj">' . $nav_unread . '</b>' : '') ?>
+          <?php
+          /* Yönetici "Yönetici", müşteri yalnız ilk adını görür (tam ad title'da). Ad users tablosundan her istekte taze okunur (current_user). */
+          $nav_full  = trim((string) $nav_user['full_name']);
+          $nav_first = preg_split('/\s+/u', $nav_full, -1, PREG_SPLIT_NO_EMPTY)[0] ?? 'Hesabım';
+          $nav_name  = $nav_user['role'] === 'admin' ? 'Yönetici' : $nav_first;
+          $nav_title = $nav_user['role'] === 'admin' ? 'Yönetici' : ($nav_full !== '' ? $nav_full : $nav_first);
+          $nav_badge = $nav_unread ? ' <b class="dot" aria-label="' . $nav_unread . ' okunmamış mesaj">' . $nav_unread . '</b>' : '';
+          ?>
+          <a class="nav-account" href="<?= e(base_url($nav_user['role'] === 'admin' ? 'admin/index.php' : 'musteri_paneli.php')) ?>"<?= in_array($active_page, ['panel', 'admin'], true) ? ' aria-current="page"' : '' ?> title="<?= e($nav_title) ?>"><span class="nav-account__name"><?= e($nav_name) ?></span><?= $nav_badge ?></a>
         <?php endif; ?>
         <?php if ($nav_orders): ?>
           <a class="nav-order" href="<?= e(base_url('siparis_durum.php?order=' . $nav_orders[0]['id'])) ?>"><i></i>Masa <?= e($nav_orders[0]['table_code']) ?> siparişi</a>

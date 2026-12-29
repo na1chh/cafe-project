@@ -54,12 +54,12 @@ Windows ve [XAMPP](https://www.apachefriends.org/tr/index.html) (PHP 8 ya da üs
 
 2. **Klasörü yerine koyun.** Klasör `C:\xampp\htdocs\cafe-projesi` konumunda olmalı. `index.php` doğrudan bu klasörün içinde durmalı.
 3. **Sunucuyu başlatın.** XAMPP Control Panel'de **Apache** ve **MySQL** için **Start** düğmesine basın.
-4. **Veritabanını yükleyin.** http://localhost/phpmyadmin adresini açın, **İçe Aktar** sekmesinden `database.sql` dosyasını seçip işlemi başlatın. `atelier_cafe_db` veritabanı kendiliğinden oluşur.
+4. **Veritabanını yükleyin.** http://localhost/phpmyadmin adresini açın, `atelier_cafe_db` adında (`utf8mb4_turkish_ci`) boş bir veritabanı oluşturup seçin, **İçe Aktar** sekmesinden `database.sql` dosyasını yükleyin.
 5. **Siteyi açın:** http://localhost/cafe-projesi/
 
 XAMPP'ın varsayılan MySQL ayarlarında (kullanıcı `root`, şifre boş) başka bir ayar gerekmez. Gif dosyaları yüzünden proje yaklaşık 75 MB'tır; indirme biraz sürebilir.
 
-> **Dikkat:** `database.sql` yeniden içe aktarılırsa tüm tablolar silinir ve örnek verilere döner.
+> **Dikkat:** `database.sql` yeniden içe aktarılırsa tüm tablolar silinir ve dosyadaki döküme döner. Döküm ciro demo verisini de içerir; üstüne `seed_kazanc_demo.sql` çalıştırmayın. Testlerin göreli tarihli örnek verisi `tests/ornek_veri.sql` dosyasıdır.
 
 ## Eski kurulumu güncelleme
 
@@ -71,6 +71,7 @@ Veritabanınızdaki kayıtları silmeden yeni sürüme geçmek için önce bir y
 4. `update_v7.sql`: 20 masalık Moka Pot krokisini, ön siparişli check-in ve hesap isteme sütunlarını ekler (mevcut kurulumda güncel kod için zorunludur; basılı QR kodlarını yeniden yazdırın).
 5. `update_v8.sql`: yenilenen krokiye göre 8 masanın yerini, adını ve açıklamasını, ürün adlarında da marka yazımını günceller.
 6. `update_v10.sql`: bar taburesi masalarını (O1, O6) kaldırır, geçmiş sipariş ve rezervasyonlarını O3 ve O7'ye taşır (Kazanç Defteri bozulmaz); O3, O8, K1 ve K2'yi 6 kişilik yapar. Kroki artık 18 masadır.
+7. `update_v11.sql`: P5 ve P6'yı tek 6 kişilik "Koltuk Köşesi" masasında (P5) birleştirir; P6 kayıtları P5'e taşınır. Kroki 17 masa olur.
 
 Menüden kaldırılan ürünlere ait eski sipariş satırları silinir. Sıfırdan kurulumda bu dosyalara gerek yoktur.
 
@@ -144,7 +145,7 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 | **Müşteri mesajları** | Mesajları okuyun, kendiniz yazarak ya da hazır yanıtlarla cevaplayın. |
 | **Kazanç Defteri** | Ayrı sayfada günlük, haftalık, aylık ve yıllık ciroyu grafikle izleyin, en çok kazandıran ürünleri görün, dökümü CSV (Excel) olarak indirin. |
 
-**Kazanç nasıl sayılır:** yalnızca hesabı kapatılmış adisyonlar cirodur; açık olanlar "Masalarda bekleyen açık tutar" olarak ayrı gösterilir. Tarih olarak siparişin verildiği an kullanılır. Grafikler Chart.js'i internetten yükler. Örnek geçmiş satış görmek için `seed_kazanc_demo.sql` dosyasını phpMyAdmin'de `atelier_cafe_db` seçiliyken çalıştırın; silme komutu dosyanın başındadır.
+**Kazanç nasıl sayılır:** yalnızca hesabı kapatılmış adisyonlar cirodur; açık olanlar "Masalarda bekleyen açık tutar" olarak ayrı gösterilir. Tarih olarak siparişin verildiği an kullanılır. Grafikler Chart.js'i internetten yükler. `database.sql` dökümü geçmiş satışları zaten içerir; boş bir defterde örnek satış görmek için `seed_kazanc_demo.sql` dosyasını phpMyAdmin'de `atelier_cafe_db` seçiliyken çalıştırın; silme komutu dosyanın başındadır.
 
 **QR kodlarını yazdırmak için:** **Canlı salon** sekmesinde tüm masaların QR kodlarını yazdırma bağlantısını açın ve **Yazdır** düğmesine basın. Kodlar, sayfayı hangi adresten açtıysanız o adrese yönlendirir. `localhost` ile üretilen kodlar telefonda açılmaz.
 
@@ -192,13 +193,14 @@ cafe-projesi/
 ├── checkin.php, masa_sec.php   Eski adresler, qr_checkin.php'ye yönlenir
 ├── musteri_paneli.php     Müşteri paneli
 ├── login.php, register.php, logout.php
-├── database.sql           Tablolar ve örnek veriler
+├── database.sql           Yerel veritabanının birebir dökümü (hosting'e içe aktarılır)
 ├── update_menu.sql        Eski veritabanını yeni menüye taşır
 ├── update_v5.sql          Masa konumları ve metin güncellemesi
 ├── update_v7.sql          Moka Pot krokisi ve check-in güncellemesi
 ├── update_v8.sql          Yenilenen krokiye göre masa yerleri
 ├── update_v9.sql          Masa açıklamalarında "Barista" yerine "Fare"
 ├── update_v10.sql         Bar taburelerini kaldırır, büyük masaları 6 kişilik yapar
+├── update_v11.sql         P5 ve P6'yı tek 6 kişilik masada birleştirir
 ├── seed_kazanc_demo.sql   Kazanç Defteri için örnek geçmiş satışlar (isteğe bağlı)
 ├── CLAUDE.md              Tasarım kuralları
 ├── admin/                 İşletme paneli, Kazanç Defteri ve QR yazdırma sayfası
@@ -227,7 +229,7 @@ Rezervasyon sürelerini değiştirirseniz sayfalardaki "30 dakika" yazan metinle
 ## Siteyi yayına alma
 
 1. Hosting panelinizden boş bir veritabanı ve kullanıcı oluşturun.
-2. `database.sql` içindeki `CREATE DATABASE` ve `USE` satırlarının başına `-- ` koyun. Ardından dosyayı phpMyAdmin'den bu veritabanına yükleyin.
+2. phpMyAdmin'de bu veritabanını seçip `database.sql` dosyasını içe aktarın (dosyada `CREATE DATABASE` / `USE` satırı yoktur).
 3. Dosyaları hosting'in web klasörüne (genellikle `public_html`) yükleyin. `.git` klasörünü ve `.sql` dosyalarını yüklemeyin.
 4. Sunucudaki `config/db.php` dosyasında `DB_CANLI` bölümünü kendi bilgilerinizle doldurun.
 5. Demo hesapları güvene alın:

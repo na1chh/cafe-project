@@ -17,17 +17,17 @@ $clean=fn($b)=>!preg_match('/(<b>)?(Warning|Notice|Fatal error|Deprecated)(<\/b>
 $T=date('Y-m-d',strtotime('+1 day'));$T2=date('Y-m-d',strtotime('+2 day'));
 $pdo=new PDO('mysql:host=127.0.0.1;dbname=atelier_cafe_db;charset=utf8mb4','root','');
 $v=fn($q)=>$pdo->query($q)->fetchColumn();
-$st=fn($id)=>$v("select status from cafe_tables where id=$id");$R=fn($c,$o=[])=>$c->P("create_reservation",$o+["table_id"=>6,"minutes"=>20,"guests"=>2,"note"=>"","items"=>"{}"]);$rs=fn($id)=>$v("select status from reservations where id=$id");$old=fn($id)=>$pdo->exec("update reservations set expires_at=now()-interval 1 minute where id=$id");
+$st=fn($id)=>$v("select status from cafe_tables where id=$id");$R=fn($c,$o=[])=>$c->P("create_reservation",$o+["table_id"=>1,"minutes"=>20,"guests"=>2,"note"=>"","items"=>"{}"]);$rs=fn($id)=>$v("select status from reservations where id=$id");$old=fn($id)=>$pdo->exec("update reservations set expires_at=now()-interval 1 minute where id=$id");
 $g=new C;
 foreach(['index.php','kroki.php','qr_checkin.php','qr_checkin.php?table=P5','menu.php','siparis_durum.php','login.php','register.php'] as $p){$r=$g->req('GET',$p);ok("misafir $p",$r['s']==200&&$clean($r['b'])&&strpos($r['b'],'</html>')&&!preg_match('/src="https?:\/\/(?!code\.jquery)/',$r['b']),$r['s']);}
-ok('18 masa',substr_count($g->req('GET','kroki.php')['b'],'class="tbl tbl--badge"')==18);ok('yeni kroki görseli',strpos($g->req('GET','kroki.php')['b'],'yenikroki.')!==false&&substr_count($g->req('GET','kroki.php')['b'],'data-zone=')==4);
+ok('17 masa',substr_count($g->req('GET','kroki.php')['b'],'class="tbl tbl--badge"')==17);ok('yeni kroki görseli',strpos($g->req('GET','kroki.php')['b'],'yenikroki.')!==false&&substr_count($g->req('GET','kroki.php')['b'],'data-zone=')==4);
 ok('geçersiz masa yönlenir',strpos($g->req('GET','menu.php',['mode'=>'dine_in','table_id'=>999])['r'],'qr_checkin.php')!==false);
 ok('rezervasyon girişe yönlenir',strpos($g->req('GET','rezervasyon.php',['table_id'=>5,'guests'=>2])['r'],'login.php?redirect=rezervasyon')!==false);
 ok('rezervasyon bozuk parametre',strpos($g->req('GET','rezervasyon.php',['table_id'=>999])['r'],'kroki.php')!==false);
 ok('eski QR yenisine gider',strpos($g->req('GET','checkin.php',['table_id'=>5])['r'],'qr_checkin.php?table_id=5')!==false&&strpos($g->req('GET','masa_sec.php')['r'],'qr_checkin.php')!==false);ok('QR okutmadan masa menüsü yok',strpos($g->req('GET','menu.php',['mode'=>'dine_in','table_id'=>5])['r'],'qr_checkin.php')!==false);ok('qr sayfası korumalı',strpos($g->req('GET','admin/qr.php')['r'],'login.php')!==false);ok('panel girişe',strpos($g->req('GET','musteri_paneli.php')['r'],'login.php')!==false);ok('admin girişe',strpos($g->req('GET','admin/index.php')['r'],'/cafe-projesi/login.php')!==false);
 // doluluk
 $av=$g->req('GET','api/get_availability.php');$by=array_column($av['j']['tables'],null,'code');
-ok('3 durum',$by['P3']['status']=='reserved'&&$by['P3']['minutes']>=24&&$by['P3']['minutes']<=25&&$by['P7']['status']=='occupied'&&$by['P5']['status']=='available'&&$av['j']['counts']['available']==15,$av['b']);
+ok('3 durum',$by['P3']['status']=='reserved'&&$by['P3']['minutes']>=24&&$by['P3']['minutes']<=25&&$by['P7']['status']=='occupied'&&$by['P5']['status']=='available'&&$av['j']['counts']['available']==14,$av['b']);
 ok('kimlik sızmıyor',strpos($av['b'],'Kaan')===false&&strpos($av['b'],'user')===false&&!$by['P3']['mine']);
 ok('check-in ekranı durumu değiştirmez',$st(5)=='available');
 // QR kurallari
@@ -63,34 +63,34 @@ ok('kahvesiz hediye',$z->P('create_table_order',['table_id'=>7,'items'=>'{"11":1
 $r=$z->P('create_table_order',['table_id'=>7,'items'=>'{"1":2,"5":1}','use_free_coffee'=>1]);ok('hediye 6→0, toplam 310',$r['j']['total']==310&&$v('select stamps from users where id=2')==0,$r['b']);
 ok('damgasız hediye',$z->P('create_table_order',['table_id'=>7,'items'=>'{"1":1}','use_free_coffee'=>1])['s']==422);
 // masa ayırtma (id 6 = S2, 2 kişilik; id 10 = S6)
-ok('misafir ayırtamaz',$R($g)['s']==401);foreach([35,0,-5,60,'abc'] as $m)ok("süre $m red",$R($z,['minutes'=>$m])['s']==422);ok('kapasite',$R($z,['guests'=>3])['s']==422);ok('kişi 0',$R($z,['guests'=>0])['s']==422);ok('csrf ayırtma',$z->req('POST','api/create_reservation.php',['table_id'=>6,'minutes'=>20,'guests'=>2],false)['s']==403);
+ok('misafir ayırtamaz',$R($g)['s']==401);foreach([35,0,-5,60,'abc'] as $m)ok("süre $m red",$R($z,['minutes'=>$m])['s']==422);ok('kapasite',$R($z,['guests'=>3])['s']==422);ok('kişi 0',$R($z,['guests'=>0])['s']==422);ok('csrf ayırtma',$z->req('POST','api/create_reservation.php',['table_id'=>1,'minutes'=>20,'guests'=>2],false)['s']==403);
 ok('dolu masa',$R($z,['table_id'=>17])['s']==409);ok('rezerve masa',$R($z,['table_id'=>3])['s']==409);
-$b=$z->req('GET','rezervasyon.php',['table_id'=>6,'guests'=>2]);ok('onay sayfası',$b['s']==200&&$clean($b['b'])&&strpos($b['b'],'id="resForm"'));
-$r=$R($z,['note'=>'<b>x</b>','items'=>'{"5":1}','minutes'=>30]);$rid=$r['j']['reservation_id']??0;ok('ayırtma',$r['s']==200&&$st(6)=='reserved'&&$rs($rid)=='reserved',$r['b']);
+$b=$z->req('GET','rezervasyon.php',['table_id'=>1,'guests'=>2]);ok('onay sayfası',$b['s']==200&&$clean($b['b'])&&strpos($b['b'],'id="resForm"'));
+$r=$R($z,['note'=>'<b>x</b>','items'=>'{"5":1}','minutes'=>30]);$rid=$r['j']['reservation_id']??0;ok('ayırtma',$r['s']==200&&$st(1)=='reserved'&&$rs($rid)=='reserved',$r['b']);
 ok('bitiş = şimdi+30',abs($v("select timestampdiff(second,now(),expires_at) from reservations where id=$rid")-1800)<5);
 ok('ikinci aktif red',$R($z,['table_id'=>10])['s']==409&&$st(10)=='available');
-$by=array_column($z->req('GET','api/get_availability.php')['j']['tables'],null,'code');ok('kendi masası işaretli',$by['P6']['mine']===true&&$by['P6']['minutes']==30);
+$by=array_column($z->req('GET','api/get_availability.php')['j']['tables'],null,'code');ok('kendi masası işaretli',$by['P1']['mine']===true&&$by['P1']['minutes']==30);
 $b=$z->req('GET','rezervasyon.php',['table_id'=>10]);ok('aktifken onay sayfası uyarır',strpos($b['b'],'zaten var')&&!strpos($b['b'],'id="resForm"'));
 $b=$z->req('GET','musteri_paneli.php')['b'];ok('panel xss',strpos($b,'<b>x</b>')===false&&$clean($b)&&strpos($b,'holdCard'));
 $k=new C;$k->login('kaan@fareninevi.com');ok('başkasınınki iptal edilemez',$k->P('cancel_reservation',['reservation_id'=>$rid])['s']==404);
-ok('başkasının masasına check-in red',$k->P('check_in',['table_id'=>6])['s']==409&&$st(6)=='reserved');ok('misafir check-in red',$g->P('check_in',['table_id'=>6])['s']==409);
-$r=$k->P('create_table_order',['table_id'=>6,'items'=>'{"1":1}']);ok('başkasının masasından sipariş red',$r['s']==409&&$v("select count(*) from table_orders where table_id=6 and status<>'closed'")==0,$r['b']);
-ok('erken iptal',$z->P('cancel_reservation',['reservation_id'=>$rid])['s']==200&&$st(6)=='available'&&$v("select is_late_cancel from reservations where id=$rid")==0);ok('ikinci iptal',$z->P('cancel_reservation',['reservation_id'=>$rid])['s']==409);
+ok('başkasının masasına check-in red',$k->P('check_in',['table_id'=>1])['s']==409&&$st(1)=='reserved');ok('misafir check-in red',$g->P('check_in',['table_id'=>1])['s']==409);
+$r=$k->P('create_table_order',['table_id'=>1,'items'=>'{"1":1}']);ok('başkasının masasından sipariş red',$r['s']==409&&$v("select count(*) from table_orders where table_id=1 and status<>'closed'")==0,$r['b']);
+ok('erken iptal',$z->P('cancel_reservation',['reservation_id'=>$rid])['s']==200&&$st(1)=='available'&&$v("select is_late_cancel from reservations where id=$rid")==0);ok('ikinci iptal',$z->P('cancel_reservation',['reservation_id'=>$rid])['s']==409);
 // kaan: canlı rezervasyonu P3 -> süre dolar
 $old(4);$by=array_column($g->req('GET','api/get_availability.php')['j']['tables'],null,'code');ok('süre dolunca masa açılır',$by['P3']['status']=='available'&&$rs(4)=='expired');
-$r=$R($k,['table_id'=>6]);$q1=$r['j']['reservation_id']??0;ok('1 gelmeme sonrası ayırtabilir',$r['s']==200,$r['b']);
+$r=$R($k,['table_id'=>1]);$q1=$r['j']['reservation_id']??0;ok('1 gelmeme sonrası ayırtabilir',$r['s']==200,$r['b']);
 $old($q1);$pdo->exec("update reservations set created_at=now()-interval 40 minute where id=$q1");
-$r=$R($k);ok('2 gelmeme → engel (aynı istekte expire)',$r['s']==429&&$rs($q1)=='expired'&&$st(6)=='available',$r['b']);
+$r=$R($k);ok('2 gelmeme → engel (aynı istekte expire)',$r['s']==429&&$rs($q1)=='expired'&&$st(1)=='available',$r['b']);
 ok('kalan dakika 80',$r['j']['wait_minutes']==80&&strpos($r['j']['message'],'Lütfen 80 dakika sonra tekrar deneyin')!==false&&strpos($r['j']['message'],'2 kez rezervasyon yapıp gelmediğiniz')!==false,$r['b']);
-ok('canlı durumda engel',$k->req('GET','api/get_availability.php')['j']['blocked']==80);ok('onay sayfası engel',!strpos($k->req('GET','rezervasyon.php',['table_id'=>6])['b'],'id="resForm"'));ok('panel engel',strpos($k->req('GET','musteri_paneli.php')['b'],'80 dakika sonra'));
+ok('canlı durumda engel',$k->req('GET','api/get_availability.php')['j']['blocked']==80);ok('onay sayfası engel',!strpos($k->req('GET','rezervasyon.php',['table_id'=>1])['b'],'id="resForm"'));ok('panel engel',strpos($k->req('GET','musteri_paneli.php')['b'],'80 dakika sonra'));
 $pdo->exec("update reservations set created_at=now()-interval 121 minute where id=$q1");$r=$R($k);$q2=$r['j']['reservation_id']??0;ok('2 saat geçince açılır',$r['s']==200,$r['b']);
 $pdo->exec("update reservations set created_at=now()-interval 11 minute where id=$q2");ok('geç iptal işaretlenir',$k->P('cancel_reservation',['reservation_id'=>$q2])['s']==200&&$v("select is_late_cancel from reservations where id=$q2")==1);
 $r=$R($k);ok('geç iptal + gelmeme → engel',$r['s']==429,$r['b']);
 ok('engelliyken oturabilir',$k->P('check_in',['table_id'=>10])['s']==200&&$st(10)=='occupied');ok('dolu masaya katılma',$x->tok('menu.php')&&($x->P('check_in',['table_id'=>10])['j']['confirm']??'')=='join'&&$x->P('check_in',['table_id'=>10,'join'=>1])['s']==200);
 // check-in
-$r=$R($z,['table_id'=>6]);$r1=$r['j']['reservation_id'];$c=$z->P('check_in',['table_id'=>6]);ok('check-in seated',$c['s']==200&&$rs($r1)=='seated'&&$st(6)=='occupied'&&strpos($c['j']['redirect'],'table_id=6'),$c['b']);
-$old($r1);$g->req('GET','api/get_availability.php');ok('oturanda süre işlemez',$rs($r1)=='seated'&&$st(6)=='occupied');ok('oturan iptal edilemez',$z->P('cancel_reservation',['reservation_id'=>$r1])['s']==409);
-ok('menü masayı tanır',strpos($z->req('GET','menu.php')['b'],'Masa P6')!==false);ok('olmayan masa check-in',$z->P('check_in',['table_id'=>999])['s']==404);ok('check-in csrf',$z->req('POST','api/check_in.php',['table_id'=>5],false)['s']==403);
+$r=$R($z,['table_id'=>1]);$r1=$r['j']['reservation_id'];$c=$z->P('check_in',['table_id'=>1]);ok('check-in seated',$c['s']==200&&$rs($r1)=='seated'&&$st(1)=='occupied'&&strpos($c['j']['redirect'],'table_id=1'),$c['b']);
+$old($r1);$g->req('GET','api/get_availability.php');ok('oturanda süre işlemez',$rs($r1)=='seated'&&$st(1)=='occupied');ok('oturan iptal edilemez',$z->P('cancel_reservation',['reservation_id'=>$r1])['s']==409);
+ok('menü masayı tanır',strpos($z->req('GET','menu.php')['b'],'Masa P1')!==false);ok('olmayan masa check-in',$z->P('check_in',['table_id'=>999])['s']==404);ok('check-in csrf',$z->req('POST','api/check_in.php',['table_id'=>5],false)['s']==403);
 // başka masaya oturunca eski rezervasyon cezasız düşer
 $r=$R($z,['table_id'=>13]);$r2=$r['j']['reservation_id'];$mv=$z->P('check_in',['table_id'=>12]);ok('taşınma onay ister',$mv['s']==409&&($mv['j']['confirm']??'')=='move'&&$rs($r2)=='reserved'&&$st(13)=='reserved',$mv['b']);$z->P('check_in',['table_id'=>12,'move'=>1]);ok('başka masaya oturma',$st(13)=='available'&&$st(12)=='occupied'&&$rs($r2)=='cancelled'&&$v("select is_late_cancel from reservations where id=$r2")==0);
 // siparişle seated
@@ -100,7 +100,7 @@ $r=$R($z,['table_id'=>14]);$r4=$r['j']['reservation_id'];$z->qr=false;$r=$z->P('
 // mesaj
 ok('boş mesaj',$z->P('send_message',['action'=>'send','subject'=>'a','text'=>' '])['s']==422);ok('mesaj',count($z->P('send_message',['action'=>'send','subject'=>'Konu','text'=>'Merhaba'])['j']['messages'])==4);ok('müşteri başkasınınkini okuyamaz',count($k->P('send_message',['action'=>'thread','user_id'=>2])['j']['messages'])==0);ok('müşteri liste',$z->P('send_message',['action'=>'threads'])['s']==403);
 // admin
-$a=new C;$r=$a->login('admin@fareninevi.com');ok('admin giriş',strpos($r['r'],'admin/index.php')!==false);$r=$a->req('GET','admin/index.php');ok('admin sayfa',$r['s']==200&&$clean($r['b']));$r=$a->req('GET','admin/qr.php');ok('qr sayfası',$r['s']==200&&$clean($r['b'])&&substr_count($r['b'],'class="qr-card"')==18);ok('yönetici ayırtamaz',$R($a)['s']==403);
+$a=new C;$r=$a->login('admin@fareninevi.com');ok('admin giriş',strpos($r['r'],'admin/index.php')!==false);$r=$a->req('GET','admin/index.php');ok('admin sayfa',$r['s']==200&&$clean($r['b']));$r=$a->req('GET','admin/qr.php');ok('qr sayfası',$r['s']==200&&$clean($r['b'])&&substr_count($r['b'],'class="qr-card"')==17);ok('yönetici ayırtamaz',$R($a)['s']==403);
 $O=fn($d)=>$a->P('admin_order_action',$d);$A=fn($d)=>$a->P('admin_table_action',$d);$M=fn($d)=>$a->P('admin_menu_action',$d);
 $r=$O(['action'=>'list']);ok('liste',count($r['j']['orders'])==9&&$r['j']['orders'][0]['id']==2&&$r['j']['unread']==2,$r['b']);
 ok('hazırla',$O(['action'=>'status','order_id'=>$oid,'status'=>'preparing'])['s']==200);ok('geri alma red',$O(['action'=>'status','order_id'=>$oid,'status'=>'preparing'])['s']==409);ok('servis',$O(['action'=>'status','order_id'=>$oid,'status'=>'served'])['s']==200);ok('geçersiz durum',$O(['action'=>'status','order_id'=>$oid,'status'=>'closed'])['s']==422);
@@ -179,10 +179,10 @@ $r=$y->P('create_reservation',['table_id'=>18,'minutes'=>20,'guests'=>2,'note'=>
 $c=$y->P('check_in',['table_id'=>18]);ok('sonra check-in takibe',strpos($c['j']['redirect'],'siparis_durum')===0&&$cnt(18)==1,$c['b']);
 // kapi gecisi, marka ve yeni rozet yerleri
 $w=new C;$h=$w->req('GET','index.php')['b'];ok('marka',strpos($h,"Fare&#039;nin Evi")!==false||strpos($h,"Fare'nin Evi")!==false);ok('eski yazim yok',strpos($h,'Farenin Evi')===false);
-ok('medya algilama',preg_match('/<video class="gate__bg"[^>]+giriskismi\.mp4/',$h)&&preg_match('/<video class="gate__door"[^>]+kapiaciliyor\.mp4/',$h));
+ok('medya algilama',preg_match('/<video class="gate__bg"[^>]+giriskismi-hd\.mp4\?v=\d+/',$h)&&preg_match('/<video class="gate__door"[^>]+kapiaciliyor-hd\.mp4\?v=\d+/',$h));
 $k=$w->req('GET','kroki.php')['b'];ok('perde ve haleler',strpos($k,'id="kroki-dream-veil"')!==false&&substr_count($k,'class="plan-halo"')==8&&strpos($k,"root.classList.add('kroki-soft')")!==false&&strpos($k,'else if (true)')!==false);
 ok('menude soft yok',strpos($w->req('GET','menu.php')['b'],'else if (false)')!==false);
-ok('yeni yerler',$v("select group_concat(concat(pos_x,':',pos_y,':',capacity) order by id separator ' ') from cafe_tables where id in (3,4,5,6,19,20)")=='540:136:2 659:136:2 712:179:2 787:264:2 371:378:6 450:551:6');
+ok('yeni yerler',$v("select group_concat(concat(pos_x,':',pos_y,':',capacity) order by id separator ' ') from cafe_tables where id in (3,4,5,19,20)")=='540:136:2 659:136:2 750:222:6 371:378:6 450:551:6');
 ok('urun adi',$v("select count(*) from menu_items where name like '%Fare''nin%'")==2);
 // Kazanc Defteri
 $anon=new C;ok('kazanc anonim veri yok',$anon->req('GET','admin/kazanc.php',['ajax'=>1])['s']==401);
@@ -220,10 +220,10 @@ rename($ik.'gif',$ik.'mp4');$x=(new C)->req('GET','menu.php')['b'];ok('ikon mp4 
 $img=$WEB.'/assets/images/cafe/';$png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
 $q=new C;$q->login('zeynep@fareninevi.com');$pdo->exec("delete from reservations where status='reserved'");$pdo->exec("update cafe_tables set status='available'");
 $m0=$q->req('GET','menu.php')['b'];ok('sihirbaz 3 yer tutucu',substr_count($m0,'class="wizard__mouse"')==3&&strpos($m0,'wizard__wait')===false&&$clean($m0));
-$r0=$q->req('GET','rezervasyon.php',['table_id'=>6])['b'];ok('ayırtma büyük kartlar',substr_count($r0,'class="menu-card')>=18&&strpos($r0,'class="menu-filter"')!==false&&substr_count($r0,'class="mini__frame"')>=18&&strpos($r0,'res-top')!==false&&strpos($r0,'organic--hero')===false&&strpos($r0,'<h3>Siparişiniz</h3>')!==false&&strpos($r0,'pre-list')===false&&$clean($r0));
+$r0=$q->req('GET','rezervasyon.php',['table_id'=>1])['b'];ok('ayırtma büyük kartlar',substr_count($r0,'class="menu-card')>=18&&strpos($r0,'class="menu-filter"')!==false&&substr_count($r0,'class="mini__frame"')>=18&&strpos($r0,'res-top')!==false&&strpos($r0,'organic--hero')===false&&strpos($r0,'<h3>Siparişiniz</h3>')!==false&&strpos($r0,'pre-list')===false&&$clean($r0));
 $made=['tavsiye-soru-2.gif','rezervasyon-hero.mp4','yer-animasyon.png','durum-1.png'];foreach($made as $f){if(file_exists($img.$f))die("test dosyasi zaten var: $f");file_put_contents($img.$f,$png);}
 $m1=$q->req('GET','menu.php')['b'];ok('soru animasyonu algılanır',strpos($m1,'tavsiye-soru-2.gif')!==false&&substr_count($m1,'class="wizard__mouse"')==3);
-$r1=$q->req('GET','rezervasyon.php',['table_id'=>6])['b'];ok('ayırtma: üstte büyük yer animasyonu, hero yok',strpos($r1,'place-art--big')!==false&&strpos($r1,'yer-animasyon.png')!==false&&strpos($r1,'rezervasyon-hero')===false&&substr_count($r1,'res-go')==2&&strpos($r1,'res-top')<strpos($r1,'confirm__menu')&&$clean($r1));
+$r1=$q->req('GET','rezervasyon.php',['table_id'=>1])['b'];ok('ayırtma: üstte büyük yer animasyonu, hero yok',strpos($r1,'place-art--big')!==false&&strpos($r1,'yer-animasyon.png')!==false&&strpos($r1,'rezervasyon-hero')===false&&substr_count($r1,'res-go')==2&&strpos($r1,'res-top')<strpos($r1,'confirm__menu')&&$clean($r1));
 $an=new C;$al=$an->req('GET','login.php')['b'];ok('girişte hero öncelikli',strpos($al,'rezervasyon-hero.mp4')!==false&&strpos($an->req('GET','register.php')['b'],'rezervasyon-hero.mp4')!==false&&$clean($al));
 ok('yeni başlık, drop-cap yok',strpos($q->req('GET','menu.php')['b'],'Menüsü')!==false&&strpos($q->req('GET','menu.php')['b'],'kâğıdı')===false&&strpos($al,'storybook-dropcap')===false&&strpos($al,'Fraunces:')!==false);
 ok('Fare adları ve dipnotlar',!preg_match('/>[^<]*Barista/u',$q->req('GET','menu.php')['b'])&&strpos($q->req('GET','menu.php')['b'],'Fare\'nin Tavsiyesi')!==false&&strpos($q->req('GET','menu.php')['b'],'storybook-footnote')!==false&&strpos($an->req('GET','login.php')['b'],'storybook-footnote')!==false&&(int)$v("select count(*) from cafe_tables where description like '%Barista%'")===0);
@@ -236,7 +236,7 @@ $reset=function()use($pdo){$pdo->exec("update table_orders set status='closed'")
 $CO=fn($c,$d)=>$c->P('change_order',$d);$GI=fn($c,$id)=>$c->req('GET','api/change_order.php',['what'=>'items','order_id'=>$id]);
 $tot=fn($id)=>(float)$v("select total_amount from table_orders where id=$id");$price=fn($i)=>(float)$v("select price from menu_items where id=$i");
 $A=new C;$A->tok('menu.php');$oid=$A->P('create_table_order',['table_id'=>5,'customer_name'=>'Ada','items'=>'{"1":2}'])['j']['order_id'];$B2=new C;$B2->tok('menu.php');
-$tl=$A->req('GET','api/change_order.php',['what'=>'tables'])['j']['tables']??[];$codes=array_column($tl,'table_code');ok('müsait masa listesi',count($tl)==17&&!in_array('P5',$codes)&&isset($tl[0]['zone'],$tl[0]['table_name'],$tl[0]['capacity']),$codes);
+$tl=$A->req('GET','api/change_order.php',['what'=>'tables'])['j']['tables']??[];$codes=array_column($tl,'table_code');ok('müsait masa listesi',count($tl)==16&&!in_array('P5',$codes)&&isset($tl[0]['zone'],$tl[0]['table_name'],$tl[0]['capacity']),$codes);
 $r=$GI($A,$oid);ok('kalemler düzenlenebilir',$r['s']==200&&$r['j']['editable']===true&&$r['j']['lines'][0]['key']=='1'&&$r['j']['lines'][0]['qty']==2&&count($r['j']['menu'])>=18,$r['b']);
 ok('başkası göremez/değiştiremez',$GI($B2,$oid)['s']==404&&$CO($B2,['action'=>'move','order_id'=>$oid,'table_id'=>8])['s']==404&&$CO($B2,['action'=>'cancel','order_id'=>$oid])['s']==404);
 ok('değişiklikte csrf',$A->req('POST','api/change_order.php',['action'=>'cancel','order_id'=>$oid],false)['s']==403);

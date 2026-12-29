@@ -17,7 +17,7 @@ $clean=fn($b)=>!preg_match('/(<b>)?(Warning|Notice|Fatal error|Deprecated)(<\/b>
 $T=date('Y-m-d',strtotime('+1 day'));$T2=date('Y-m-d',strtotime('+2 day'));
 $pdo=new PDO('mysql:host=127.0.0.1;dbname=atelier_cafe_db;charset=utf8mb4','root','');
 $v=fn($q)=>$pdo->query($q)->fetchColumn();
-$st=fn($id)=>$v("select status from cafe_tables where id=$id");$R=fn($c,$o=[])=>$c->P("create_reservation",$o+["table_id"=>6,"minutes"=>20,"guests"=>2,"note"=>"","items"=>"{}"]);$rs=fn($id)=>$v("select status from reservations where id=$id");$old=fn($id)=>$pdo->exec("update reservations set expires_at=now()-interval 1 minute where id=$id");
+$st=fn($id)=>$v("select status from cafe_tables where id=$id");$R=fn($c,$o=[])=>$c->P("create_reservation",$o+["table_id"=>1,"minutes"=>20,"guests"=>2,"note"=>"","items"=>"{}"]);$rs=fn($id)=>$v("select status from reservations where id=$id");$old=fn($id)=>$pdo->exec("update reservations set expires_at=now()-interval 1 minute where id=$id");
 $g=new C;
 $par=function($jobs){$mh=curl_multi_init();$hs=[];foreach($jobs as [$c,$f,$d]){$h=$c->h('POST',"api/$f.php",$d);curl_multi_add_handle($mh,$h);$hs[]=$h;}do{curl_multi_exec($mh,$run);curl_multi_select($mh);}while($run);return array_map(fn($h)=>curl_getinfo($h,CURLINFO_RESPONSE_CODE),$hs);};
 $mk=function($e){$c=new C;$c->login($e);return $c;};$kk=[$mk('kaan@fareninevi.com'),$mk('kaan@fareninevi.com'),$mk('kaan@fareninevi.com')];$zz=[$mk('zeynep@fareninevi.com'),$mk('zeynep@fareninevi.com'),$mk('zeynep@fareninevi.com')];

@@ -14,8 +14,9 @@ if ($table && !seated_here($table)) {
 // Dosya cafe/ ya da cafe/fareninevi/ altında aranır; uzantıya göre <video> ya da <img> basılır.
 $find  = static fn(string $name, array $exts): ?string => cafe_image($name, $exts) ?? cafe_image('fareninevi/' . $name, $exts);
 $isGif = static fn(string $url): bool => str_ends_with((string) parse_url($url, PHP_URL_PATH), '.gif');
-$intro = $find('giriskismi', ['mp4', 'gif']);
-$door  = $find('kapiaciliyor', ['mp4', 'webm', 'gif']);
+// -hd: aynı görüntünün 1080p'ye büyütülüp keskinleştirilmiş kopyası; yoksa asıl dosya.
+$intro = $find('giriskismi-hd', ['mp4']) ?? $find('giriskismi', ['mp4', 'gif']);
+$door  = $find('kapiaciliyor-hd', ['mp4']) ?? $find('kapiaciliyor', ['mp4', 'webm', 'gif']);
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -27,7 +28,7 @@ require __DIR__ . '/includes/header.php';
       <?php else: ?>
         <video class="gate__bg" src="<?= e($intro) ?>" muted loop playsinline preload="auto" aria-hidden="true"></video>
       <?php endif; ?>
-      <canvas class="gate__still" width="1280" height="720" aria-hidden="true"></canvas>
+      <canvas class="gate__still" width="1920" height="1080" aria-hidden="true"></canvas>
     <?php endif; ?>
     <?php if ($door): ?>
       <?php if ($isGif($door)): ?>
@@ -36,8 +37,10 @@ require __DIR__ . '/includes/header.php';
         <video class="gate__door" data-src="<?= e($door) ?>" muted playsinline preload="none" aria-hidden="true"></video>
       <?php endif; ?>
     <?php endif; ?>
-    <a class="gate__hotspot" href="kroki.php" data-enter>
-      <span class="gate__hint">Kapıyı Tıkla · İçeri Gir</span>
+    <a class="gate__hotspot" href="kroki.php" data-enter aria-label="Kafeye gir">
+      <span class="gate__glow" aria-hidden="true"></span>
+      <span class="gate__spill" aria-hidden="true"></span>
+      <span class="gate__hint">İçeri girmek için kapıya dokun</span>
     </a>
   </div>
 

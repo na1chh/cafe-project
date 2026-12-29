@@ -31,6 +31,15 @@ $foot_user    = current_user();
 </footer>
 <?php endif; ?>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<?php if (($active_page ?? '') !== 'report'): /* rapor sayfasında kendini göstermez */ ?>
+<a class="report-pin" id="reportPin" href="<?= e(base_url('rapor.php')) ?>" title="Proje Raporu" aria-label="Proje Raporu">
+  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>
+  <span>Rapor</span>
+</a>
+<?php endif; ?>
+<button type="button" class="to-top" id="toTop" aria-label="Yukarı çık" title="Yukarı çık" tabindex="-1">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+</button>
 
 <script>
 window.ATELIER = <?= js_json([
@@ -153,5 +162,47 @@ window.ATELIER = <?= js_json([
 <?php foreach ($page_scripts as $script): ?>
 <script src="<?= e(asset('assets/js/' . $script)) ?>"></script>
 <?php endforeach; ?>
+<script>
+/* Yukarı çık (280px aşağıda görünür) ve sol alttaki Rapor düğmesi: alttaki sepet / ayırtma çubuklarının üstüne binmez. */
+(function () {
+  var btn = document.getElementById('toTop');
+  if (!btn) { return; }
+  var queued = false;
+  var pin = document.getElementById('reportPin');
+  function lift() {
+    var h = window.innerHeight, w = window.innerWidth, up = 0, upLeft = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.seat-bar, .tray-bar, .tray'), function (el) {
+      var r = el.getBoundingClientRect();
+      /* yalnız ekranın altına yapışık ve düğmenin köşesine uzanan çubuklar */
+      if (!r.width || !r.height || r.top >= h || r.bottom < h - 40 || r.height > h * 0.45) { return; }
+      if (r.right >= w - 80) { up = Math.max(up, h - r.top); }
+      if (r.left <= 100) { upLeft = Math.max(upLeft, h - r.top); }
+    });
+    btn.style.setProperty('--lift', up + 'px');
+    if (pin) { pin.style.setProperty('--lift', upLeft + 'px'); }
+  }
+  function paint() {
+    queued = false;
+    var on = window.scrollY > 280;
+    btn.classList.toggle('is-on', on);
+    btn.tabIndex = on ? 0 : -1;
+    lift();
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  document.addEventListener('click', function () { setTimeout(queue, 320); });
+  btn.addEventListener('click', function () {
+    var still = document.body.classList.contains('motion-off') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+  });
+  window.addEventListener('load', queue);
+  /* Sepet çubuğu kaydırma olmadan da belirebilir (hidden kalkar) */
+  Array.prototype.forEach.call(document.querySelectorAll('.seat-bar, .tray-bar'), function (el) {
+    new MutationObserver(queue).observe(el, { attributes: true });
+  });
+  paint();
+})();
+</script>
 </body>
 </html>

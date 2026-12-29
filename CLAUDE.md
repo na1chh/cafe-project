@@ -67,6 +67,8 @@ Kafe görselleri `assets/images/cafe/` klasörüne konur; dosya adları `README.
 
 Metinler Türkçe, samimi, editoryal ve sakin bir kitap-kahve evi tonundadır. Marka adı her yerde `Fare'nin Evi` yazılır. Alt slogan: `MOKAPOT KAFE · SAKLI KAHVE EVİ`.
 
-Ana sayfa (`index.php`) tek ekranlık giriş sahnesidir (`entrance.js`, `fareninevi/*.mp4`; kapıdan sonraki krem ışık `fareDoorTransition` bayrağıyla hedef sayfada dağılır); yalnızca bu sayfada üst menü yarı saydam ve bulanıktır, alt bilgi yoktur.
+Ana sayfa (`index.php`) tek ekranlık giriş sahnesidir (`entrance.js`, `fareninevi/*.mp4`; kapıdan sonraki krem ışık `fareDoorTransition` bayrağıyla hedef sayfada dağılır); yalnızca bu sayfada üst menü yarı saydamdır (görseli bulandırmasın diye `backdrop-filter` yok), alt bilgi yoktur.
 
 Ürün görselleri `assets/images/cafe/fareninevi/` içindeki sessiz mp4 videolarıdır (durağan ilk kareleri `stills/` altında). Video yalnızca ekrandayken ve animasyon açıkken oynar; `.motion-off` ve azaltılmış hareket tercihinde durağan kare gösterilir.
+
+Giriş videolarının `-hd` kopyaları (1080p, Lanczos + keskinleştirme) `index.php` tarafından öncelikle kullanılır; asıl video değişirse kopyası da yeniden üretilmeli ya da silinmelidir. Kapı ışığı ve tıklama alanı `style.css` içindeki `--door-*` yüzdeleriyle videodaki kapıya hizalıdır.
