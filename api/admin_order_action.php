@@ -18,7 +18,7 @@ switch (post_text('action')) {
 
     case 'list':
         $ids  = $pdo->query("SELECT id FROM table_orders WHERE status <> 'closed'")->fetchAll(PDO::FETCH_COLUMN);
-        $today = $pdo->prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS total FROM table_orders WHERE status = 'closed' AND created_at >= :d");
+        $today = $pdo->prepare("SELECT COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS total FROM table_orders WHERE status = 'closed' AND " . PAID_AT . ' >= :d');
         $today->execute(['d' => date('Y-m-d') . ' 00:00:00']);
         $closed = $today->fetch();
         json_response([
@@ -66,7 +66,8 @@ switch (post_text('action')) {
         if ($waiting > 0 && post_text('force') !== '1') {
             json_error($table['table_code'] . ' masasında henüz servis edilmemiş ' . $waiting . ' sipariş var.', 409, ['needs_confirm' => true]);
         }
-        $st = $pdo->prepare("UPDATE table_orders SET status = 'closed' WHERE table_id = :t AND status <> 'closed'");
+        // Kapanış saati de yazılır: tutar, siparişin verildiği güne değil hesabın kapandığı güne sayılır (PAID_AT).
+        $st = $pdo->prepare("UPDATE table_orders SET status = 'closed', bill_requested_at = NOW() WHERE table_id = :t AND status <> 'closed'");
         $st->execute(['t' => $table['id']]);
         release_table((int) $table['id']);
 

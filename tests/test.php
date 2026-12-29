@@ -166,7 +166,7 @@ ok('sayaç iki kat saymıyor',$today()==$before+2,$today());
 $oo=$v("select id from table_orders where reservation_id=$pr");$b=$y->req('GET',$c['j']['redirect'])['b'];ok('karşılama ve düğmeler',strpos($b,'oturumunuz başladı')&&strpos($b,'Ek Sipariş Ver')&&strpos($b,'Hesap İste')&&$clean($b));
 $b=$y->req('GET','menu.php?mode=dine_in&table_id=19')['b'];ok('menüde gönderilmiş sipariş',strpos($b,'Gönderilmiş Siparişiniz')&&strpos($b,'18 Saat Cold Brew')&&strpos($b,'"sent":true')&&$clean($b));
 $r=$y->P('create_table_order',['table_id'=>19,'items'=>'{"1":1}']);ok('ek sipariş aynı masaya',$r['s']==200&&$cnt(19)==2,$r['b']);
-ok('hesap csrf',$y->req('POST','api/request_bill.php',['table_id'=>19],false)['s']==403);$gg=new C;$gg->tok('menu.php');ok('yabancı hesap isteyemez',$gg->P('request_bill',['table_id'=>19])['s']==404&&$v("select count(*) from table_orders where bill_requested_at is not null")==0);
+ok('hesap csrf',$y->req('POST','api/request_bill.php',['table_id'=>19],false)['s']==403);$gg=new C;$gg->tok('menu.php');ok('yabancı hesap isteyemez',$gg->P('request_bill',['table_id'=>19])['s']==404&&$v("select count(*) from table_orders where status<>'closed' and bill_requested_at is not null")==0);
 ok('hesap iste',$y->P('request_bill',['table_id'=>19])['s']==200&&$v("select count(*) from table_orders where table_id=19 and bill_requested_at is not null")==2&&$cnt(19)==2);
 $ad=new C;$ad->login('admin@fareninevi.com');$l=array_column($ad->P('admin_order_action',['action'=>'list'])['j']['orders'],null,'id');ok('panelde bayraklar',$l[$oo]['preorder']===true&&$l[$oo]['bill']===true);
 $ad->P('admin_order_action',['action'=>'status','order_id'=>$oo,'status'=>'preparing']);$rr=array_column($ad->P('admin_table_action',['action'=>'reservations','filter'=>'active'])['j']['reservations'],null,'id');ok('listede masada hazırlanıyor',($rr[$pr]['stage']??'')=='Masada · Hazırlanıyor',$rr[$pr]??'');
@@ -188,7 +188,7 @@ ok('urun adi',$v("select count(*) from menu_items where name like '%Fare''nin%'"
 $anon=new C;ok('kazanc anonim veri yok',$anon->req('GET','admin/kazanc.php',['ajax'=>1])['s']==401);
 $cu=new C;$cu->login('zeynep@fareninevi.com');ok('kazanc musteri 403',$cu->req('GET','admin/kazanc.php',['ajax'=>1])['s']==403);ok('musteri csv alamaz',strpos($cu->req('GET','admin/kazanc.php',['export'=>'csv'])['b'],'Tutar')===false);
 $am=new C;$am->login('admin@fareninevi.com','admin/index.php');
-$sum=fn($w)=>(float)$v("select coalesce(sum(total_amount),0) from table_orders where status='closed' and $w");
+$pd='coalesce(bill_requested_at,created_at)';$sum=fn($w)=>(float)$v("select coalesce(sum(total_amount),0) from table_orders where status='closed' and $w");
 $pg=$am->req('GET','admin/kazanc.php');ok('sayfa',$pg['s']==200&&$clean($pg['b'])&&strpos($pg['b'],'aria-current="page">Kazanç Defteri')!==false&&strpos($pg['b'],'id="ledgerChart"')!==false);
 ok('panelde baglanti',strpos($am->req('GET','admin/index.php')['b'],'href="kazanc.php"')!==false);
 $seed=file_get_contents($ROOT.'/seed_kazanc_demo.sql');$before=(int)$v('select count(*) from table_orders');$itemsBefore=(int)$v('select count(*) from table_order_items');
@@ -198,16 +198,16 @@ ok('seed ikinci kez eklemez',$run()===0&&(int)$v('select count(*) from table_ord
 ok('seed tutarlari kalemlerle ayni',(int)$v("select count(*) from table_orders o where order_note like '[DEMO-KAZANC #%' and total_amount<>(select sum(quantity*unit_price) from table_order_items i where i.table_order_id=o.id)")==0);
 ok('gelecek tarihli yok',(int)$v('select count(*) from table_orders where created_at>now()')==0);
 $J=fn($q)=>$am->req('GET','admin/kazanc.php',['ajax'=>1]+$q)['j'];$r=$J([]);
-ok('bugun',abs($r['summary']['today']['total']-$sum('date(created_at)=curdate()'))<0.01&&$r['summary']['today']['count']>0);
-ok('hafta',abs($r['summary']['week']['total']-$sum('yearweek(created_at,1)=yearweek(curdate(),1)'))<0.01);
-ok('ay',abs($r['summary']['month']['total']-$sum("date_format(created_at,'%Y-%m')=date_format(curdate(),'%Y-%m')"))<0.01);
-ok('yil',abs($r['summary']['year']['total']-$sum('year(created_at)=year(curdate())'))<0.01);
+ok('bugun',abs($r['summary']['today']['total']-$sum("date($pd)=curdate()"))<0.01&&$r['summary']['today']['count']>0);
+ok('hafta',abs($r['summary']['week']['total']-$sum("yearweek($pd,1)=yearweek(curdate(),1)"))<0.01);
+ok('ay',abs($r['summary']['month']['total']-$sum("date_format($pd,'%Y-%m')=date_format(curdate(),'%Y-%m')"))<0.01);
+ok('yil',abs($r['summary']['year']['total']-$sum("year($pd)=year(curdate())"))<0.01);
 $open=(float)$v("select coalesce(sum(total_amount),0) from table_orders where status<>'closed'");ok('acik tutar ayri',abs($r['summary']['open']['total']-$open)<0.01&&$r['summary']['open']['tables']==(int)$v("select count(distinct table_id) from table_orders where status<>'closed'"));
-$y=$sum('date(created_at)=curdate()-interval 1 day');ok('yuzde',$r['summary']['today']['change']===($y>0?(int)round(($r['summary']['today']['total']-$y)/$y*100):null));
+$y=$sum("date($pd)=curdate()-interval 1 day");ok('yuzde',$r['summary']['today']['change']===($y>0?(int)round(($r['summary']['today']['total']-$y)/$y*100):null));
 foreach(['daily'=>16,'weekly'=>7,'monthly'=>(int)date('t'),'yearly'=>12] as $per=>$len){$x=$J(['period'=>$per]);ok("seri $per",count($x['series'])>=$len&&abs(array_sum(array_column($x['series'],'total'))-$x['selected']['total'])<0.01&&array_sum(array_column($x['series'],'count'))==$x['selected']['count'],$x);ok("liste $per",count($x['top'])<=5&&count($x['recent'])<=10&&abs(array_sum(array_column($x['categories'],'total'))-$x['selected']['total'])<0.01,$x['categories']);}
 ok('gecersiz girdi bugune duser',$J(['date'=>"2026-13-40' or 1=1",'period'=>'x'])['date']==date('Y-m-d'));
 ok('bos gun',$J(['date'=>'2020-01-01'])['selected']['count']==0);
-$csv=$am->req('GET','admin/kazanc.php',['export'=>'csv','period'=>'yearly'])['b'];ok('csv',substr($csv,0,3)=="\xEF\xBB\xBF"&&strpos($csv,'Ürünler')!==false&&substr_count($csv,"\n")==(int)$v("select count(*) from table_orders where status='closed' and year(created_at)=year(curdate())")+2,substr($csv,0,300));
+$csv=$am->req('GET','admin/kazanc.php',['export'=>'csv','period'=>'yearly'])['b'];ok('csv',substr($csv,0,3)=="\xEF\xBB\xBF"&&strpos($csv,'Ürünler')!==false&&substr_count($csv,"\n")==(int)$v("select count(*) from table_orders where status='closed' and year($pd)=year(curdate())")+2,substr($csv,0,300));
 $pdo->exec("delete from table_orders where order_note like '[DEMO-KAZANC #%'");ok('demo silinir',(int)$v('select count(*) from table_orders')==$before&&(int)$v('select count(*) from table_order_items')==$itemsBefore);
 // Menu yenileme
 $mn=(new C)->req('GET','menu.php')['b'];ok('menu tepsi yok',$clean($mn)&&mb_stripos($mn,'tepsi')===false&&strpos($mn,'<h2>Siparişiniz</h2>')!==false&&strpos($mn,'page-drift')!==false);
@@ -283,6 +283,9 @@ $r=$UN($ad);ok('geri alma birebir',$r['s']==200&&$prices()===$p0,$r['b']);ok('ik
 $cat='Demleme & Soğuk Kahve';$in=$pdo->query('select id from menu_items where category='.$pdo->quote($cat))->fetchAll(PDO::FETCH_COLUMN);
 $r=$BP($ad,['mode'=>'decrease','percent'=>'7.77','category'=>$cat,'rounding'=>'none']);$p2=$prices();ok('kategori indirimi kuruşlu',$r['s']==200&&$r['j']['updated']==count($in)&&!array_filter(array_keys($p0),fn($i)=>in_array($i,$in)?abs($p2[$i]-round($p0[$i]*0.9223,2))>0.0051:$p2[$i]!==$p0[$i]),$r['b']);$UN($ad);
 $BP($ad,['percent'=>'13','rounding'=>'five']);ok('5 TL katı',!array_filter($prices(),fn($x)=>fmod((float)$x,5)!=0.0)&&$prices()!=$p0);$UN($ad);
+$two=array_slice($in,0,2);$r=$BP($ad,['category'=>$cat,'ids'=>implode(',',$two)]);$p3=$prices();ok('yalnız işaretli ürünler',$r['s']==200&&$r['j']['updated']==2&&$r['j']['undo']['summary']=="$cat kategorisinden seçilen 2 ürüne %10 zam"&&!array_filter(array_keys($p0),fn($i)=>in_array($i,$two)?(float)$p3[$i]!=floor($p0[$i]*1.1+0.5):$p3[$i]!==$p0[$i]),$r['b']);$UN($ad);ok('seçili işlem geri alınır',$prices()===$p0);
+$r=$BP($ad,['category'=>$cat,'ids'=>implode(',',$in)]);ok('hepsi işaretliyse kapsam özeti',$r['j']['undo']['summary']=="$cat ürünlerine %10 zam",$r['b']);$UN($ad);
+ok('seçimsiz red',$BP($ad,['ids'=>''])['s']==422&&$BP($ad,['ids'=>'1 or 1=1'])['s']==422);ok('kapsam dışı ürün red',$BP($ad,['category'=>$cat,'ids'=>$in[0].',1'])['s']==409&&$BP($ad,['ids'=>'99999'])['s']==409&&$prices()===$p0);
 $r=$BP($ad,['percent'=>'0.01']);ok('değişmeyen işlem red',$r['s']==422&&$prices()===$p0,$r['b']);
 $pdo->exec('update menu_items set price=1.20 where id=1');$BP($ad,['mode'=>'decrease','percent'=>'90','rounding'=>'none']);ok('en az 1 TL',min(array_map('floatval',$prices()))==1.0);$UN($ad);ok('kuruşlu fiyat geri gelir',$prices()[1]=='1.20');
 $pdo->exec('update menu_items set price=999999 where id=18');$pp=$prices();$r=$BP($ad);ok('üst sınır aşılırsa hiçbiri değişmez',$r['s']==422&&$prices()===$pp,$r['b']);
@@ -290,6 +293,31 @@ $pdo->exec("update menu_items set price={$p0[1]} where id=1");$pdo->exec("update
 $pdo->exec("create trigger tt_fiyat before update on menu_items for each row begin if new.id=9 then signal sqlstate '45000' set message_text='test'; end if; end");$r=$BP($ad);$pdo->exec('drop trigger tt_fiyat');ok('yarıda hata: tümü geri sarılır',$r['s']==500&&$prices()===$p0&&$UN($ad)['s']==409,$r['b']);
 ok('zamdan sonra yeni sipariş yeni fiyattan',(function()use($BP,$UN,$ad,$v,$prices,$p0){$BP($ad,['percent'=>'20']);$c=new C;$c->tok('menu.php');$r=$c->P('create_table_order',['table_id'=>2,'customer_name'=>'Yeni','items'=>'{"1":1}']);$n=(float)$prices()[1];$UN($ad);return $r['s']==200&&$r['j']['total']==$n&&$n>$p0[1]&&(float)$v('select total_amount from table_orders where id='.(int)$r['j']['order_id'])==$n;})());
 $pg=$ad->req('GET','admin/index.php')['b'];ok('panelde toplu fiyat formu',$clean($pg)&&strpos($pg,'id="bulkDialog"')!==false&&strpos($pg,'id="bulkUndoBtn"')!==false);
+// fiyat gecmisi: tablo kendiliginden olusur, her degisiklik yazilir
+$pdo->exec('drop table if exists fiyat_gecmisi');$FG=fn($c,$d=[])=>$c->req('GET','admin/fiyat_gecmisi.php',$d);$hc=fn($w='1=1')=>(int)$v("select count(*) from fiyat_gecmisi where $w");
+$gx=new C;ok('geçmiş misafire kapalı',strpos($FG($gx)['r'],'login.php')!==false);$r=$FG($q);ok('geçmiş müşteriye kapalı',$r['s']!=200&&strpos($r['b'],'price-log')===false,$r['s']);
+$BP($ad,['percent'=>'10']);ok('tablo ilk zamda oluşur, tüm ürünler yazılır',$hc()==count($p0)&&(int)$v('select count(distinct batch) from fiyat_gecmisi')==1&&$v('select admin_name from fiyat_gecmisi limit 1')==$v("select full_name from users where email='admin@fareninevi.com'"));
+ok('eski ve yeni fiyat doğru',(function()use($pdo,$p0,$prices){$c=$prices();foreach($pdo->query('select * from fiyat_gecmisi')->fetchAll() as $h)if($h['old_price']!==$p0[$h['menu_item_id']]||$h['new_price']!==$c[$h['menu_item_id']])return false;return true;})());
+$UN($ad);ok('geri alma da yazılır',$hc("kind='geri'")==count($p0)&&$v("select summary from fiyat_gecmisi where kind='geri' limit 1")=='Geri alındı: Tüm ürünlere %10 zam');
+$h0=$hc();$BP($ad,['percent'=>'0.01']);$BP($ad,['percent'=>'x']);ok('reddedilen işlem yazılmaz',$hc()==$h0);
+$it2=['name'=>'Geçmişli <b>x</b>']+$it;$M2=fn($d)=>$ad->P('admin_menu_action',$d+['action'=>'save']);$M2($it2);$hid=(int)$v("select id from menu_items where name like 'Geçmişli%'");ok('yeni ürün değişiklik sayılmaz',$hid>0&&$hc()==$h0);
+$M2(['id'=>$hid,'price'=>'99,50']+$it2);ok('fiyatı aynı kalan düzenleme yazılmaz',$hc()==$h0);$M2(['id'=>$hid,'price'=>'120']+$it2);ok('tek ürün değişikliği yazılır',$hc("kind='tekil' and menu_item_id=$hid and old_price=99.50 and new_price=120")==1&&$hc()==$h0+1);
+$ad->P('admin_menu_action',['action'=>'delete','id'=>$hid]);$pg=$FG($ad);ok('geçmiş sayfası ve kaçış',$pg['s']==200&&$clean($pg['b'])&&substr_count($pg['b'],'price-log__item')==3&&strpos($pg['b'],'Geçmişli &lt;b&gt;x&lt;/b&gt;')!==false&&strpos($pg['b'],'<b>x</b>')===false&&strpos($pg['b'],'+%20,6')!==false,$pg['s']);
+ok('ürün ve tür süzgeci',substr_count($FG($ad,['urun'=>$hid])['b'],'price-log__item')==1&&substr_count($FG($ad,['tur'=>'geri'])['b'],'price-log__item')==1&&substr_count($FG($ad,['urun'=>1,'tur'=>'tekil'])['b'],'price-log__item')==0);
+$b=$FG($ad,['urun'=>'1 or 1=1','tur'=>"x'",'sayfa'=>'-5']);ok('bozuk süzgeç',$b['s']==200&&$clean($b['b']));$b=$FG($ad,['urun'=>['a'],'sayfa'=>['b']]);ok('dizi süzgeç',$b['s']==200&&$clean($b['b']));
+$pdo->exec("create trigger tt_fiyat before update on menu_items for each row begin if new.id=9 then signal sqlstate '45000' set message_text='test'; end if; end");$h1=$hc();$BP($ad);$pdo->exec('drop trigger tt_fiyat');ok('geri sarılan işlem geçmişe yazılmaz',$hc()==$h1);
+for($i=0;$i<20;$i++)$pdo->exec("insert into fiyat_gecmisi(batch,menu_item_id,item_name,old_price,new_price,kind) values('t$i',1,'A',10,11,'tekil')");$b1=$FG($ad)['b'];$b2=$FG($ad,['sayfa'=>2])['b'];ok('sayfalama',substr_count($b1,'price-log__item')==20&&strpos($b1,'Daha eski')!==false&&substr_count($b2,'price-log__item')==3&&strpos($b2,'Daha yeni')!==false&&strpos($b2,'Daha eski')===false);
+ok('panelde ve defterde bağlantı',strpos($ad->req('GET','admin/index.php')['b'],'href="fiyat_gecmisi.php"')!==false&&strpos($ad->req('GET','admin/kazanc.php')['b'],'href="fiyat_gecmisi.php"')!==false);ok('fiyatlar başa döndü',$prices()===$p0);
+$pdo->exec('drop table if exists fiyat_gecmisi');
+// dun verilen siparis bugun kapaninca bugunun kazancina yazilir
+$reset();$KZ=fn($d=[])=>$ad->req('GET','admin/kazanc.php',['ajax'=>1]+$d)['j'];$LS=fn()=>$ad->P('admin_order_action',['action'=>'list'])['j'];$yd=date('Y-m-d',strtotime('-1 day'));
+$c=new C;$c->tok('menu.php');$o1=$c->P('create_table_order',['table_id'=>2,'customer_name'=>'Dün','items'=>'{"1":2}'])['j'];$pdo->exec("update table_orders set created_at=now()-interval 1 day,bill_requested_at=now()-interval 1 day where id={$o1['order_id']}");
+$k0=$KZ();$y0=$KZ(['date'=>$yd]);$l0=$LS();$r=$ad->P('admin_order_action',['action'=>'close','table_id'=>2,'force'=>1]);$k1=$KZ();$y1=$KZ(['date'=>$yd]);$l1=$LS();
+ok('dünkü sipariş bugün kapanınca bugüne yazılır',$r['s']==200&&$o1['total']>0&&abs($k1['summary']['today']['total']-$k0['summary']['today']['total']-$o1['total'])<0.01&&$k1['summary']['today']['count']==$k0['summary']['today']['count']+1,$r['b']);
+ok('dünün kazancı değişmez',$y1['selected']==$y0['selected']);ok('paneldeki bugün tutarı da artar',abs($l1['sales_today']-$l0['sales_today']-$o1['total'])<0.01&&$l1['closed_today']==$l0['closed_today']+1);
+ok('grafik, ürün ve döküm aynı tutarı gösterir',abs(array_sum(array_column($k1['series'],'total'))-$k1['selected']['total'])<0.01&&abs(array_sum(array_column($k1['categories'],'total'))-$k1['selected']['total'])<0.01&&$k1['recent'][0]['id']==$o1['order_id']&&$k1['recent'][0]['date']==date('d.m.Y'));
+ok('sipariş saati korunur',$v("select date(created_at) from table_orders where id={$o1['order_id']}")==$yd);
+$pdo->exec("update table_orders set bill_requested_at=null where id={$o1['order_id']}");ok('eski kapanmış fiş sipariş gününde kalır',abs($KZ(['date'=>$yd])['selected']['total']-$y0['selected']['total']-$o1['total'])<0.01);
 $reset();
 echo "$n test, $bad hata".PHP_EOL;
 exit($bad ? 1 : 0);

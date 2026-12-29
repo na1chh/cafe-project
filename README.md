@@ -141,11 +141,12 @@ Yönetici hesabıyla giriş yapınca **İşletme paneli** açılır.
 | **Masa siparişleri** | Siparişi hazırlanıyor ve servis edildi aşamalarına ilerletin. Hesap kapatılınca masa yeniden müsait olur ve üyelere damga işlenir. |
 | **Canlı salon** | Krokiden bir masa seçip durumunu değiştirin. Masanın QR kodu da burada görünür. Yeni masa ekleyebilirsiniz. |
 | **Rezervasyonlar** | Yoldaki, bugünkü ve geçmiş kayıtları görün, geleni işaretleyin ya da iptal edin. |
-| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Fare'nin Tavsiyesi işaretini açıp kapatın. **Toplu Fiyat Güncelleme** ile tüm ürünlere ya da bir kategoriye yüzdelik zam veya indirim yapın; son işlem, çıkış yapana kadar geri alınabilir. Eski siparişler ve Kazanç Defteri değişmez. |
+| **Kahve menüsü** | Ürün ekleyin, düzenleyin, silin. **Çeşitler** alanına seçenekleri virgülle yazın. Stok durumunu ve Fare'nin Tavsiyesi işaretini açıp kapatın. **Toplu Fiyat Güncelleme** ile tüm ürünlere, bir kategoriye ya da yalnız işaretlediğiniz ürünlere yüzdelik zam veya indirim yapın; son işlem, çıkış yapana kadar geri alınabilir. Eski siparişler ve Kazanç Defteri değişmez. |
 | **Müşteri mesajları** | Mesajları okuyun, kendiniz yazarak ya da hazır yanıtlarla cevaplayın. |
 | **Kazanç Defteri** | Ayrı sayfada günlük, haftalık, aylık ve yıllık ciroyu grafikle izleyin, en çok kazandıran ürünleri görün, dökümü CSV (Excel) olarak indirin. |
+| **Fiyat Geçmişi** | Ayrı sayfada her fiyat değişikliğini eski ve yeni fiyatı, tarihi ve yapan yöneticiyle görün; ürüne ya da işlem türüne göre süzün. Kayıtlar `fiyat_gecmisi` tablosunda durur; tablo ilk kullanımda kendiliğinden oluşur. |
 
-**Kazanç nasıl sayılır:** yalnızca hesabı kapatılmış adisyonlar cirodur; açık olanlar "Masalarda bekleyen açık tutar" olarak ayrı gösterilir. Tarih olarak siparişin verildiği an kullanılır. Grafikler Chart.js'i internetten yükler. `database.sql` dökümü geçmiş satışları zaten içerir; boş bir defterde örnek satış görmek için `seed_kazanc_demo.sql` dosyasını phpMyAdmin'de `atelier_cafe_db` seçiliyken çalıştırın; silme komutu dosyanın başındadır.
+**Kazanç nasıl sayılır:** yalnızca hesabı kapatılmış adisyonlar cirodur; açık olanlar "Masalarda bekleyen açık tutar" olarak ayrı gösterilir. Tarih olarak hesabın kapandığı an kullanılır: dün verilip bugün kapatılan adisyon bugünün kazancına yazılır. Grafikler Chart.js'i internetten yükler. `database.sql` dökümü geçmiş satışları zaten içerir; boş bir defterde örnek satış görmek için `seed_kazanc_demo.sql` dosyasını phpMyAdmin'de `atelier_cafe_db` seçiliyken çalıştırın; silme komutu dosyanın başındadır.
 
 **QR kodlarını yazdırmak için:** **Canlı salon** sekmesinde tüm masaların QR kodlarını yazdırma bağlantısını açın ve **Yazdır** düğmesine basın. Kodlar, sayfayı hangi adresten açtıysanız o adrese yönlendirir. `localhost` ile üretilen kodlar telefonda açılmaz.
 
@@ -203,7 +204,7 @@ cafe-projesi/
 ├── update_v11.sql         P5 ve P6'yı tek 6 kişilik masada birleştirir
 ├── seed_kazanc_demo.sql   Kazanç Defteri için örnek geçmiş satışlar (isteğe bağlı)
 ├── CLAUDE.md              Tasarım kuralları
-├── admin/                 İşletme paneli, Kazanç Defteri ve QR yazdırma sayfası
+├── admin/                 İşletme paneli, Kazanç Defteri, Fiyat Geçmişi ve QR yazdırma sayfası
 ├── api/                   Sayfaların arka planda çağırdığı işlemler (JSON)
 ├── assets/
 │   ├── css/               Stil dosyası

@@ -21,6 +21,11 @@ const TABLE_ZONES       = ['Pencere Kenarı', 'Orta Halka', 'Salon Köşesi'];
 const TABLE_SHAPES      = ['round' => 'Yuvarlak', 'square' => 'Kare', 'booth' => 'Loca', 'bar' => 'Bar'];
 const RES_STATUS        = ['reserved' => 'Rezerve, geliyor', 'seated' => 'Masada oturuyor', 'completed' => 'Tamamlandı', 'cancelled' => 'İptal edildi', 'expired' => 'Gelinmedi'];
 const ORDER_STATUS      = ['received' => 'Sipariş alındı', 'preparing' => 'Siparişiniz Hazırlanıyor', 'served' => 'Masanıza servis edildi', 'closed' => 'Hesap kapatıldı'];
+/**
+ * Fişin kazanca yazıldığı an. Hesap kapanınca bill_requested_at kapanış saatini alır (api/admin_order_action.php);
+ * bu kural gelmeden önce kapanmış fişlerde boştur, onlarda sipariş saati kullanılır.
+ */
+const PAID_AT           = 'COALESCE(bill_requested_at, created_at)';
 const ROAST_LABELS      = ['soft' => 'Açık kavrum', 'balanced' => 'Orta kavrum', 'strong' => 'Koyu kavrum'];
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

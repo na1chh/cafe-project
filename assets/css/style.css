@@ -1877,9 +1877,46 @@ h1, h2 { font-weight: 700; letter-spacing: -.01em; line-height: 1.12; }
 .bulk-mode { grid-template-columns: 1fr 1fr; }
 .bulk-preview { display: grid; gap: .6rem; padding: 1rem 1.2rem; border: 1px solid var(--warm); border-radius: 24px; background: var(--paper); }
 .bulk-preview h3 { font-size: 1.15rem; }
-.bulk-preview ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.bulk-preview li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1rem; padding: .45rem 0; border-bottom: 1px dashed var(--warm-strong); }
+.bulk-all { font-weight: 600; cursor: pointer; }
+.bulk-all small { margin-left: auto; color: var(--espresso-soft); font-weight: 500; }
+.bulk-preview ul { position: relative; list-style: none; margin: 0; padding: 0; display: grid; max-height: 272px; overflow-y: auto; border-top: 1px dashed var(--warm-strong); }
+.bulk-preview li { border-bottom: 1px dashed var(--warm-strong); }
 .bulk-preview li:last-child { border-bottom: 0; }
+.bulk-preview li label { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .1rem .7rem; min-height: 44px; padding: .4rem .5rem .4rem 2px; cursor: pointer; }
+.bulk-preview li label:hover { background: var(--amber-tint); }
+.bulk-preview li label:has(input:not(:checked)) > span { opacity: .5; }
+.bulk-preview li label:has(input:not(:checked)) :is(s, i, b) { font-weight: 500; color: inherit; }
+@media (max-width: 600px) {
+  .bulk-preview ul { max-height: none; }
+  .bulk-preview li label { grid-template-columns: auto minmax(0, 1fr); }
+  .bulk-preview li .num { grid-column: 2; }
+}
 .bulk-preview s { color: var(--espresso-soft); font-weight: 500; }
 .bulk-preview i { font-style: normal; color: var(--sage); }
 .bulk-preview b { color: var(--terra); }
+
+/* === FIYAT GECMISI (admin/fiyat_gecmisi.php) === */
+.price-filter { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: end; margin-bottom: 1.2rem; }
+.price-log { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.price-log__item { gap: .6rem; padding: 1.1rem 1.4rem; }
+.price-log__item header { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
+.price-log__item header small { margin-left: auto; color: var(--espresso-soft); }
+.price-log__kind--tekil { background: var(--amber-tint); }
+.price-log__kind--geri { background: var(--cream-deep); }
+.price-log summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--sage); }
+.price-log summary::before { content: '+'; width: 1.2rem; font-family: var(--serif); }
+.price-log details[open] summary::before { content: '−'; }
+.price-log ul { list-style: none; margin: 0; padding: 0; }
+.price-log ul li { display: grid; grid-template-columns: minmax(0, 1fr) auto 4.6rem; align-items: baseline; gap: .1rem 1rem; padding: .5rem 0; border-top: 1px dashed var(--warm-strong); }
+.price-log s { color: var(--espresso-soft); font-weight: 500; }
+.price-log i { font-style: normal; color: var(--sage); }
+.price-log em { font-style: normal; font-weight: 600; font-size: .88rem; text-align: right; }
+.price-log em.is-up { color: var(--terra); }
+.price-log em.is-down { color: var(--sage); }
+.price-pages { display: flex; justify-content: center; gap: .8rem; margin-top: 1.4rem; }
+@media (max-width: 600px) {
+  .price-filter { grid-template-columns: minmax(0, 1fr); }
+  .price-log__item header small { margin-left: 0; width: 100%; }
+  .price-log ul li { grid-template-columns: minmax(0, 1fr) auto; }
+  .price-log ul li > span:first-child { grid-column: 1 / -1; }
+}

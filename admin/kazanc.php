@@ -38,6 +38,7 @@ require __DIR__ . '/../includes/header.php';
   <nav class="admin-tabs" aria-label="Yönetim bölümleri">
     <?php foreach ($tabs as $key => $label): ?><a href="index.php#<?= $key ?>"><?= e($label) ?></a><?php endforeach; ?>
     <a href="kazanc.php" aria-current="page">Kazanç Defteri</a>
+    <a href="fiyat_gecmisi.php">Fiyat Geçmişi</a>
   </nav>
 
   <p class="ledger__open">Masalarda bekleyen açık tutar <b id="openTotal"></b> <span id="openInfo"></span></p>

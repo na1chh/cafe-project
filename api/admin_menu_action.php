@@ -2,15 +2,15 @@
 /**
  * POST: action = list | save | toggle | delete | bulk_price_update | bulk_price_undo
  * Menü ürünü ekleme/düzenleme, stok ve Fare'nin Tavsiyesi durumu, silme,
- * toplu zam/indirim ve son toplu işlemi geri alma.
+ * toplu zam/indirim ve son toplu işlemi geri alma. Fiyat değişiklikleri fiyat_gecmisi tablosuna yazılır.
  */
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../includes/auth.php';
+require_once __DIR__ . '/../includes/fiyat_gecmisi.php';
 api_boot();
 require_api_post();
-require_api_admin();
+$admin = require_api_admin();
 
 const BULK_ROUNDING  = ['none' => 1, 'integer' => 100, 'five' => 500]; // yuvarlama adımı, kuruş
 const BULK_MAX_PRICE = 99999999;                                       // kuruş; ürün formunun kabul ettiği en yüksek fiyat
@@ -88,14 +88,21 @@ switch (post_text('action')) {
         }
 
         if ($id > 0) {
-            $st = $pdo->prepare('SELECT COUNT(*) FROM menu_items WHERE id = :id');
+            price_log_ready();
+            $pdo->beginTransaction();
+            $st = $pdo->prepare('SELECT price FROM menu_items WHERE id = :id FOR UPDATE');
             $st->execute(['id' => $id]);
-            if ((int) $st->fetchColumn() === 0) {
+            $was = $st->fetchColumn();
+            if ($was === false) {
                 json_error('Ürün bulunamadı.', 404);
             }
             $sets = implode(', ', array_map(static fn($k) => "$k = :$k", array_keys($d)));
             $st = $pdo->prepare("UPDATE menu_items SET $sets WHERE id = :id");
             $st->execute($d + ['id' => $id]);
+            if (round((float) $was * 100) !== round((float) $d['price'] * 100)) {
+                log_prices([[$id, $d['name'], $was, $d['price']]], 'tekil', '', $admin['full_name']);
+            }
+            $pdo->commit();
             json_response(['success' => true, 'message' => $d['name'] . ' güncellendi.']);
         }
         $cols = array_keys($d);
@@ -153,16 +160,35 @@ switch (post_text('action')) {
             json_error(($mode === 'increase' ? 'Zam' : 'İndirim') . ' oranı 0,01 ile ' . $limit . ' arasında olmalı, en fazla iki ondalık yazın.');
         }
 
+        // ids gönderilirse kapsamdaki yalnız bu ürünler güncellenir; gönderilmezse kapsamın tamamı.
+        $picked = null;
+        if (isset($_POST['ids'])) {
+            if (!preg_match('/^\d{1,9}(,\d{1,9})*$/', post_text('ids'))) {
+                json_error('En az bir ürün seçin.');
+            }
+            $picked = array_fill_keys(array_map('intval', explode(',', post_text('ids'))), true);
+        }
+
         $label   = '%' . str_replace('.', ',', (string) ($basis / 100)) . ($mode === 'increase' ? ' zam' : ' indirim');
-        $summary = ($category === 'all' ? 'Tüm ürünlere ' : $category . ' ürünlerine ') . $label;
         $before  = $_SESSION['last_bulk_price_backup'] ?? null;
 
+        price_log_ready();
         $pdo->beginTransaction();
         try {
             $st = $pdo->prepare('SELECT id, name, price FROM menu_items' . ($category === 'all' ? '' : ' WHERE category = :c') . ' ORDER BY id FOR UPDATE');
             $st->execute($category === 'all' ? [] : ['c' => $category]);
-            $old = $new = [];
-            foreach ($st->fetchAll() as $m) {
+            $scope = $st->fetchAll();
+            $rows  = $picked === null ? $scope : array_filter($scope, static fn($m) => isset($picked[(int) $m['id']]));
+            if ($picked !== null && count($rows) !== count($picked)) {
+                json_error('Menü bu arada değişmiş. Pencereyi kapatıp yeniden açın.', 409);
+            }
+            if (count($rows) === count($scope)) {
+                $summary = ($category === 'all' ? 'Tüm ürünlere ' : $category . ' ürünlerine ') . $label;
+            } else {
+                $summary = ($category === 'all' ? 'Seçilen ' : $category . ' kategorisinden seçilen ') . count($rows) . ' ürüne ' . $label;
+            }
+            $old = $new = $changes = [];
+            foreach ($rows as $m) {
                 $was = (int) round((float) $m['price'] * 100);
                 $now = bulk_price($was, $mode === 'increase' ? $basis : -$basis, BULK_ROUNDING[$rounding]);
                 if ($now > BULK_MAX_PRICE) {
@@ -171,6 +197,7 @@ switch (post_text('action')) {
                 if ($now !== $was) {
                     $old[(int) $m['id']] = $m['price'];
                     $new[(int) $m['id']] = number_format($now / 100, 2, '.', '');
+                    $changes[] = [(int) $m['id'], $m['name'], $m['price'], $new[(int) $m['id']]];
                 }
             }
             if (!$new) {
@@ -190,6 +217,7 @@ switch (post_text('action')) {
             foreach ($new as $itemId => $price) {
                 $st->execute(['p' => $price, 'id' => $itemId]);
             }
+            log_prices($changes, 'toplu', $summary, $admin['full_name']);
             $pdo->commit();
         } catch (Throwable $ex) {
             if ($pdo->inTransaction()) {
@@ -210,12 +238,19 @@ switch (post_text('action')) {
         if ($backup === null) {
             json_error('Geri alınacak bir toplu fiyat işlemi yok.', 409);
         }
+        price_log_ready();
         $pdo->beginTransaction();
         try {
-            $st = $pdo->prepare('UPDATE menu_items SET price = :p WHERE id = :id');
+            $now     = $pdo->query('SELECT id, name, price FROM menu_items ORDER BY id FOR UPDATE')->fetchAll(PDO::FETCH_UNIQUE);
+            $changes = [];
+            $st      = $pdo->prepare('UPDATE menu_items SET price = :p WHERE id = :id');
             foreach ($backup['prices'] as $itemId => $price) {
                 $st->execute(['p' => $price, 'id' => $itemId]);
+                if (isset($now[$itemId]) && $now[$itemId]['price'] !== $price) {
+                    $changes[] = [$itemId, $now[$itemId]['name'], $now[$itemId]['price'], $price];
+                }
             }
+            log_prices($changes, 'geri', 'Geri alındı: ' . $backup['summary'], $admin['full_name']);
             $pdo->commit();
         } catch (Throwable $ex) {
             if ($pdo->inTransaction()) {

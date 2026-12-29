@@ -24,6 +24,7 @@ require __DIR__ . '/../includes/header.php';
       <button type="button" role="tab" id="tab-<?= $key ?>" data-tab="<?= $key ?>" aria-controls="pane-<?= $key ?>" aria-selected="<?= $key === 'siparis' ? 'true' : 'false' ?>" <?= $key === 'siparis' ? '' : 'tabindex="-1"' ?>><?= e($label) ?> <b class="dot" data-badge="<?= $key ?>" hidden></b></button>
     <?php endforeach; ?>
     <a href="kazanc.php">Kazanç Defteri</a>
+    <a href="fiyat_gecmisi.php">Fiyat Geçmişi</a>
   </div>
 
   <!-- 1) Canlı siparişler -->
@@ -137,6 +138,7 @@ require __DIR__ . '/../includes/header.php';
       <p class="notice notice--error full" id="bulkError" role="alert" hidden></p>
       <section class="bulk-preview full" aria-labelledby="bulkCount">
         <h3 id="bulkCount" aria-live="polite"></h3>
+        <label class="check bulk-all"><input type="checkbox" id="bulkAll" checked><span>Tümünü seç</span><small id="bulkPicked"></small></label>
         <ul id="bulkRows"></ul>
         <p class="empty" id="bulkNote" hidden></p>
       </section>

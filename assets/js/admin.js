@@ -288,7 +288,8 @@ jQuery(function ($) {
 
   /* ---- Toplu fiyat güncelleme ------------------------------------------------ */
   var bulkDialog = document.getElementById('bulkDialog'), bulkForm = document.getElementById('bulkForm');
-  var STEP = { none: 1, integer: 100, five: 500 }, PREVIEW_ROWS = 5;
+  var STEP = { none: 1, integer: 100, five: 500 };
+  var bulkOff = {}; /* tiki kaldırılan ürünler: { id: true } */
 
   function paintUndo(undo) {
     $('#bulkUndo').prop('hidden', !undo);
@@ -304,34 +305,42 @@ jQuery(function ($) {
   function readBulk() {
     var f = bulkForm.elements, up = f.mode.value === 'increase', raw = $.trim(f.percent.value).replace(',', '.'), limit = up ? 500 : 90;
     var basis = /^\d{1,3}(\.\d{1,2})?$/.test(raw) ? Math.round(Number(raw) * 100) : 0;
-    var plan = { mode: f.mode.value, percent: raw, category: f.category.value, rounding: f.rounding.value, up: up, rows: [], still: 0, odd: 0 };
-    plan.scope = plan.category === 'all' ? 'Tüm ürünlere' : plan.category + ' ürünlerine';
-    plan.label = '%' + String(basis / 100).replace('.', ',') + (up ? ' zam' : ' indirim');
-    if (basis < 1 || basis > limit * 100) {
-      plan.error = raw === '' ? '' : (up ? 'Zam' : 'İndirim') + ' oranı 0,01 ile ' + limit + ' arasında olmalı, en fazla iki ondalık yazın.';
-      return plan;
-    }
-    plan.ready = true;
+    var plan = { mode: f.mode.value, percent: raw, category: f.category.value, rounding: f.rounding.value, up: up, rows: [], ids: [], hit: 0, still: 0, odd: 0 };
+    plan.ready = basis >= 1 && basis <= limit * 100;
     $.each(items, function (id, m) {
       if (plan.category !== 'all' && m.category !== plan.category) { return; }
-      var was = Math.round(m.price * 100), now = bulkPrice(was, up ? basis : -basis, STEP[plan.rounding]);
-      if (now === was) { plan.still++; return; }
-      if ((now > was) !== up) { plan.odd++; }
-      plan.rows.push({ name: m.name, was: was / 100, now: now / 100 });
+      var was = Math.round(m.price * 100), now = plan.ready ? bulkPrice(was, up ? basis : -basis, STEP[plan.rounding]) : was, on = !bulkOff[id];
+      plan.rows.push({ id: id, name: m.name, was: was / 100, now: now / 100, on: on });
+      if (!on) { return; }
+      plan.ids.push(id);
+      if (now === was) { plan.still++; } else { plan.hit++; }
+      if (now !== was && (now > was) !== up) { plan.odd++; }
     });
+    plan.whole = plan.ids.length === plan.rows.length;
+    plan.scope = plan.whole ? (plan.category === 'all' ? 'Tüm ürünlere' : plan.category + ' ürünlerine')
+      : (plan.category === 'all' ? 'Seçilen ' : plan.category + ' kategorisinden seçilen ') + plan.ids.length + ' ürüne';
+    plan.label = '%' + String(basis / 100).replace('.', ',') + (up ? ' zam' : ' indirim');
+    if (!plan.ready && raw !== '') {
+      plan.error = (up ? 'Zam' : 'İndirim') + ' oranı 0,01 ile ' + limit + ' arasında olmalı, en fazla iki ondalık yazın.';
+    }
     return plan;
   }
 
-  function paintBulk() {
-    var plan = readBulk(), n = plan.rows.length, notes = [];
+  /* keepRows: yalnız tik değiştiğinde satırlar yeniden çizilmez; odak ve kaydırma yeri korunur */
+  function paintBulk(keepRows) {
+    var plan = readBulk(), n = plan.hit, notes = [];
     $('[data-percent]').attr('aria-pressed', function () { return String(Number(plan.percent) === $(this).data('percent')); });
     $('#bulkError').text(plan.error || '').prop('hidden', !plan.error);
-    $('#bulkCount').text(!plan.ready ? 'Önizleme için bir yüzde yazın' : n ? n + ' ürün etkilenecek' : 'Bu seçimle fiyatı değişen ürün yok');
-    $('#bulkRows').html(plan.rows.slice(0, PREVIEW_ROWS).map(function (r) {
-      return '<li><span>' + esc(r.name) + '</span><span class="num"><s>' + A.money(r.was) + '</s> <i aria-hidden="true">→</i><span class="sr-only"> yeni fiyat </span> <b>' + A.money(r.now) + '</b></span></li>';
-    }).join(''));
-    if (n > PREVIEW_ROWS) { notes.push('ve ' + (n - PREVIEW_ROWS) + ' ürün daha.'); }
-    if (plan.still) { notes.push(plan.still + ' ürünün fiyatı yuvarlama nedeniyle aynı kalıyor.'); }
+    $('#bulkCount').text(!plan.ids.length ? 'En az bir ürün seçin' : !plan.ready ? 'Önizleme için bir yüzde yazın' : n ? n + ' ürün etkilenecek' : 'Bu seçimle fiyatı değişen ürün yok');
+    $('#bulkPicked').text(plan.ids.length + ' / ' + plan.rows.length + ' seçili');
+    $('#bulkAll').prop({ checked: plan.whole, indeterminate: !plan.whole && plan.ids.length > 0 });
+    if (keepRows !== true) {
+      $('#bulkRows').html(plan.rows.map(function (r) {
+        return '<li><label><input type="checkbox" data-pick="' + r.id + '"' + (r.on ? ' checked' : '') + '><span>' + esc(r.name) + '</span><span class="num">' +
+          (r.now === r.was ? A.money(r.was) : '<s>' + A.money(r.was) + '</s> <i aria-hidden="true">→</i><span class="sr-only"> yeni fiyat </span> <b>' + A.money(r.now) + '</b>') + '</span></label></li>';
+      }).join(''));
+    }
+    if (plan.ready && plan.still) { notes.push(plan.still + ' ürünün fiyatı yuvarlama nedeniyle aynı kalıyor.'); }
     if (plan.odd) { notes.push('Dikkat: ' + plan.odd + ' ürünün fiyatı yuvarlama ya da 1 TL alt sınırı yüzünden ters yönde değişiyor.'); }
     $('#bulkNote').text(notes.join(' ')).prop('hidden', !notes.length);
     $('#bulkApply').prop('disabled', !n);
@@ -340,20 +349,28 @@ jQuery(function ($) {
   $('#bulkOpen').on('click', function () {
     loadMenu().done(function () {
       bulkForm.reset();
+      bulkOff = {};
       paintBulk();
       bulkDialog.showModal();
     });
   });
-  $(bulkForm).on('input change', paintBulk).on('click', '[data-percent]', function () {
+  $(bulkForm).on('change', '[data-pick]', function () {
+    if (this.checked) { delete bulkOff[$(this).data('pick')]; } else { bulkOff[$(this).data('pick')] = true; }
+    paintBulk(true);
+  }).on('change', '#bulkAll', function () {
+    var on = this.checked;
+    readBulk().rows.forEach(function (r) { if (on) { delete bulkOff[r.id]; } else { bulkOff[r.id] = true; } });
+    paintBulk();
+  }).on('input change', '[name]', paintBulk).on('click', '[data-percent]', function () {
     bulkForm.elements.percent.value = $(this).data('percent');
     paintBulk();
   }).on('submit', function (ev) {
     ev.preventDefault();
     var plan = readBulk();
-    if (!plan.rows.length) { return; }
-    confirmBox('Toplu ' + (plan.up ? 'zam' : 'indirim') + ' uygulansın mı?', plan.scope + ' ' + plan.label + ' uygulanacak, ' + plan.rows.length + ' ürün etkilenecek. Onaylıyor musunuz?', 'Uygula', function () {
+    if (!plan.hit) { return; }
+    confirmBox('Toplu ' + (plan.up ? 'zam' : 'indirim') + ' uygulansın mı?', plan.scope + ' ' + plan.label + ' uygulanacak, ' + plan.hit + ' ürün etkilenecek. Onaylıyor musunuz?', 'Uygula', function () {
       $('#bulkApply').prop('disabled', true);
-      post('admin_menu_action.php', { action: 'bulk_price_update', mode: plan.mode, percent: plan.percent, category: plan.category, rounding: plan.rounding }).done(function (res) {
+      post('admin_menu_action.php', { action: 'bulk_price_update', mode: plan.mode, percent: plan.percent, category: plan.category, rounding: plan.rounding, ids: plan.ids.join(',') }).done(function (res) {
         bulkDialog.close();
         A.toast(res.message);
         loadMenu();

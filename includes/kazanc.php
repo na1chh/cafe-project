@@ -4,7 +4,7 @@
  *
  * Kazanç kuralı: yalnızca hesabı kapatılmış (status = 'closed') fişler cirodur. Açık fişler
  * (received, preparing, served) ciroya girmez, "Masalarda bekleyen açık tutar" olarak ayrı gösterilir.
- * Fişlerde ödeme saati tutulmadığından tarih olarak siparişin verildiği an (created_at) kullanılır.
+ * Tarih olarak hesabın kapandığı an kullanılır (PAID_AT, includes/auth.php): dün verilip bugün kapanan fiş bugüne yazılır.
  * Saat dilimi config/db.php'de ayarlıdır: PHP Europe/Istanbul, MySQL oturumu +03:00.
  */
 
@@ -57,7 +57,7 @@ function ledger_total(DateTimeImmutable $from, DateTimeImmutable $to): array
 {
     $row = ledger_query(
         "SELECT COUNT(*) AS n, COALESCE(SUM(total_amount), 0) AS total FROM table_orders
-          WHERE status = 'closed' AND created_at >= :a AND created_at < :b",
+          WHERE status = 'closed' AND " . PAID_AT . ' >= :a AND ' . PAID_AT . ' < :b',
         $from,
         $to
     )[0];
@@ -95,11 +95,11 @@ function ledger_summary(): array
 /** Grafik sütunları: satış olmayan saat, gün ve aylar sıfır olarak sırada kalır. */
 function ledger_series(string $period, DateTimeImmutable $from, DateTimeImmutable $to): array
 {
-    $key = ['daily' => 'HOUR(created_at)', 'weekly' => 'DATE(created_at)', 'monthly' => 'DAY(created_at)', 'yearly' => 'MONTH(created_at)'][$period];
+    $key = ['daily' => 'HOUR', 'weekly' => 'DATE', 'monthly' => 'DAY', 'yearly' => 'MONTH'][$period] . '(' . PAID_AT . ')';
     $found = [];
     foreach (ledger_query(
         "SELECT $key AS k, COUNT(*) AS n, SUM(total_amount) AS total FROM table_orders
-          WHERE status = 'closed' AND created_at >= :a AND created_at < :b GROUP BY k",
+          WHERE status = 'closed' AND " . PAID_AT . ' >= :a AND ' . PAID_AT . ' < :b GROUP BY k',
         $from,
         $to
     ) as $r) {
@@ -143,7 +143,7 @@ function ledger_top_items(DateTimeImmutable $from, DateTimeImmutable $to): array
            FROM table_orders o
            JOIN table_order_items i ON i.table_order_id = o.id
            JOIN menu_items m ON m.id = i.menu_item_id
-          WHERE o.status = 'closed' AND o.created_at >= :a AND o.created_at < :b
+          WHERE o.status = 'closed' AND " . PAID_AT . ' >= :a AND ' . PAID_AT . " < :b
           GROUP BY m.id, m.name
           ORDER BY total DESC, quantity DESC, m.name
           LIMIT 5",
@@ -160,7 +160,7 @@ function ledger_categories(DateTimeImmutable $from, DateTimeImmutable $to): arra
            FROM table_orders o
            JOIN table_order_items i ON i.table_order_id = o.id
            JOIN menu_items m ON m.id = i.menu_item_id
-          WHERE o.status = 'closed' AND o.created_at >= :a AND o.created_at < :b
+          WHERE o.status = 'closed' AND " . PAID_AT . ' >= :a AND ' . PAID_AT . " < :b
           GROUP BY m.category
          HAVING total > 0
           ORDER BY total DESC",
@@ -174,17 +174,17 @@ function ledger_orders(DateTimeImmutable $from, DateTimeImmutable $to, int $limi
 {
     $orders = [];
     foreach (ledger_query(
-        "SELECT o.id, o.created_at, o.total_amount, t.table_code
+        "SELECT o.id, " . PAID_AT . " AS paid_at, o.total_amount, t.table_code
            FROM table_orders o JOIN cafe_tables t ON t.id = o.table_id
-          WHERE o.status = 'closed' AND o.created_at >= :a AND o.created_at < :b
-          ORDER BY o.created_at DESC, o.id DESC" . ($limit > 0 ? ' LIMIT ' . $limit : ''),
+          WHERE o.status = 'closed' AND " . PAID_AT . ' >= :a AND ' . PAID_AT . " < :b
+          ORDER BY paid_at DESC, o.id DESC" . ($limit > 0 ? ' LIMIT ' . $limit : ''),
         $from,
         $to
     ) as $r) {
         $orders[(int) $r['id']] = [
             'id'    => (int) $r['id'],
-            'date'  => date('d.m.Y', strtotime($r['created_at'])),
-            'time'  => date('H:i', strtotime($r['created_at'])),
+            'date'  => date('d.m.Y', strtotime($r['paid_at'])),
+            'time'  => date('H:i', strtotime($r['paid_at'])),
             'table' => $r['table_code'],
             'total' => (float) $r['total_amount'],
             'items' => [],
